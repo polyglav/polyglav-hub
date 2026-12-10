@@ -1,0 +1,251 @@
+# Module And App Contracts
+
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation and reserved manifest concepts. The extension runtime work package implements the loader, registries, validators, and fixture package that enforce these contracts.
+
+## Concepts
+
+- **Package**: independently versioned trusted deployable Python distribution discovered through installed distribution metadata or an explicit development path. A package contains a manifest, entry point, migrations, and declared modules or app definitions.
+- **Module**: shared hub capability enabled once for the instance, such as blocks, pages, databases, comments, files, search, revisions, trash, notifications, or chat. A module owns its tables, services, contracts, and reusable UI primitives. Modules are not configured differently per app.
+- **App definition**: installable product shape declared by a package, with required module version constraints, nav, routes, permissions, declared settings, widgets, tools, and portability hooks.
+- **App instance**: one installed instance of an app definition in a hub with slug, members, declared settings, sidebar, routes, and app-scoped data. At most one instance of a definition exists per hub.
+- **Kernel context**: services passed to package entry points and tool handlers. It carries registries and helpers without exposing mutable internals.
+
+Dependencies point one way: apps depend on modules and kernel contracts. Modules depend on kernel contracts or explicitly declared modules. The kernel never imports packages, modules, or apps.
+
+Reusable modules and product apps use separate packages. For example, `blocks`, `pages`, and `pages-app` are separate packages even though they ship together in one hub release. The Blocks module owns reusable block data and the drag-and-drop editor. The Pages module depends on Blocks for page content. The Pages app depends on the Pages module and other modules it consumes. Future apps can depend directly on Blocks.
+
+## Package Manifest
+
+A package manifest is JSON validated by the extension runtime. Required fields:
+
+| Field | Purpose |
+|---|---|
+| `key` | Stable lowercase identifier for the package |
+| `name` | Human-readable package name |
+| `version` | Package semantic version independent of the hub version |
+| `api_version` | Manifest API version supported by the kernel |
+| `kernel_version` | Compatibility expression for hub versions |
+| `description` | Short package description |
+| `icon` | Inline icon key |
+| `entry` | `module.path:register` callable that registers package contributions with kernel context |
+| `modules` | Module definitions provided by the package |
+| `apps` | App definitions provided by the package |
+| `migrations` | Optional directory of namespaced forward-only SQL migrations |
+
+A release package normally declares one module or one app definition. A package combining reusable module and product app is rejected unless it is a fixture package testing multiple declarations. Manifest validation rejects unknown API versions, incompatible kernel ranges, duplicate keys, empty names, unsafe keys, and malformed dependency expressions. Validation runs during catalog sync and before enabling a package.
+
+## Dependency Versions And Updates
+
+Every dependency declaration includes a module or package key and a semantic version constraint. App definitions declare every module they consume directly. Modules declare modules they consume directly.
+
+- The catalog stores installed package versions, owning package for each module and app definition, package source, and every dependency edge and constraint.
+- Dependency resolution reports missing, disabled, incompatible, and package-blocked dependencies with structured diagnostics.
+- Reverse dependents are derived from stored edges before a module or package update.
+- An update or disable operation that would violate an installed dependent is blocked until the dependent is updated or disabled. Diagnostics name the dependent, required constraint, and available version.
+- Migrations belong to the owning package and version. They are forward-only and namespaced.
+- An update never changes an app's explicit module list. If an updated app definition requires a new module, it is a new versioned app definition and installation or update validates it explicitly.
+
+## Module Definition
+
+A module manifest declares:
+
+| Field | Purpose |
+|---|---|
+| `key` | Globally unique lowercase module key |
+| `name` | Human-readable module name |
+| `version` | Module semantic version independent of the hub version |
+| `description` | Short capability summary |
+| `capabilities` | Machine-readable capability tags for diagnostics |
+| `depends_on` | Other module keys with version constraints |
+| `migrations` | Optional namespaced SQL directory |
+| `permissions` | Optional permission keys granted to app roles |
+| `settings` | Optional hub-level settings metadata, never per-app configuration |
+| `slots` | UI slots, templates, and reusable UI primitives the module contributes |
+| `routes` | Blueprints, templates, static assets, and API prefix conventions |
+| `comment_targets` | Target types registered by the module |
+| `search_indexers` | Indexer keys registered by the module |
+| `revision_handlers` | Revision target types registered by the module |
+| `trash_handlers` | Trash entity types registered by the module |
+| `export_hooks` | Portability handlers registered by the module |
+| `tools` | Agent tools registered by the module |
+| `widgets` | Optional home widget providers registered by the module |
+
+Modules are enabled for the hub. Enabling resolves dependencies, checks version constraints, applies migrations, registers contributions, and records the enabled state. Disabling hides routes and UI contributions and keeps data intact.
+
+### Shared Module Tables
+
+A module owns the tables for its reusable capability. Modules expose read and write services for those tables. Apps and other modules call those services and do not duplicate tables or behavior.
+
+- The Blocks module owns generic block tables, block types, ordering, validation, services, and reusable drag-and-drop editor UI. Blocks are not tied to Pages.
+- The Pages module owns page, page kind, link, and backlink tables. It composes Blocks for page content.
+- The Databases module owns database, attribute, record, relation, view, and query data. It does not use EAV tables.
+- A consuming app stores references to module records under its own app scope.
+- Cross-app references carry source and target app identifiers and require access to both apps when read.
+
+## App Definition
+
+An app definition declares:
+
+| Field | Purpose |
+|---|---|
+| `key` | Stable app definition key |
+| `name` | Default app name derived from the definition |
+| `version` | App semantic version independent of the hub version |
+| `description` | Default description shown in app cards and install screens |
+| `icon` | Inline icon key |
+| `package_key` | Owning package key |
+| `depends_on` | Required module keys with version constraints |
+| `migrations` | Optional app schema migrations |
+| `permissions` | App permission keys and default role grants |
+| `nav` | App sidebar navigation items and routes |
+| `slots` | App UI slot implementations such as landing page and sidebar content |
+| `settings` | Declared app settings metadata stored per app instance |
+| `comment_targets` | Target types registered per app instance |
+| `search_indexers` | Indexers registered per app instance |
+| `revision_handlers` | Revision handlers registered per app instance |
+| `trash_handlers` | Trash handlers registered per app instance |
+| `export_hooks` | Portability hooks registered per app instance |
+| `tools` | Agent tools registered per app instance |
+| `widgets` | Home widget providers available for app content |
+
+App definitions never select alternate implementations of a module. If an app needs blocks, it declares the Blocks module dependency or depends on Pages, which declares Blocks. It uses the module contracts.
+
+Installing an app validates:
+
+1. No installed app instance already exists for the definition.
+2. Every direct dependency module is enabled.
+3. Every dependency version constraint is satisfied.
+4. The package providing the app definition is enabled.
+5. The derived slug is valid and unique.
+6. Required migrations apply cleanly.
+
+Missing or incompatible dependencies produce structured diagnostics naming the module key, required constraint, and available version or disabled state. Installation fails without partial rows. Installation derives name and slug from the definition. There is no user-supplied blank app definition form. Importing an archive is the only other creation path and requires an installed package providing the same definition and no existing instance.
+
+App settings are declared by the definition. Users can change declared values and description or join policy where allowed, but cannot change app identity, module dependencies, or the module implementation set.
+
+## Kernel Context And Registries
+
+Package entry points receive a context object with explicit registration methods:
+
+- `add_blueprint(blueprint)` registers web or API blueprints under the conventional app or module prefix.
+- `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.
+- `add_slot(name, provider)` registers a UI slot provider.
+- `add_component(name, provider)` registers reusable module UI primitives such as editor controls.
+- `add_home_widget(provider)` registers a home widget provider.
+- `add_settings_panel(panel)` registers an instance or app settings panel.
+- `add_comment_target(target)` registers a comment target handler.
+- `add_search_indexer(indexer)` registers a search indexer.
+- `add_revision_handler(handler)` registers a revision handler.
+- `add_trash_handler(handler)` registers a trash handler.
+- `add_export_handler(handler)` registers a portability handler.
+- `add_tool(tool)` registers an agent tool.
+- `add_notification_channel(channel)` registers a delivery channel.
+
+Registries reject duplicate keys for the same scope. A contribution registered by an app definition is active only while its installed instance is enabled. A contribution registered by a module is active only while the module is enabled.
+
+## Package Discovery And Trust
+
+- Built-in packages ship with the deployed application and expose manifests through installed distribution metadata or a bundled package index.
+- External packages are trusted Python distributions installed by an operator and discovered through the same distribution metadata.
+- Explicit local package paths are a development override. Discovery never depends on the process working directory by default.
+- Browser uploads of packages or executable code are never accepted.
+- The catalog records source and version. Operators can inspect dependency constraints, reverse dependents, and update blockers before changing a package or module version.
+
+## Data And Migration Rules
+
+- Every tenant table created by a module or app includes `app_id TEXT NOT NULL REFERENCES apps(id)`.
+- Shared tables spanning multiple apps also store `app_key TEXT NOT NULL` identifying the owning module or app.
+- Module and app tables use a namespaced prefix to avoid collisions.
+- Migrations are forward-only SQL files discovered in lexical order. Do not rewrite or drop shipped schema.
+- Package, module, and app migration state is recorded with the owning key and checksum in `package_migrations`.
+- Checksum mismatches stop migrations with a clear error.
+- Use explicit tables for structured data. JSON documents are stored as text and validated in Python.
+- Relations use join tables.
+- Soft delete uses `deleted_at` and `deleted_by`.
+- Indexes cover `app_id`, foreign keys, and frequent filters.
+- Exports exclude secrets, sessions, tokens, and notifications.
+- Migration SQL sticks to portable constructs where practical so a PostgreSQL track can follow.
+
+## Service And API Boundaries
+
+Modules expose Python services that apps call with an explicit connection, app id, user context, and request metadata. Services enforce app scope and permissions. Apps must not query module tables directly outside module service functions unless the module documents a read model for that purpose.
+
+API resources live under `/api/v1`:
+
+- Kernel resources use direct paths such as `/api/v1/apps` and `/api/v1/notifications`.
+- App-scoped resources include the app id or slug in the path according to the kernel API conventions.
+- Module endpoints used within an app route through the app-scoped prefix and check app context, membership, and module permissions.
+- Responses use the standard success and error envelopes from `docs/api.md`.
+
+Routes validate authentication, app membership, module enablement, and permissions before touching data. Mutating cookie requests require CSRF. JSON error responses use Kernel error codes.
+
+## UI Contract
+
+Modules and apps contribute server-rendered Jinja templates, plain CSS using the design tokens, and small ES modules. No build step or CDN assets are allowed.
+
+- Shell placement: the hub owns the top-level layout, sidebar header, topbar, user menu, and assistant surfaces. Apps supply sidebar navigation, sidebar content, and page bodies through slots.
+- App sidebar: app navigation and app sidebar content show only app-specific items. Hub-level actions remain in the shell header and user menu.
+- Hub-level pages hide app switching and keep app context empty.
+- Reusable UI belongs to modules. The Blocks module provides the drag-and-drop editor and block controls. Apps compose those components and do not implement duplicate editors.
+- Templates extend the shell layout or render named blocks and components from kernel component templates.
+- Styles use CSS custom properties from the token file. Components use shared button, form, card, badge, dialog, toast, table, tab, empty state, and comment classes.
+- Scripts are ES modules loaded with `type="module"`. No inline event handlers and no global namespace pollution.
+- All user content is escaped. Agent Markdown renders through a safe subset.
+- Labels, landmarks, keyboard paths, focus states, live regions, dialogs, and reduced motion follow `docs/ui.md`.
+- User-facing strings are centralized in the locale catalog where kernel JavaScript and Python share them.
+
+## Permission And Tool Rules
+
+- Permission keys are lowercase and namespaced, such as `app.<key>.use` or `content.write`.
+- Role grants are declared in manifests. The owner role always retains full app control.
+- Tool schemas use JSON-compatible parameter metadata with descriptions and required fields.
+- Tool handlers receive kernel-supplied app, user, permissions, and request id. Never trust model-provided app or user identifiers.
+- Tool handlers enforce the same permissions as UI and API paths.
+- Tools that write must be marked as write-class so the permission broker asks the user before execution.
+- Tool results are plain data or safe Markdown strings. Do not return secrets.
+- App secrets live in 0600 files outside the database and exports and are never returned by APIs or tools.
+
+## Portability Contract
+
+An app export handler provides:
+
+- Export snapshot functions for its module and app tables using app scope.
+- Import functions that accept remapped ids and write records for a restored app.
+- Referenced user mapping for records that point at users.
+- Snapshot remapping for cross-record identifiers.
+- File inclusion handled through kernel file metadata and hashes.
+
+Archive import validates limits and structure, verifies the app definition exists, rejects an already installed definition without overwriting data, verifies checksums, remaps IDs, rebuilds search, and records audit. Imported app instances start disabled or enabled according to the import request and kernel policy, never partially installed.
+
+## Testing Contract
+
+Every package, module, and app ships pytest coverage for:
+
+- Manifest validation and dependency diagnostics.
+- Dependency graph persistence, reverse dependents, and update blocking.
+- Migration application, idempotence, checksum mismatch behavior, and app scope columns.
+- Service permission checks and cross-app isolation.
+- API envelope shape, validation errors, and auth failures.
+- UI route rendering, escaping, and accessibility basics where routes exist.
+- Comment, search, revision, trash, export, and tool registrations it declares.
+- Reusable UI primitives and shared module services used from more than one app where applicable.
+
+Fixture packages live under tests fixtures and prove registries without shipping production apps. A real-server smoke script covers the foundation path and grows with each work package.
+
+## Verification Items For New Contributions
+
+1. Manifest keys are globally unique and lowercase.
+2. Every dependency has a version constraint and appears in the catalog graph.
+3. `depends_on` constraints match enabled module versions.
+4. Migrations are additive, namespaced, and recorded in `package_migrations`.
+5. Every tenant table has `app_id` and scope filters.
+6. Shared tables carry `app_key`.
+7. Module tables and reusable UI are owned by the module rather than one app.
+8. Services accept explicit connection and kernel context.
+9. Routes check authentication, app membership, permissions, and module enablement.
+10. UI contributions use slots, tokens, shared components, and module primitives.
+11. User strings are centralized where required and content is escaped.
+12. Registries have duplicate checks and lifecycle cleanup on disable.
+13. Exports exclude secrets, sessions, tokens, and notifications.
+14. Tests cover isolation, permissions, validation, and registration behavior.
+15. Documentation for behavior lives in the existing docs set, not a new per-feature document.
