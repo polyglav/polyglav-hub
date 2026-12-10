@@ -1,0 +1,29 @@
+# Copy this file to config.toml and adjust it for the host.
+# config.toml is ignored by git and is never committed.
+
+# Public base URL used in links.
+base_url = "http://127.0.0.1:8080"
+
+# Bind address. Keep loopback and use a reverse proxy for network access.
+host = "127.0.0.1"
+port = 8080
+
+# Trust one proxy hop for the client address, scheme, and host.
+# Enable only when a trusted reverse proxy is in front of the hub.
+trust_proxy_headers = false
+
+# Plain HTTP defaults. Enable both only behind HTTPS.
+session_cookie_secure = false
+prefer_secure_urls = false
+
+# Open registration. Set to false once the accounts exist.
+allow_registration = true
+
+# Optional paths and secret. Generate a long random secret in production.
+# data_dir = "data"
+# database = "data/hub.sqlite3"
+# secret_key = "change-me"
+
+# Optional web search endpoint for agent search tools.
+# web_search_url = ""
+# web_search_token = ""
