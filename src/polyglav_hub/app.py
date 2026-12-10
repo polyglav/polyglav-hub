@@ -11,6 +11,9 @@ from .api import api_bp
 from .config import load_config
 from .db import init_app as init_db
 from .errors import register_error_handlers
+from .logging import configure_logging
+from .middleware import register_request_hooks
+from .security import register_security_headers
 
 
 def _resolve_path(value: str) -> Path:
@@ -36,7 +39,10 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.config["DATA_DIR"] = str(data_dir)
     app.config["DATABASE"] = str(_resolve_path(str(app.config["DATABASE"])))
 
+    configure_logging(app)
     init_db(app)
+    register_request_hooks(app)
     register_error_handlers(app)
+    register_security_headers(app)
     app.register_blueprint(api_bp)
     return app

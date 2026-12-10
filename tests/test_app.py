@@ -26,6 +26,14 @@ def test_data_directory_is_created(tmp_path: Path) -> None:
     assert Path(app.config["DATABASE"]).is_absolute()
 
 
+def test_request_id_is_echoed(tmp_path: Path) -> None:
+    response = _make_app(tmp_path).test_client().get(
+        "/api/v1/missing", headers={"X-Request-ID": "test-request-id"}
+    )
+    assert response.headers["X-Request-ID"] == "test-request-id"
+    assert response.get_json()["meta"]["request_id"] == "test-request-id"
+
+
 def test_success_envelope(tmp_path: Path) -> None:
     app = _make_app(tmp_path)
 
@@ -37,7 +45,7 @@ def test_success_envelope(tmp_path: Path) -> None:
     assert response.status_code == 200
     payload = response.get_json()
     assert payload["data"] == {"ok": True}
-    assert "meta" in payload
+    assert payload["meta"]["request_id"]
 
 
 def test_api_not_found_uses_error_envelope(tmp_path: Path) -> None:
@@ -45,7 +53,25 @@ def test_api_not_found_uses_error_envelope(tmp_path: Path) -> None:
     assert response.status_code == 404
     payload = response.get_json()
     assert payload["error"]["code"] == "not_found"
-    assert "meta" in payload
+    assert payload["meta"]["request_id"]
+
+
+def test_security_headers(tmp_path: Path) -> None:
+    response = _make_app(tmp_path).test_client().get("/api/v1/missing")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_hsts_only_when_preferred(tmp_path: Path) -> None:
+    app = _make_app(tmp_path)
+    response = app.test_client().get("/api/v1/missing", base_url="https://localhost")
+    assert "Strict-Transport-Security" not in response.headers
+    app.config["PREFER_SECURE_URLS"] = True
+    response = app.test_client().get("/api/v1/missing", base_url="https://localhost")
+    assert response.headers["Strict-Transport-Security"].startswith("max-age=31536000")
 
 
 def test_api_error_uses_error_envelope(tmp_path: Path) -> None:

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.1.0
 
+- Added request logging and security headers.
 - Added Flask application factory and API envelopes.
 - Added database boundary and migrations.
 - Added configuration loading.
