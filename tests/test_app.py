@@ -4,9 +4,12 @@ from pathlib import Path
 
 from flask import Flask
 
+from polyglav_hub import __version__
 from polyglav_hub.api.responses import success
 from polyglav_hub.app import create_app
+from polyglav_hub.db import connect
 from polyglav_hub.errors import ApiError
+from polyglav_hub.migrations import apply_migrations
 
 
 def _make_app(tmp_path: Path) -> Flask:
@@ -72,6 +75,40 @@ def test_hsts_only_when_preferred(tmp_path: Path) -> None:
     app.config["PREFER_SECURE_URLS"] = True
     response = app.test_client().get("/api/v1/missing", base_url="https://localhost")
     assert response.headers["Strict-Transport-Security"].startswith("max-age=31536000")
+
+
+def test_health(tmp_path: Path) -> None:
+    response = _make_app(tmp_path).test_client().get("/healthz")
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok", "version": __version__}
+
+
+def test_api_meta(tmp_path: Path) -> None:
+    response = _make_app(tmp_path).test_client().get("/api/v1/meta")
+    assert response.status_code == 200
+    payload = response.get_json()
+    assert payload["data"]["name"] == "polyglav-hub"
+    assert payload["data"]["api_version"] == "v1"
+    assert payload["data"]["capabilities"] == ["health"]
+    assert payload["meta"]["request_id"]
+
+
+def test_readyz_reports_missing_database(tmp_path: Path) -> None:
+    response = _make_app(tmp_path).test_client().get("/readyz")
+    assert response.status_code == 503
+    assert response.get_json()["reason"] == "database_missing"
+
+
+def test_readyz_reports_ready_after_migrations(tmp_path: Path) -> None:
+    app = _make_app(tmp_path)
+    connection = connect(app.config["DATABASE"])
+    try:
+        apply_migrations(connection)
+    finally:
+        connection.close()
+    response = app.test_client().get("/readyz")
+    assert response.status_code == 200
+    assert response.get_json()["status"] == "ready"
 
 
 def test_api_error_uses_error_envelope(tmp_path: Path) -> None:

@@ -8,6 +8,7 @@ from flask import Flask
 
 from . import __version__
 from .api import api_bp
+from .api.health import root_bp
 from .config import load_config
 from .db import init_app as init_db
 from .errors import register_error_handlers
@@ -45,4 +46,5 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     register_error_handlers(app)
     register_security_headers(app)
     app.register_blueprint(api_bp)
+    app.register_blueprint(root_bp)
     return app
