@@ -1,0 +1,42 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from flask import Flask
+
+from . import __version__
+from .api import api_bp
+from .config import load_config
+from .db import init_app as init_db
+from .errors import register_error_handlers
+
+
+def _resolve_path(value: str) -> Path:
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    return path.resolve()
+
+
+def create_app(config: Mapping[str, Any] | None = None) -> Flask:
+    app = Flask(__name__)
+    app.config.from_mapping(load_config())
+    if config is not None:
+        app.config.update(config)
+    app.json.sort_keys = False
+    app.config["VERSION"] = __version__
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["SESSION_COOKIE_SECURE"] = bool(app.config.get("SESSION_COOKIE_SECURE"))
+
+    data_dir = _resolve_path(str(app.config["DATA_DIR"]))
+    data_dir.mkdir(parents=True, exist_ok=True)
+    app.config["DATA_DIR"] = str(data_dir)
+    app.config["DATABASE"] = str(_resolve_path(str(app.config["DATABASE"])))
+
+    init_db(app)
+    register_error_handlers(app)
+    app.register_blueprint(api_bp)
+    return app
