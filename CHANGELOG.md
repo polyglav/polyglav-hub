@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.1.0
 
+- Added test fixtures and smoke script.
 - Added CLI database and serve commands.
 - Added health and version endpoints.
 - Added request logging and security headers.
