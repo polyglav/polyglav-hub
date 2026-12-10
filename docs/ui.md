@@ -1,0 +1,197 @@
+# User Interface
+
+Status: design system, shell, and screen specification. v0.1.0 ships the foundation API and infrastructure only. The shell and screens work package implements these surfaces.
+
+## Visual Language
+
+The interface is monochrome, calm, and content-first.
+
+- Light and dark themes are driven by CSS custom properties on `:root` and `[data-theme="dark"]`.
+- Surfaces use neutral backgrounds, thin borders, and subtle elevation. Avoid brand colors, gradients, and decorative illustrations.
+- One high-contrast accent is derived from the foreground color for primary buttons and active emphasis.
+- Semantic colors are reserved for destructive actions, errors, success states, and warnings.
+- Typography uses a system font stack with a monospace stack for ids, code, and technical metadata.
+- Icons are inline SVG paths from a shared icon set with consistent stroke width and sizes of 14, 16, 20, and 24.
+- Spacing, radius, typography, shadow, sidebar width, topbar height, and z-index values use design tokens.
+- Reduced motion preference disables transitions and animations.
+- A small no-flash theme bootstrap reads the stored theme from local storage before first paint.
+
+Token groups planned for `tokens.css`:
+
+- Colors: background, surface, surface variants, text, muted, faint, border, border strong, accent, accent foreground, danger, success, warning, and paired backgrounds.
+- Typography: system sans and monospace stacks plus extra small, small, base, large, extra large, and display sizes.
+- Spacing: 4, 8, 12, 16, 20, 24, 32, and 40 pixel steps.
+- Radii: small, medium, and large.
+- Shadows: small and medium elevation.
+- Layout: sidebar width 264, topbar height 56, dropdown, dialog, and toast z-index layers.
+
+## Shell Layout
+
+```text
++----------------------+---------------------------------------------------+
+| sidebar              | topbar: breadcrumbs, theme, search, notifications |
+| header               +---------------------------------------------------+
+| app switcher         |                                                   |
+| app navigation       | main page content                                 |
+| app sidebar content  |                                                   |
+|                      |                                         assistant |
+| user menu            |                                              FAB  |
++----------------------+---------------------------------------------------+
+```
+
+### Sidebar
+
+- Header: Polyglav logo mark and name, plus icon buttons for hub Home and Apps.
+- When an app is active, a floating popover app switcher lists accessible apps with icon, name, short metadata, and role. Selecting an app opens its landing route. A separator links to all apps.
+- The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.
+- Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list.
+- Apps with sidebar content place a compact section header with title, primary add action, and an overflow menu. The overflow menu contains app settings, access, and trash.
+- Footer: user summary with avatar, name, and email opens a popover with Profile, Hub settings when the user is an administrator, and after a separator Sign out.
+- On narrow screens the sidebar collapses behind a toggle and a backdrop.
+
+### Topbar
+
+- Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
+- Actions: theme toggle, search link scoped to the current app or hub, and notifications bell with unread count badge and recent popover.
+- The notifications bell opens the hub-wide inbox route and does not keep app context in the sidebar.
+- No inline shell actions for app administration live in the topbar.
+
+### Hub-Level Pages
+
+On hub-level routes such as Home, Apps, Notifications, Search outside an app, Profile, and Hub settings:
+
+- App context is empty.
+- The app switcher is hidden.
+- App sidebar content is empty.
+- Breadcrumbs and page links point to hub routes.
+
+## Screens
+
+### Auth
+
+- Centered card with logo brand link, theme toggle, title, and form.
+- Sign in fields: email and password with demo-free empty defaults and autocomplete hints.
+- Register fields: display name, email, password, confirmation, and password hint text.
+- Login and register forms switch through separate routes. Errors render in alert regions.
+- Invite acceptance uses the same card with the inviting app name and prefilled email when available.
+
+### Hub Home
+
+- Header: title Home, short description, All apps button, and Edit widgets button.
+- Content is a 12-column responsive dashboard grid of user-selected widgets.
+- Default widgets across apps include Continue, Needs attention, Notifications by app, Comments, and Recent chats. Each widget links to relevant app routes.
+- Widgets support enabled state and width spans of one third, half, or full width.
+- Empty state when no widgets are enabled links to widget editing.
+
+### Home Widget Editor
+
+- Header with Cancel link.
+- Form rows with enabled checkbox, widget title and description, and width selection.
+- Save action returns to Home with a toast. Reset action appears when a custom layout exists.
+
+### Apps
+
+- Header: title Apps, description, primary Install app button, and overflow menu with Import archive.
+- Section "Your apps" with count and a responsive card grid. Each installed accessible app card shows icon, name, description, role, package metadata, and opens the app landing route.
+- Section "Not available to you" lists installed apps the user cannot access as cards showing package and either Join for open apps or Request access for locked apps.
+- Install app screen lists catalog app definitions with name, description, package, installed state, and Install action. Installing derives the app name and slug from the definition and creates at most one instance.
+- There is no blank-app creation form and no user-selected module or slug configuration.
+- Import archive screen restores an app and all exported data when its definition is not installed. It explains exclusions and reports a conflict when the definition is already installed.
+
+### App Landing And Sidebar
+
+- Each app definition supplies a landing route and sidebar content through UI slots. Hub chrome stays consistent.
+- App navigation items use icon and label with an active state on the matching route.
+- App overflow menus and settings links are app-specific.
+- Reusable editing surfaces such as block drag-and-drop come from module UI components and are composed by product apps.
+
+### App Settings
+
+Tabs: General, Access, Packages.
+
+- General: declared description, join policy, and definition-declared settings. App name and slug are fixed by the definition. A danger zone offers archive export and safe uninstall, not free rename or immediate data deletion. Export starts a full archive download.
+- Access: header with member count and Invite button. A secondary tab row switches People and Pending invitations. People table lists name, email, role, and actions including role change, remove, and leave where permitted. Pending invitations list email, role, expiry, and revoke action. Invite creates a link-only invitation and displays the generated URL for copying. Request access approvals appear with an explicit approve or deny action. No email is sent by the kernel.
+- Packages: read-only view of the app definition package, required modules with installed versions and constraints, reverse dependents, package health, and diagnostics. Modules are hub capabilities and are not configured or toggled per app. Package lifecycle and updates link to hub-level package administration.
+- Shared module UI such as the Blocks drag-and-drop editor appears here through module components rather than app-owned duplicate controls.
+
+### Notifications
+
+- Header with unread count and Mark all read action.
+- Filter buttons All and Unread.
+- List of notifications with title, body, app or hub badge, timestamp, link to target, and read state.
+- Empty states for no notifications and no unread notifications.
+
+### Search
+
+- Search form with query field.
+- Scope buttons: This app when inside an app, All apps, and Web when configured.
+- Results list with target title, app badge, safe highlighted snippet, and link.
+- Empty and no-result states. Web scope explains when web search is not configured.
+
+### Trash
+
+- App-scoped Trash reachable from the app section overflow menu.
+- List of soft-deleted items with entity label, title, deletion time, restore action, and permanent purge action with confirmation.
+- Purge is restricted to users with admin permissions.
+
+### Profile
+
+- Account details form with display name and email.
+- Change password form with current, new, and confirmation fields and password hint.
+- Action feedback uses inline alerts and toasts.
+
+### Hub Settings
+
+- Instance settings form with allow registration, invitation lifetime, minimum password length, session lifetime, maximum upload size, and base URL fields.
+- Deployment configuration table shows non-secret configuration keys and resolved values. Secrets are never displayed.
+- Administrators table lists users, administrator role, and actions to grant or remove administrator access. Users cannot remove their own last administrator access.
+
+### Assistant Surfaces
+
+- A floating assistant button appears on hub and app pages except auth and full-page chat routes.
+- The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, open-in-chat link, and close button.
+- Empty state shows a context title, copy, and suggestion buttons that fill and submit prompts.
+- Turns show user prompt and safe assistant answer in a live region.
+- Composer has an auto-growing textarea, attachment picker, attachment chips with remove actions, and send button disabled when empty or running.
+- Context follows the current hub, app, page, record, or module route. Changing context resets transient turns and files.
+- Chat module page surfaces provide full chat inside the Polyglav app and optional page chat panels for apps that register context.
+
+## Shared Components
+
+- Buttons: default, primary, ghost, danger, small, disabled, and icon-only.
+- Form controls: text, email, password, search, select, textarea, checkbox, radio, file, field label, hint, and error text.
+- Cards, widgets, list items, tables, badges, avatars, tabs, toolbars, search tabs, and code spans.
+- Menus and popovers built on native details elements with outside-click close and Escape focus return.
+- Dialog for confirmations and permission prompts with focus trap behavior.
+- Toast stack with live region announcements.
+- Alerts for error, success, and warning messages.
+- Empty states with short explanation and primary action.
+- Comment panel with author, timestamp, status, body, anchor label, actions, replies, attachment chips, and composer.
+- Markdown content styles limited to safe headings, paragraphs, lists, blockquotes, code, and preformatted blocks.
+
+## Accessibility
+
+- Target practical WCAG AA contrast in both themes.
+- Provide a skip link to main content, one main landmark, labeled navigation regions, and labeled forms.
+- Use visible focus outlines with offset and never remove focus indication without replacement.
+- Menus, popovers, dialogs, and assistant sheets support keyboard navigation, Escape close, and focus return.
+- Announce dynamic errors, toasts, and streaming status through appropriate live regions.
+- Use native buttons for actions and links for navigation. No click handlers on generic containers.
+- Respect reduced motion, support keyboard resizing, and keep touch targets usable on small screens.
+- Decorative icons are hidden from assistive technology. Icon-only buttons require accessible names.
+- Escape all user content. Agent Markdown renders through a safe subset without raw HTML.
+
+## Responsive Behavior
+
+- Above 1040 pixels: two or three column dashboard cards and full sidebar.
+- Below 1040 pixels: dashboard widgets collapse to usable spans and grids reduce columns.
+- Below 900 pixels: sidebar becomes an off-canvas panel with backdrop and topbar toggle. Main content padding reduces.
+- Below 700 pixels: assistant sheet uses available width, tables become horizontally scrollable containers, and comment controls stay reachable.
+- Below 600 pixels: page headers stack actions below copy, cards use single column, and auth cards reduce padding.
+
+## Centralized Strings
+
+- Kernel Python and shared JavaScript read user-facing messages from centralized locale catalogs.
+- Templates pass translated strings for labels and messages where server rendering is used.
+- App and module text follows the same pattern in their own locale files.
+- English is the initial locale. Layouts tolerate longer translations without clipping controls.

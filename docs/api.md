@@ -1,0 +1,156 @@
+# API
+
+Status: envelopes, auth, errors, and foundation endpoints are implemented in v0.1.0. Resource endpoints arrive with their work packages.
+
+## Base Path
+
+All JSON resources live under `/api/v1`. Health probes live at root paths `/healthz` and `/readyz` so deployment tooling does not depend on API versioning.
+
+## Envelopes
+
+Every `/api/v1` response uses one of two envelopes.
+
+Success:
+
+```json
+{
+  "data": {"...": "..."},
+  "meta": {"request_id": "..."}
+}
+```
+
+List resources place items in `data` with pagination metadata in `meta`:
+
+```json
+{
+  "data": [{"...": "..."}],
+  "meta": {"request_id": "...", "limit": 50, "offset": 0, "total": 1}
+}
+```
+
+Error:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Name is required",
+    "details": {"field": "name"}
+  },
+  "meta": {"request_id": "..."}
+}
+```
+
+- `meta.request_id` is always present and matches the `X-Request-ID` response header.
+- A supplied `X-Request-ID` is echoed when it matches `[A-Za-z0-9._-]{1,128}`. Otherwise the server generates a new id.
+- Error responses set `Cache-Control: no-store`.
+- `details` is optional and omitted when absent.
+- Health probes return plain JSON objects without envelopes because they are deployment endpoints outside `/api/v1`.
+
+## Error Codes
+
+| HTTP | Code | Meaning |
+|---|---|---|
+| 400 | `bad_request` | Malformed request |
+| 401 | `unauthorized` | Missing or expired credentials |
+| 403 | `forbidden` | Authenticated but not allowed |
+| 404 | `not_found` | Resource does not exist in scope |
+| 405 | `method_not_allowed` | Method not supported |
+| 409 | `conflict` | Unique or state conflict |
+| 413 | `payload_too_large` | Upload or body exceeds limit |
+| 415 | `unsupported_media_type` | Unsupported content type |
+| 422 | `validation_error` | Semantic validation failed |
+| 429 | `rate_limited` | Rate limit reached |
+| 500 | `internal_error` | Unhandled server error |
+| 502 | `upstream_error` | External provider or service failure |
+
+Application code raises `ApiError(code, message, status, details)` or returns explicit errors. Unexpected exceptions log with the request id and return `internal_error` without leaking internals.
+
+## Authentication
+
+Two credential types are planned for the identity work package:
+
+- Browser cookie sessions. Cookies are HttpOnly, SameSite Lax, and Secure in production. Session lifetime is configurable. Mutating requests require a CSRF token sent as the `X-CSRF-Token` header for JSON requests or `_csrf` form field for HTML forms.
+- Bearer API tokens for automation, with explicit scopes and revocation.
+
+The CSRF endpoint returns a token bound to the current session. Unauthenticated requests to protected resources return `401 unauthorized`. Authenticated requests without permission return `403 forbidden`.
+
+Rate limits cover login and registration by client address and account identifier. Rate-limited responses return `429 rate_limited` with retry metadata in `details`.
+
+## Request IDs And Logging
+
+Middleware assigns a request id to every request before routing and attaches it to the response and log filter context. Log lines include timestamp, level, logger name, request id, and message. The request id is safe to expose to clients and is used to correlate error reports.
+
+## Security Headers
+
+Responses include:
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: no-referrer`
+- `Permissions-Policy: camera=(), geolocation=(), microphone=()`
+- `Content-Security-Policy` allowing same-origin scripts, styles, connections, forms, images, and data images, with frame ancestors denied.
+- `Strict-Transport-Security` when secure URLs are preferred and the request is secure.
+
+Health and API responses set `Cache-Control: no-store`.
+
+## Foundation Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/healthz` | Process liveness with status and version |
+| GET | `/readyz` | Database existence and migration readiness |
+| GET | `/api/v1/meta` | API name, version, API version, and implemented capabilities |
+
+`/readyz` returns `503` with `status` set to `not_ready` and a reason or pending and mismatched migration lists when not ready. `/api/v1/meta` returns `data` with `name`, `version`, `api_version`, and `capabilities`.
+
+## Resource Conventions
+
+Planned resource endpoints follow these conventions:
+
+- Plural lowercase path segments such as `/api/v1/apps`, `/api/v1/invitations`, `/api/v1/notifications`.
+- UUIDv4 identifiers as opaque strings.
+- Timestamps as UTC ISO-8601 strings with timezone information.
+- JSON request and response bodies use snake_case field names.
+- Validation errors return `422 validation_error` with field details.
+- Duplicate keys and state conflicts return `409 conflict`.
+- List endpoints support `limit` and `offset` with bounded limits and stable ordering.
+- App-scoped resources verify installed app state, membership, role permissions, and app visibility.
+- Module and app endpoints are registered through extension runtime conventions so app-scoped routes cannot bypass app checks.
+- App creation happens only by installing a packaged app definition or restoring an archive. Name and slug come from the definition.
+- Cross-app references carry source and target app identifiers and require access to both apps when resolved.
+- Deleting records is soft delete when the module or app supports trash. Regular lists hide deleted rows.
+- Secrets are never returned in API responses.
+
+## Core Resource Shape
+
+The shell work package establishes the resource families below. Exact fields live with implementation tests and this document updates as each resource lands.
+
+- Identity: register, login, logout, current session, CSRF token, password change, profile, API tokens, invitations and acceptance.
+- Apps: list installed accessible and locked app summaries, show app, update declared description and join policy, join an open installed app, request access to a locked app, memberships, roles, invitations. There are no blank app creation, rename, slug change, or per-app module configuration endpoints.
+- Catalog: list package app definitions, dependency versions and constraints, installed state, diagnostics, and install an app definition with at most one instance per definition. Package and module lifecycle operations are hub-level.
+- Archive: export an app archive and import an archive to restore an app when its definition is not installed. Import rejects an already installed definition without overwriting data.
+- Instance: editable instance settings, package and module dependency diagnostics, deployment configuration summary without secrets, administrators.
+- Dashboard: effective widgets, available widgets, save layout, reset layout.
+- Notifications: list with unread filter and app context, unread count, mark read, mark all read, recent header items.
+- Search: app scope, global scope, configured web scope, reindex operations under admin control.
+- Trash: list soft-deleted handlers for an app, restore entry, purge entry with confirmation.
+- Portability: export app archive download, import archive upload with validation errors.
+
+## Agent Streaming
+
+Chat turn streams use server-sent events on an app-scoped `/api/v1` path. Events are JSON objects with a type and payload. Planned event types cover turn start, token, thinking, tool start, tool update, tool result, permission request, permission decision acknowledgment, status, footer or usage, error, cancellation, and done.
+
+- The server uses `text/event-stream`, disables proxy buffering, and sends periodic keepalive comments for long turns.
+- Permission decisions are sent through a separate decision endpoint keyed by request id. Pending prompts expire on cancellation or disconnect.
+- Cancellation targets a specific turn id.
+- Reconnect does not duplicate tokens. Session transcript endpoints provide persisted turns.
+
+## Conventions For Modules And Apps
+
+- Module and app API blueprints are registered by package entry points with kernel context.
+- API responses use `api.responses.success` and `errors.json_error`.
+- Services enforce app scope and permissions. Routes do not trust model or client supplied app ids beyond membership resolution.
+- Every tenant table query filters by `app_id`.
+- New resources add tests for success envelopes, error envelopes, validation, permissions, and cross-app isolation.
+- Document changed endpoints and behaviors in this file in the same commit as code changes.
