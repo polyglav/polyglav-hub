@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from typing import Any
 
 from . import __version__
 
@@ -16,11 +17,89 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"%(prog)s {__version__}",
     )
+    subparsers = parser.add_subparsers(dest="command")
+
+    serve = subparsers.add_parser("serve", help="Run the web application")
+    serve.add_argument("--host", default=None, help="Bind host")
+    serve.add_argument("--port", type=int, default=None, help="Bind port")
+    serve.add_argument("--debug", action="store_true", help="Enable debug mode")
+    serve.add_argument("--config", default=None, help="Path to a TOML configuration file")
+
+    db = subparsers.add_parser("db", help="Manage the database")
+    db.add_argument("--config", default=None, help="Path to a TOML configuration file")
+    db.add_argument("--database", default=None, help="Database path")
+    db_subparsers = db.add_subparsers(dest="db_command")
+    db_subparsers.add_parser("upgrade", help="Apply pending migrations")
+    db_subparsers.add_parser("status", help="Show migration status")
     return parser
+
+
+def _serve(args: argparse.Namespace) -> int:
+    from .app import create_app
+    from .config import load_config
+
+    config: dict[str, Any] = load_config(args.config)
+    if args.host is not None:
+        config["HOST"] = args.host
+    if args.port is not None:
+        config["PORT"] = args.port
+    if args.debug:
+        config["DEBUG"] = True
+    app = create_app(config)
+    app.run(
+        host=str(app.config["HOST"]),
+        port=int(app.config["PORT"]),
+        debug=bool(app.config["DEBUG"]),
+        use_reloader=False,
+    )
+    return 0
+
+
+def _db(args: argparse.Namespace) -> int:
+    from .config import load_config
+    from .db import connect
+    from .migrations import apply_migrations, migration_status
+
+    config: dict[str, Any] = load_config(args.config)
+    database = str(args.database or config["DATABASE"])
+    if args.db_command is None:
+        print("Usage: polyglav-hub db {upgrade,status}")
+        return 0
+    connection = connect(database)
+    try:
+        if args.db_command == "upgrade":
+            applied = apply_migrations(connection)
+            if applied:
+                print(f"Applied {len(applied)} migration(s)")
+                for version in applied:
+                    print(f"  {version}")
+            else:
+                print("Database is up to date")
+            return 0
+        status = migration_status(connection)
+        print(f"Applied: {len(status.applied)}")
+        for version in status.applied:
+            print(f"  {version}")
+        print(f"Pending: {len(status.pending)}")
+        for version in status.pending:
+            print(f"  {version}")
+        if status.mismatches:
+            print(f"Mismatches: {len(status.mismatches)}")
+            for version in status.mismatches:
+                print(f"  {version}")
+        return 0
+    finally:
+        connection.close()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
-    parser.parse_args(argv)
-    parser.print_help()
-    return 0
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+    if args.command == "serve":
+        return _serve(args)
+    if args.command == "db":
+        return _db(args)
+    return 2
