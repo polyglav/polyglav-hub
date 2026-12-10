@@ -2,7 +2,7 @@
 
 Polyglav Hub is a self-hosted, app-agnostic application platform with Polyglav as its central agent runtime. The kernel provides identity, apps, access, settings, notifications, search, files, comments, revisions, trash, an API, and a monochrome UI shell. Shared capabilities live in modules. Domain products are installed as apps that depend on modules.
 
-Status: v0.1.0 platform foundation in progress.
+Status: v0.1.0 platform foundation complete. The hub includes configuration, database boundary and migrations, Flask factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. Next work package: identity, access, and app model.
 
 ## Documentation
 

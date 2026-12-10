@@ -1,6 +1,6 @@
 # Polyglav Hub Plan
 
-Status: platform foundation and ordered work packages. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
+Status: platform foundation v0.1.0 complete. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
 
 ## Direction
 
@@ -42,10 +42,6 @@ Reusable module and product app boundaries are separate packages. Packages decla
 The Blocks package owns the generic editor and content block tables. The Pages module owns only page semantics. The Pages app owns only product composition. Future apps can depend directly on Blocks without adopting Pages.
 
 ## Work Packages
-
-### Platform Foundation
-
-Documentation set, Python package and CLI entry point, configuration loading, database boundary, forward-only migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, test fixtures, real-server smoke script, Docker, and CI.
 
 ### Identity, Access, And App Model
 

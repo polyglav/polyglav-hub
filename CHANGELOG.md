@@ -2,8 +2,9 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.1.0
+## v0.1.0 - 2026-12-10
 
+- Added Docker and CI configuration.
 - Added test fixtures and smoke script.
 - Added CLI database and serve commands.
 - Added health and version endpoints.

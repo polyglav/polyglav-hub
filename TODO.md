@@ -2,18 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Platform Foundation
-
-- [ ] Create the Python package, CLI entry point, and Flask application factory.
-- [ ] Add configuration loading, logging, request ids, error handlers, and security headers.
-- [ ] Add the DB-API boundary, connection management, transactions, and row mapping.
-- [ ] Add the forward-only migration runner and the first kernel migration.
-- [ ] Add migrate, status, and serve commands.
-- [ ] Add health and version endpoints.
-- [ ] Add test fixtures and a real-server smoke script.
-- [ ] Add Dockerfile, compose example, CI workflow, and gitignore.
-- [ ] Add README, INSTALL, VISION, AGENTS, PLAN, TODO, CHANGELOG, and MIT license.
-
 ## Identity, Access, And App Model
 
 - [ ] Add users, password hashing, session cookies, CSRF, and rate limits.
