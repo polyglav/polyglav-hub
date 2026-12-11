@@ -64,7 +64,7 @@ Error:
 | 500 | `internal_error` | Unhandled server error |
 | 502 | `upstream_error` | External provider or service failure |
 
-Application code raises `ApiError(code, message, status, details)` or returns explicit errors. Unexpected exceptions log with the request id and return `internal_error` without leaking internals.
+Application code raises `ApiError(code, message, status, details)` or returns explicit errors. Unexpected exceptions log with the request id and return `internal_error` without leaking internals. Mutating cookie-authenticated requests without a matching CSRF token return `403 csrf_failed`.
 
 ## Authentication
 

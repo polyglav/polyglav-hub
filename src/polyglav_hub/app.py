@@ -9,9 +9,11 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__
 from .api import api_bp
+from .api.auth import auth_api
 from .api.health import root_bp
 from .auth import init_auth
 from .config import load_config
+from .csrf import init_csrf
 from .db import init_app as init_db
 from .errors import register_error_handlers
 from .logging import configure_logging
@@ -54,9 +56,11 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     configure_logging(app)
     init_db(app)
     init_auth(app)
+    init_csrf(app)
     register_request_hooks(app)
     register_error_handlers(app)
     register_security_headers(app)
     app.register_blueprint(api_bp)
+    app.register_blueprint(auth_api)
     app.register_blueprint(root_bp)
     return app
