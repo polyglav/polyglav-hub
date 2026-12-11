@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added audit logging service.
 - Added user accounts and password hashing.
 
 ## v0.1.0 - 2026-12-10
