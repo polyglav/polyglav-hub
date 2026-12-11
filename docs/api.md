@@ -104,6 +104,18 @@ Health and API responses set `Cache-Control: no-store`.
 
 `/readyz` returns `503` with `status` set to `not_ready` and a reason or pending and mismatched migration lists when not ready. `/api/v1/meta` returns `data` with `name`, `version`, `api_version`, and `capabilities`.
 
+## Identity Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/auth/csrf` | Issue a signed CSRF token and cookie |
+| POST | `/api/v1/auth/register` | Register an account when registration is allowed. The first account becomes instance administrator and a session cookie is set |
+| POST | `/api/v1/auth/login` | Authenticate with email and password, apply rate limits, set a session cookie, and audit the login |
+| POST | `/api/v1/auth/logout` | Revoke the current session, audit logout, and clear the session cookie |
+| GET | `/api/v1/auth/session` | Return the current user, authentication method, and cookie session metadata |
+
+Registration accepts `email`, `display_name`, and `password`. Login accepts `email` and `password`. Successful registration returns `201`; login and session return `200` with `data.user` and `data.session` where applicable. Users never include password hashes. Mutating cookie requests require the `X-CSRF-Token` header or `_csrf` form field matching the CSRF cookie.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

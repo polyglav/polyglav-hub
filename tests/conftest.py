@@ -45,6 +45,13 @@ def client(app: Flask) -> FlaskClient:
 
 
 @pytest.fixture
+def csrf(client: FlaskClient) -> str:
+    response = client.get("/api/v1/auth/csrf")
+    assert response.status_code == 200
+    return response.get_json()["data"]["csrf_token"]
+
+
+@pytest.fixture
 def db(app: Flask) -> sqlite3.Connection:
     connection = connect(app.config["DATABASE"])
     apply_migrations(connection)
