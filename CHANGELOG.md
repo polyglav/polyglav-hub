@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added installed app model and memberships.
 - Added editable instance settings.
 - Added API tokens for automation.
 - Added profile and password endpoints.
