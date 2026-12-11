@@ -63,7 +63,7 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "db", "upgrade"],
             env,
         )
-        if "Applied 1 migration(s)" not in migration.stdout:
+        if "Applied " not in migration.stdout:
             raise RuntimeError("Database migration did not report applied migration")
         print("PASS database migration")
 

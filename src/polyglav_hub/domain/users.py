@@ -1,0 +1,163 @@
+from __future__ import annotations
+
+import re
+import sqlite3
+from typing import Any
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from ..errors import ApiError
+from .clock import new_id, now_iso
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAX_EMAIL_LENGTH = 254
+MAX_DISPLAY_NAME_LENGTH = 80
+
+
+def normalize_email(value: Any) -> str:
+    return str(value or "").strip().lower()
+
+
+def validate_email(value: Any) -> str:
+    email = normalize_email(value)
+    if not email or len(email) > MAX_EMAIL_LENGTH or not EMAIL_RE.fullmatch(email):
+        raise ApiError(
+            "validation_error",
+            "A valid email is required",
+            422,
+            {"field": "email"},
+        )
+    return email
+
+
+def validate_display_name(value: Any) -> str:
+    name = str(value or "").strip()
+    if not name or len(name) > MAX_DISPLAY_NAME_LENGTH:
+        raise ApiError(
+            "validation_error",
+            f"Display name must be 1 to {MAX_DISPLAY_NAME_LENGTH} characters",
+            422,
+            {"field": "display_name"},
+        )
+    return name
+
+
+def validate_password(password: Any, min_length: int = 10) -> str:
+    if not isinstance(password, str):
+        raise ApiError(
+            "validation_error",
+            "Password is required",
+            422,
+            {"field": "password"},
+        )
+    if len(password) < min_length:
+        raise ApiError(
+            "validation_error",
+            f"Password must be at least {min_length} characters",
+            422,
+            {"field": "password"},
+        )
+    if len(password) > 512:
+        raise ApiError(
+            "validation_error",
+            "Password is too long",
+            422,
+            {"field": "password"},
+        )
+    return password
+
+
+def hash_password(password: str) -> str:
+    return generate_password_hash(password)
+
+
+def verify_password(password_hash: str, password: str) -> bool:
+    return check_password_hash(password_hash, password)
+
+
+def user_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "email": row["email"],
+        "display_name": row["display_name"],
+        "is_admin": bool(row["is_admin"]),
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def get_user(connection: sqlite3.Connection, user_id: str) -> sqlite3.Row | None:
+    return connection.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+
+def require_user(connection: sqlite3.Connection, user_id: str) -> sqlite3.Row:
+    row = get_user(connection, user_id)
+    if row is None:
+        raise ApiError("not_found", "User not found", 404)
+    return row
+
+
+def get_user_by_email(connection: sqlite3.Connection, email: str) -> sqlite3.Row | None:
+    return connection.execute(
+        "SELECT * FROM users WHERE email = ?",
+        (normalize_email(email),),
+    ).fetchone()
+
+
+def count_users(connection: sqlite3.Connection) -> int:
+    return int(connection.execute("SELECT COUNT(*) FROM users").fetchone()[0])
+
+
+def create_user(
+    connection: sqlite3.Connection,
+    email: str,
+    display_name: str,
+    password: str,
+    *,
+    is_admin: bool = False,
+    min_password_length: int = 10,
+) -> dict[str, Any]:
+    clean_email = validate_email(email)
+    clean_name = validate_display_name(display_name)
+    validate_password(password, min_password_length)
+    if get_user_by_email(connection, clean_email) is not None:
+        raise ApiError(
+            "conflict",
+            "An account with this email already exists",
+            409,
+            {"field": "email"},
+        )
+    user_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO users
+            (id, email, display_name, password_hash, is_admin, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            user_id,
+            clean_email,
+            clean_name,
+            hash_password(password),
+            1 if is_admin else 0,
+            now,
+            now,
+        ),
+    )
+    return user_dict(get_user(connection, user_id)) or {}
+
+
+def authenticate(
+    connection: sqlite3.Connection,
+    email: str,
+    password: str,
+) -> dict[str, Any] | None:
+    row = get_user_by_email(connection, email)
+    if row is None:
+        return None
+    if not verify_password(row["password_hash"], password):
+        return None
+    return user_dict(row)

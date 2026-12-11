@@ -46,9 +46,10 @@ def test_db_parser() -> None:
 def test_db_upgrade_and_status(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     database = tmp_path / "hub.sqlite3"
     assert main(["db", "--database", str(database), "upgrade"]) == 0
-    assert "Applied 1 migration(s)" in capsys.readouterr().out
+    assert "Applied " in capsys.readouterr().out
     assert main(["db", "--database", str(database), "status"]) == 0
     output = capsys.readouterr().out
-    assert "Applied: 1" in output
+    assert "Applied:" in output
     assert "0001_system_metadata" in output
+    assert "0002_users" in output
     assert "Pending: 0" in output
