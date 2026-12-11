@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.1.0 ships the foundation API and infrastructure only. The shell and screens work package implements these surfaces.
+Status: design system, shell, and screen specification. v0.2.0 provides the identity and app model APIs without browser screens. The shell and screens work package implements these surfaces.
 
 ## Visual Language
 

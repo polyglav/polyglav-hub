@@ -1,6 +1,6 @@
 # API
 
-Status: envelopes, auth, errors, and foundation endpoints are implemented in v0.1.0. Resource endpoints arrive with their work packages.
+Status: envelopes, errors, foundation endpoints, identity, accounts, API tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, and roles are implemented in v0.2.0. Shell, module, and app endpoints arrive with their work packages.
 
 ## Base Path
 

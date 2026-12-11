@@ -2,17 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Identity, Access, And App Model
-
-- [ ] Add users, password hashing, session cookies, CSRF, and rate limits.
-- [ ] Add API tokens for automation.
-- [ ] Add installed app records with definition ownership, one-instance constraints, and no blank-app creation.
-- [ ] Add memberships, invitations, join policies, open joining, and request access for locked installed apps.
-- [ ] Add owner, admin, member, and guest roles with a permission matrix.
-- [ ] Add instance administrators and editable instance settings.
-- [ ] Add audit logs for security and admin actions.
-- [ ] Add tenant and cross-app isolation tests for every resource.
-
 ## Extension Runtime And App Catalog
 
 - [ ] Define independently versioned package, module, and app manifest schemas and validators.

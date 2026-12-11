@@ -1,6 +1,6 @@
 # Operations
 
-Status: foundation operational guidance for v0.1.0. Later work packages add package sync, export and import, backup procedures for app data, and expanded acceptance evidence.
+Status: operational guidance for v0.2.0. Identity, sessions, tokens, instance settings, installed app records, memberships, invitations, access requests, and permissions are available through the API. Later work packages add browser surfaces, packages, module services, export and import, and expanded acceptance evidence.
 
 ## Configuration
 

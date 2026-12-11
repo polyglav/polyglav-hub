@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -174,6 +175,10 @@ def deployment_summary(config: Mapping[str, Any]) -> dict[str, Any]:
 def init_instance_settings(app: Flask) -> None:
     @app.before_request
     def load_request_settings() -> None:
+        database = Path(str(app.config["DATABASE"]))
+        if not database.exists():
+            g.settings = {key: app.config.get(key) for key in EDITABLE_KEYS}
+            return
         try:
             connection = get_db()
             g.settings = load_settings(connection, app.config)

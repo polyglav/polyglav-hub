@@ -1,6 +1,6 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation and reserved manifest concepts. The extension runtime work package implements the loader, registries, validators, and fixture package that enforce these contracts.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation and reserved manifest concepts. v0.2.0 implements installed app ownership and access contracts. The extension runtime work package implements the loader, dependency graph, registries, validators, and fixture package that enforce package contracts.
 
 ## Concepts
 

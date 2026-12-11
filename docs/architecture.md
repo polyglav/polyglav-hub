@@ -1,6 +1,6 @@
 # Architecture
 
-Status: planned platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. Later work packages add the layers described here without changing the foundation contracts.
+Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. Later work packages add the layers described here without changing these contracts.
 
 ## Purpose
 

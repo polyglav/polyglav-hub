@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import http.cookiejar
 import json
 import os
 import socket
@@ -34,6 +35,58 @@ def wait_for_json(url: str, timeout: float = 15.0) -> tuple[int, dict[str, Any]]
     raise RuntimeError(f"Timed out waiting for {url}: {last_error}")
 
 
+class Client:
+    def __init__(self, base_url: str) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(self.jar)
+        )
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        csrf: str | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        request_headers = {"Content-Type": "application/json"}
+        if csrf:
+            request_headers["X-CSRF-Token"] = csrf
+        if headers:
+            request_headers.update(headers)
+        request = urllib.request.Request(
+            f"{self.base_url}{path}",
+            data=data,
+            headers=request_headers,
+            method=method,
+        )
+        try:
+            with self.opener.open(request, timeout=10.0) as response:
+                return response.status, json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            body = error.read().decode("utf-8", errors="replace")
+            try:
+                return error.code, json.loads(body)
+            except json.JSONDecodeError:
+                return error.code, {"raw": body}
+
+    def get(self, path: str) -> tuple[int, dict[str, Any]]:
+        return self.request("GET", path)
+
+    def post(
+        self,
+        path: str,
+        payload: dict[str, Any] | None = None,
+        *,
+        csrf: str | None = None,
+    ) -> tuple[int, dict[str, Any]]:
+        return self.request("POST", path, payload, csrf=csrf)
+
+
 def run_checked(command: list[str], env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(command, env=env, text=True, capture_output=True, check=False)
     if result.returncode != 0:
@@ -41,6 +94,19 @@ def run_checked(command: list[str], env: dict[str, str]) -> subprocess.Completed
         print(result.stderr, file=sys.stderr)
         raise RuntimeError(f"Command failed: {' '.join(command)}")
     return result
+
+
+def anonymous_get(
+    base_url: str,
+    path: str,
+    headers: dict[str, str],
+) -> tuple[int, dict[str, Any]]:
+    request = urllib.request.Request(f"{base_url}{path}", headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=10.0) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read().decode("utf-8", errors="replace"))
 
 
 def run_smoke() -> int:
@@ -118,6 +184,109 @@ def run_smoke() -> int:
             if payload.get("meta", {}).get("request_id") != "smoke-request-id":
                 raise RuntimeError("Missing API request id")
             print("PASS API envelope")
+
+            client = Client(base_url)
+            code, payload = client.get("/api/v1/auth/csrf")
+            csrf = payload.get("data", {}).get("csrf_token")
+            if code != 200 or not csrf:
+                raise RuntimeError(f"CSRF token check failed: {code} {payload}")
+            code, payload = client.post(
+                "/api/v1/auth/register",
+                {
+                    "email": "smoke@example.com",
+                    "password": "a long smoke password",
+                    "display_name": "Smoke User",
+                },
+                csrf=csrf,
+            )
+            if code != 201 or not payload.get("data", {}).get("user", {}).get("is_admin"):
+                raise RuntimeError(f"Registration failed: {code} {payload}")
+            print("PASS registration")
+
+            code, payload = client.get("/api/v1/auth/session")
+            if code != 200 or payload.get("data", {}).get("user", {}).get("email") != "smoke@example.com":
+                raise RuntimeError(f"Session check failed: {code} {payload}")
+            print("PASS session")
+
+            code, payload = client.request(
+                "PATCH",
+                "/api/v1/me",
+                {"display_name": "Smoke Updated"},
+                csrf=csrf,
+            )
+            if code != 200 or payload.get("data", {}).get("user", {}).get("display_name") != "Smoke Updated":
+                raise RuntimeError(f"Profile update failed: {code} {payload}")
+            print("PASS profile update")
+
+            code, payload = client.post(
+                "/api/v1/tokens",
+                {"name": "Smoke automation"},
+                csrf=csrf,
+            )
+            if code != 201 or not payload.get("data", {}).get("token"):
+                raise RuntimeError(f"Token creation failed: {code} {payload}")
+            raw_token = payload["data"]["token"]
+            code, payload = anonymous_get(
+                base_url,
+                "/api/v1/auth/session",
+                {"Authorization": f"Bearer {raw_token}"},
+            )
+            if code != 200 or payload.get("data", {}).get("auth_method") != "bearer":
+                raise RuntimeError(f"Bearer token check failed: {code} {payload}")
+            print("PASS API token")
+
+            code, payload = client.get("/api/v1/instance/settings")
+            if code != 200 or payload.get("data", {}).get("settings", {}).get("PASSWORD_MIN_LENGTH") != 10:
+                raise RuntimeError(f"Instance settings read failed: {code} {payload}")
+            code, payload = client.request(
+                "PATCH",
+                "/api/v1/instance/settings",
+                {"INVITATION_LIFETIME_DAYS": 10},
+                csrf=csrf,
+            )
+            if code != 200 or payload.get("data", {}).get("settings", {}).get("INVITATION_LIFETIME_DAYS") != 10:
+                raise RuntimeError(f"Instance settings update failed: {code} {payload}")
+            print("PASS instance settings")
+
+            second = Client(base_url)
+            code, payload = second.get("/api/v1/auth/csrf")
+            second_csrf = payload.get("data", {}).get("csrf_token")
+            code, payload = second.post(
+                "/api/v1/auth/register",
+                {
+                    "email": "second@example.com",
+                    "password": "a long smoke password",
+                    "display_name": "Second User",
+                },
+                csrf=second_csrf,
+            )
+            if code != 201:
+                raise RuntimeError(f"Second registration failed: {code} {payload}")
+            code, payload = client.post(
+                "/api/v1/instance/admins",
+                {"email": "second@example.com"},
+                csrf=csrf,
+            )
+            if code != 200 or not payload.get("data", {}).get("administrator", {}).get("is_admin"):
+                raise RuntimeError(f"Administrator grant failed: {code} {payload}")
+            code, payload = client.get("/api/v1/instance/admins")
+            if code != 200 or len(payload.get("data", {}).get("administrators", [])) != 2:
+                raise RuntimeError(f"Administrator list failed: {code} {payload}")
+            print("PASS instance administrators")
+
+            anonymous = Client(base_url)
+            code, payload = anonymous.get("/api/v1/apps")
+            if code != 401 or payload.get("error", {}).get("code") != "unauthorized":
+                raise RuntimeError(f"Access control check failed: {code} {payload}")
+            print("PASS access control")
+
+            code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
+            if code != 200:
+                raise RuntimeError(f"Logout failed: {code} {payload}")
+            code, payload = client.get("/api/v1/auth/session")
+            if code != 401:
+                raise RuntimeError(f"Session remained after logout: {code} {payload}")
+            print("PASS logout")
         finally:
             server.terminate()
             try:
