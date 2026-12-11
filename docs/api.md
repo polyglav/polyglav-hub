@@ -136,6 +136,17 @@ Bearer API tokens authenticate automation without cookies or CSRF. Tokens use th
 
 Session responses include `api_token` when authenticated by bearer token and `session` when authenticated by cookie.
 
+## Instance Settings
+
+Instance administrators can read and update editable runtime settings. Deployment configuration values are shown without secrets; `SECRET_KEY` and `WEB_SEARCH_TOKEN` report only `set` or `unset`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/instance/settings` | Return editable settings and non-secret deployment summary |
+| PATCH | `/api/v1/instance/settings` | Validate and persist updates with audit |
+
+Editable keys: `ALLOW_REGISTRATION` boolean, `BASE_URL` HTTP or HTTPS URL, `INVITATION_LIFETIME_DAYS` 1 to 365, `MAX_UPLOAD_BYTES` at least 1048576, `PASSWORD_MIN_LENGTH` 8 to 128, and `SESSION_LIFETIME_DAYS` 1 to 365. Stored values override deployment defaults at request time.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

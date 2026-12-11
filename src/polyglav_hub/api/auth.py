@@ -21,6 +21,7 @@ from ..domain.rate_limit import (
     login_limiter,
     register_limiter,
 )
+from ..domain.instance_settings import current_setting
 from ..domain.users import (
     authenticate,
     count_users,
@@ -43,7 +44,7 @@ def csrf_token() -> tuple[Response, int]:
 
 @auth_api.post("/register")
 def register() -> tuple[Response, int]:
-    if not current_app.config.get("ALLOW_REGISTRATION", True):
+    if not current_setting("ALLOW_REGISTRATION", True):
         raise ApiError("forbidden", "Registration is disabled", 403)
     payload = request.get_json(silent=True) or {}
     ip = client_ip()
@@ -63,12 +64,12 @@ def register() -> tuple[Response, int]:
             payload.get("display_name"),
             payload.get("password"),
             is_admin=is_admin,
-            min_password_length=int(current_app.config["PASSWORD_MIN_LENGTH"]),
+            min_password_length=int(current_setting("PASSWORD_MIN_LENGTH", 10)),
         )
         session, raw_token = create_session(
             connection,
             user["id"],
-            lifetime_days=int(current_app.config["SESSION_LIFETIME_DAYS"]),
+            lifetime_days=int(current_setting("SESSION_LIFETIME_DAYS", 30)),
             ip_address=ip,
             user_agent=agent,
         )
@@ -109,7 +110,7 @@ def login() -> tuple[Response, int]:
         session, raw_token = create_session(
             connection,
             user["id"],
-            lifetime_days=int(current_app.config["SESSION_LIFETIME_DAYS"]),
+            lifetime_days=int(current_setting("SESSION_LIFETIME_DAYS", 30)),
             ip_address=ip,
             user_agent=agent,
         )

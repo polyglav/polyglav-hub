@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Blueprint, Response, current_app, g, request
+from flask import Blueprint, Response, g, request
 
 from ..auth import (
     client_ip,
@@ -12,6 +12,7 @@ from ..auth import (
 )
 from ..db import get_db, transaction
 from ..domain.audit import write_audit
+from ..domain.instance_settings import current_setting
 from ..domain.users import change_password, update_user_profile
 from .responses import success
 
@@ -68,7 +69,7 @@ def update_password() -> tuple[Response, int]:
             user["id"],
             payload.get("current_password"),
             payload.get("new_password"),
-            min_password_length=int(current_app.config["PASSWORD_MIN_LENGTH"]),
+            min_password_length=int(current_setting("PASSWORD_MIN_LENGTH", 10)),
         )
         keep = g.session["id"] if current_auth_method() == "cookie" and g.get("session") else None
         revoke_user_sessions(connection, user["id"], keep_session_id=keep)

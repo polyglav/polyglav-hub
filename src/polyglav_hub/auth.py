@@ -12,6 +12,7 @@ from flask import Flask, Response, current_app, g, request
 
 from .db import get_db
 from .domain.clock import new_id, now_iso
+from .domain.instance_settings import current_setting
 from .domain.users import get_user, user_dict
 from .errors import ApiError
 
@@ -137,7 +138,7 @@ def set_session_cookie(response: Response, raw_token: str) -> Response:
     response.set_cookie(
         key=str(current_app.config["AUTH_COOKIE_NAME"]),
         value=raw_token,
-        max_age=int(current_app.config["SESSION_LIFETIME_DAYS"]) * 86400,
+        max_age=int(current_setting("SESSION_LIFETIME_DAYS", 30)) * 86400,
         httponly=True,
         secure=bool(current_app.config.get("SESSION_COOKIE_SECURE")),
         samesite="Lax",
@@ -184,6 +185,19 @@ def login_required(view: F) -> F:
     def wrapped(*args: Any, **kwargs: Any) -> Any:
         if current_user() is None:
             raise ApiError("unauthorized", "Authentication required", 401)
+        return view(*args, **kwargs)
+
+    return wrapped  # type: ignore[return-value]
+
+
+def admin_required(view: F) -> F:
+    @wraps(view)
+    def wrapped(*args: Any, **kwargs: Any) -> Any:
+        user = current_user()
+        if user is None:
+            raise ApiError("unauthorized", "Authentication required", 401)
+        if not user.get("is_admin"):
+            raise ApiError("forbidden", "Instance administrator access required", 403)
         return view(*args, **kwargs)
 
     return wrapped  # type: ignore[return-value]
