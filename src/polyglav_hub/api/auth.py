@@ -158,10 +158,12 @@ def logout() -> tuple[Response, int]:
 def session_info() -> tuple[Response, int]:
     user = current_user()
     session = g.get("session") if current_auth_method() == "cookie" else None
+    token = g.get("api_token") if current_auth_method() == "bearer" else None
     return success(
         {
             "user": user,
             "auth_method": current_auth_method(),
             "session": session,
+            "api_token": token,
         }
     )

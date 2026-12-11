@@ -124,6 +124,18 @@ Registration accepts `email`, `display_name`, and `password`. Login accepts `ema
 
 Profile updates accept `display_name` and `email`. Password change accepts `current_password` and `new_password` and returns `422 validation_error` with field details when the current password is wrong or the new password violates policy.
 
+## API Tokens
+
+Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/tokens` | List active tokens for the current user without secrets |
+| POST | `/api/v1/tokens` | Create a token from `name`, optional `scopes`, and optional future `expires_at`; returns the raw token once |
+| DELETE | `/api/v1/tokens/<token_id>` | Revoke a token owned by the current user |
+
+Session responses include `api_token` when authenticated by bearer token and `session` when authenticated by cookie.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

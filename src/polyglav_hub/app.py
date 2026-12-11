@@ -12,6 +12,7 @@ from .api import api_bp
 from .api.account import account_api
 from .api.auth import auth_api
 from .api.health import root_bp
+from .api.tokens import tokens_api
 from .auth import init_auth
 from .config import load_config
 from .csrf import init_csrf
@@ -64,5 +65,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(api_bp)
     app.register_blueprint(auth_api)
     app.register_blueprint(account_api)
+    app.register_blueprint(tokens_api)
     app.register_blueprint(root_bp)
     return app

@@ -174,6 +174,11 @@ def current_auth_method() -> str | None:
     return g.get("auth_method")
 
 
+def current_api_token() -> dict[str, Any] | None:
+    token = g.get("api_token")
+    return dict(token) if token is not None else None
+
+
 def login_required(view: F) -> F:
     @wraps(view)
     def wrapped(*args: Any, **kwargs: Any) -> Any:
@@ -188,6 +193,26 @@ def init_auth(app: Flask) -> None:
     @app.before_request
     def load_auth_context() -> None:
         if g.get("user") is not None:
+            return
+        authorization = request.headers.get("Authorization", "")
+        if authorization.startswith("Bearer "):
+            raw_token = authorization[7:].strip()
+            if not raw_token:
+                return
+            try:
+                from .domain.tokens import resolve_token
+
+                connection = get_db()
+                api_token = resolve_token(connection, raw_token)
+                if api_token is None:
+                    return
+                user = user_dict(get_user(connection, api_token["user_id"]))
+            except sqlite3.Error:
+                return
+            if user is not None:
+                g.user = user
+                g.api_token = api_token
+                g.auth_method = "bearer"
             return
         token = request.cookies.get(str(app.config["AUTH_COOKIE_NAME"]), "")
         if not token:
