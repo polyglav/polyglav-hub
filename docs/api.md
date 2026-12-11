@@ -147,6 +147,19 @@ Instance administrators can read and update editable runtime settings. Deploymen
 
 Editable keys: `ALLOW_REGISTRATION` boolean, `BASE_URL` HTTP or HTTPS URL, `INVITATION_LIFETIME_DAYS` 1 to 365, `MAX_UPLOAD_BYTES` at least 1048576, `PASSWORD_MIN_LENGTH` 8 to 128, and `SESSION_LIFETIME_DAYS` 1 to 365. Stored values override deployment defaults at request time.
 
+## Invitations
+
+Invitations are link-only and never send email. The kernel stores only token hashes and returns the generated URL once at creation. Roles are `admin`, `member`, or `guest`; invitations cannot grant `owner`. Pending duplicates and existing member emails conflict.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/apps/<app_id>/invitations` | Create an invitation for `email` and `role`, returning `invitation` and `invite_url` |
+| GET | `/api/v1/apps/<app_id>/invitations` | List invitations with computed `pending`, `accepted`, `revoked`, or `expired` status; `pending=1` filters pending only |
+| DELETE | `/api/v1/apps/<app_id>/invitations/<invitation_id>` | Revoke an unaccepted invitation |
+| POST | `/api/v1/invitations/<token>/accept` | Accept an invitation as the signed-in user whose email matches the invitation |
+
+Creation and revocation require `app.invite`. Listing requires `app.members.read`. Acceptance requires authentication, a matching normalized email, an unexpired unrevoked token, and no existing membership. Expiry defaults to `INVITATION_LIFETIME_DAYS` and generated URLs use `BASE_URL`.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

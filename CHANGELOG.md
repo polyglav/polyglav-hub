@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added invitations and invite-only joining.
 - Added permission matrix and app guards.
 - Added installed app model and memberships.
 - Added editable instance settings.
