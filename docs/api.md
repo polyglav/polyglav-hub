@@ -124,6 +124,20 @@ Registration accepts `email`, `display_name`, and `password`. Login accepts `ema
 
 Profile updates accept `display_name` and `email`. Password change accepts `current_password` and `new_password` and returns `422 validation_error` with field details when the current password is wrong or the new password violates policy.
 
+## Installed Apps
+
+Apps are created only by installing a packaged catalog definition or restoring an archive. There is no blank-app creation endpoint, no rename or slug change, and no immediate delete endpoint. App name and slug come from the definition.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps` | List installed accessible apps and unavailable installed app summaries for the current user |
+| GET | `/api/v1/apps/<app_id>` | Return an installed app and the current membership |
+| PATCH | `/api/v1/apps/<app_id>` | Update declared description and join policy; identity and module fields are rejected |
+| POST | `/api/v1/apps/<app_id>/join` | Join an installed open app as a member |
+| POST | `/api/v1/apps/<app_id>/access-requests` | Request access to an installed invite-only app |
+
+`unavailable_apps` entries include public app-card fields and join policy but omit owner and installation details. Attempts to change `name`, `slug`, `definition_key`, or `install_origin` return `422 validation_error`. Open apps reject access requests and invite-only apps reject direct joins.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.

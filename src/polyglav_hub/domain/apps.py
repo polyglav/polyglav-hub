@@ -252,11 +252,37 @@ def list_apps_for_user(connection: sqlite3.Connection, user_id: str) -> list[dic
                (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
         FROM apps
         JOIN memberships ON memberships.app_id = apps.id AND memberships.user_id = ?
-        ORDER BY apps.created_at ASC, apps.id ASC
+        ORDER BY apps.created_at ASC, apps.slug ASC
         """,
         (user_id,),
     ).fetchall()
     return [app_dict(row) or {} for row in rows]
+
+
+def list_unavailable_apps(
+    connection: sqlite3.Connection,
+    user_id: str,
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        """
+        SELECT apps.*,
+               (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
+        FROM apps
+        WHERE NOT EXISTS (
+            SELECT 1 FROM memberships
+            WHERE memberships.app_id = apps.id AND memberships.user_id = ?
+        )
+        ORDER BY apps.created_at ASC, apps.slug ASC
+        """,
+        (user_id,),
+    ).fetchall()
+    result: list[dict[str, Any]] = []
+    for row in rows:
+        data = app_dict(row) or {}
+        for private_key in ("owner_id", "created_at", "updated_at", "install_origin"):
+            data.pop(private_key, None)
+        result.append(data)
+    return result
 
 
 def list_open_apps(connection: sqlite3.Connection, user_id: str) -> list[dict[str, Any]]:

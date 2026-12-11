@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added installed app API.
 - Added app access requests.
 - Added invitations and invite-only joining.
 - Added permission matrix and app guards.
