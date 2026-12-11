@@ -9,6 +9,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__
 from .api import api_bp
+from .api.access_requests import access_requests_api
 from .api.account import account_api
 from .api.auth import auth_api
 from .api.health import root_bp
@@ -72,5 +73,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(tokens_api)
     app.register_blueprint(instance_api)
     app.register_blueprint(invitations_api)
+    app.register_blueprint(access_requests_api)
     app.register_blueprint(root_bp)
     return app

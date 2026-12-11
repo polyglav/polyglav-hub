@@ -160,6 +160,21 @@ Invitations are link-only and never send email. The kernel stores only token has
 
 Creation and revocation require `app.invite`. Listing requires `app.members.read`. Acceptance requires authentication, a matching normalized email, an unexpired unrevoked token, and no existing membership. Expiry defaults to `INVITATION_LIFETIME_DAYS` and generated URLs use `BASE_URL`.
 
+## Access Requests
+
+Installed invite-only apps accept access requests from authenticated non-members. Requests create no membership until an authorized app administrator approves them. Open apps reject access requests in favor of direct joining.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me/access-requests` | List the current user's access requests and statuses |
+| POST | `/api/v1/apps/<app_id>/access-requests` | Request access to an installed invite-only app with an optional message |
+| GET | `/api/v1/apps/<app_id>/access-requests` | List app access requests; `status=pending` filters pending requests |
+| POST | `/api/v1/apps/<app_id>/access-requests/<request_id>/approve` | Approve a pending request and create a member membership |
+| POST | `/api/v1/apps/<app_id>/access-requests/<request_id>/deny` | Deny a pending request |
+| POST | `/api/v1/apps/<app_id>/access-requests/<request_id>/cancel` | Cancel the requester's own pending request |
+
+Listing requires `app.members.read`. Approval and denial require `app.members.manage`. Only the requester can cancel a pending request. A user can have one pending request per app.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:
