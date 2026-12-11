@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added browser sessions.
 - Added audit logging service.
 - Added user accounts and password hashing.
 

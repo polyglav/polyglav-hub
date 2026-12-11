@@ -5,10 +5,12 @@ from pathlib import Path
 from typing import Any
 
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__
 from .api import api_bp
 from .api.health import root_bp
+from .auth import init_auth
 from .config import load_config
 from .db import init_app as init_db
 from .errors import register_error_handlers
@@ -29,6 +31,15 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.config.from_mapping(load_config())
     if config is not None:
         app.config.update(config)
+    if app.config.get("TRUST_PROXY_HEADERS"):
+        app.wsgi_app = ProxyFix(
+            app.wsgi_app,
+            x_for=1,
+            x_proto=1,
+            x_host=1,
+            x_port=0,
+            x_prefix=0,
+        )
     app.json.sort_keys = False
     app.config["VERSION"] = __version__
     app.config["SESSION_COOKIE_HTTPONLY"] = True
@@ -42,6 +53,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
 
     configure_logging(app)
     init_db(app)
+    init_auth(app)
     register_request_hooks(app)
     register_error_handlers(app)
     register_security_headers(app)
