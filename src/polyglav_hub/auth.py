@@ -13,6 +13,7 @@ from flask import Flask, Response, current_app, g, request
 from .db import get_db
 from .domain.clock import new_id, now_iso
 from .domain.instance_settings import current_setting
+from .domain.permissions import app_access, can
 from .domain.users import get_user, user_dict
 from .errors import ApiError
 
@@ -201,6 +202,45 @@ def admin_required(view: F) -> F:
         return view(*args, **kwargs)
 
     return wrapped  # type: ignore[return-value]
+
+
+def app_required(permission: str = "app.read") -> Callable[[F], F]:
+    def decorator(view: F) -> F:
+        @wraps(view)
+        def wrapped(*args: Any, **kwargs: Any) -> Any:
+            user = current_user()
+            if user is None:
+                raise ApiError("unauthorized", "Authentication required", 401)
+            app_id = kwargs.get("app_id")
+            if not app_id:
+                raise ApiError("not_found", "App not found", 404)
+            connection = get_db()
+            app_data, membership = app_access(connection, str(app_id), user["id"], permission)
+            g.app = app_data
+            g.membership = membership
+            g.role = membership["role"]
+            return view(*args, **kwargs)
+
+        return wrapped  # type: ignore[return-value]
+
+    return decorator
+
+
+def current_app_instance() -> dict[str, Any] | None:
+    app_data = g.get("app")
+    return dict(app_data) if app_data is not None else None
+
+
+def current_membership() -> dict[str, Any] | None:
+    membership = g.get("membership")
+    return dict(membership) if membership is not None else None
+
+
+def has_app_permission(permission: str) -> bool:
+    membership = g.get("membership")
+    if membership is None:
+        return False
+    return can(str(membership.get("role", "")), permission)
 
 
 def init_auth(app: Flask) -> None:

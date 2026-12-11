@@ -115,7 +115,7 @@ Shared tables and capabilities belong to modules, not to the first app that uses
 - Users register with email and password or accept an invite link.
 - Installed apps have open, invite-only, or locked access. Open installed apps can be joined. Locked apps require an access request approved by an owner or administrator.
 - Request access creates no membership until approval. Pending requests are visible only to authorized app administrators and the requester.
-- Roles are owner, admin, member, and guest with a permission matrix per app.
+- Roles are owner, admin, member, and guest with a permission matrix per app. Owners have every permission including archive and uninstall controls. Admins manage app settings, members, invitations, access requests, export, and content but not removal. Members use the app and content and write comments. Guests read app content only.
 - Instance administrators are a separate user flag, not an app role. The first registered user becomes an administrator.
 - Editable instance settings are stored in `instance_settings` and override deployment configuration at request time. Secrets stay in deployment configuration and are never stored or shown by settings screens.
 - Cookie sessions use HttpOnly, SameSite, Secure in production, CSRF tokens, and rate limits.
