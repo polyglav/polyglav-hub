@@ -202,6 +202,16 @@ App memberships use the `owner`, `admin`, `member`, and `guest` roles. Only owne
 
 Member listing requires `app.members.read`. Role changes and removals require `app.members.manage`.
 
+## Instance Administrators
+
+Instance administrators are global user flags managed only by existing administrators. The last administrator cannot be removed, and users cannot remove their own administrator access.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/instance/admins` | List users and administrator status |
+| POST | `/api/v1/instance/admins` | Grant administrator access to a user by email |
+| DELETE | `/api/v1/instance/admins/<user_id>` | Revoke another administrator with last-administrator protection |
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

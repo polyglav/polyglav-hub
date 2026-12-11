@@ -216,3 +216,44 @@ def change_password(
         (hash_password(new_password), now_iso(), user_id),
     )
     return user_dict(get_user(connection, user_id)) or {}
+
+
+def list_administrators(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        "SELECT * FROM users WHERE is_admin = 1 ORDER BY created_at ASC, id ASC"
+    ).fetchall()
+    return [user_dict(row) or {} for row in rows]
+
+
+def set_administrator(
+    connection: sqlite3.Connection,
+    actor_id: str,
+    user_id: str,
+    is_admin: bool,
+) -> dict[str, Any]:
+    target = require_user(connection, user_id)
+    current = bool(target["is_admin"])
+    if is_admin:
+        if current:
+            raise ApiError("conflict", "User is already an administrator", 409)
+    else:
+        if user_id == actor_id:
+            raise ApiError(
+                "conflict",
+                "You cannot remove your own administrator access",
+                409,
+            )
+        if not current:
+            raise ApiError("conflict", "User is not an administrator", 409)
+        count = int(
+            connection.execute(
+                "SELECT COUNT(*) FROM users WHERE is_admin = 1"
+            ).fetchone()[0]
+        )
+        if count <= 1:
+            raise ApiError("conflict", "At least one administrator is required", 409)
+    connection.execute(
+        "UPDATE users SET is_admin = ?, updated_at = ? WHERE id = ?",
+        (1 if is_admin else 0, now_iso(), user_id),
+    )
+    return user_dict(get_user(connection, user_id)) or {}

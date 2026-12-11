@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added instance administrator API.
 - Added membership and role management API.
 - Added installed app API.
 - Added app access requests.
