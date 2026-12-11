@@ -350,3 +350,128 @@ def update_app(
         (clean_description, clean_policy, now_iso(), app_id),
     )
     return app_dict(get_app(connection, app_id)) or {}
+
+def member_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
+    if row is None:
+        return None
+    return {
+        "user_id": row["user_id"],
+        "email": row["email"],
+        "display_name": row["display_name"],
+        "role": row["role"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def _member_row(
+    connection: sqlite3.Connection,
+    app_id: str,
+    user_id: str,
+) -> sqlite3.Row | None:
+    return connection.execute(
+        """
+        SELECT memberships.app_id, memberships.user_id, memberships.role,
+               memberships.created_at, memberships.updated_at,
+               users.email, users.display_name
+        FROM memberships
+        JOIN users ON users.id = memberships.user_id
+        WHERE memberships.app_id = ? AND memberships.user_id = ?
+        """,
+        (app_id, user_id),
+    ).fetchone()
+
+
+def list_members(connection: sqlite3.Connection, app_id: str) -> list[dict[str, Any]]:
+    require_app(connection, app_id)
+    rows = connection.execute(
+        """
+        SELECT memberships.app_id, memberships.user_id, memberships.role,
+               memberships.created_at, memberships.updated_at,
+               users.email, users.display_name
+        FROM memberships
+        JOIN users ON users.id = memberships.user_id
+        WHERE memberships.app_id = ?
+        ORDER BY memberships.created_at ASC, memberships.user_id ASC
+        """,
+        (app_id,),
+    ).fetchall()
+    return [member_dict(row) or {} for row in rows]
+
+
+def owner_count(connection: sqlite3.Connection, app_id: str) -> int:
+    return int(
+        connection.execute(
+            "SELECT COUNT(*) FROM memberships WHERE app_id = ? AND role = 'owner'",
+            (app_id,),
+        ).fetchone()[0]
+    )
+
+
+def update_member_role(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    user_id: str,
+    new_role: Any,
+) -> dict[str, Any]:
+    require_app(connection, app_id)
+    clean_role = validate_role(new_role)
+    actor = get_membership(connection, app_id, actor_id)
+    if actor is None:
+        raise ApiError("forbidden", "You do not have access to this app", 403)
+    target = get_membership(connection, app_id, user_id)
+    if target is None:
+        raise ApiError("not_found", "Member not found", 404)
+    if actor_id == user_id:
+        raise ApiError("conflict", "You cannot change your own role", 409)
+    if actor["role"] != "owner" and (target["role"] == "owner" or clean_role == "owner"):
+        raise ApiError("forbidden", "Only an owner can manage owner roles", 403)
+    if target["role"] == "owner" and clean_role != "owner":
+        if owner_count(connection, app_id) <= 1:
+            raise ApiError("conflict", "An app needs at least one owner", 409)
+    connection.execute(
+        "UPDATE memberships SET role = ?, updated_at = ? WHERE app_id = ? AND user_id = ?",
+        (clean_role, now_iso(), app_id, user_id),
+    )
+    return member_dict(_member_row(connection, app_id, user_id)) or {}
+
+
+def remove_member(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    user_id: str,
+) -> dict[str, Any]:
+    require_app(connection, app_id)
+    actor = get_membership(connection, app_id, actor_id)
+    if actor is None:
+        raise ApiError("forbidden", "You do not have access to this app", 403)
+    target = _member_row(connection, app_id, user_id)
+    if target is None:
+        raise ApiError("not_found", "Member not found", 404)
+    if actor_id == user_id:
+        raise ApiError("conflict", "Use leave to remove yourself", 409)
+    if actor["role"] != "owner" and target["role"] == "owner":
+        raise ApiError("forbidden", "Only an owner can remove an owner", 403)
+    if target["role"] == "owner" and owner_count(connection, app_id) <= 1:
+        raise ApiError("conflict", "An app needs at least one owner", 409)
+    connection.execute(
+        "DELETE FROM memberships WHERE app_id = ? AND user_id = ?",
+        (app_id, user_id),
+    )
+    return member_dict(target) or {}
+
+
+def leave_app(connection: sqlite3.Connection, app_id: str, user_id: str) -> dict[str, Any]:
+    require_app(connection, app_id)
+    membership = get_membership(connection, app_id, user_id)
+    if membership is None:
+        raise ApiError("not_found", "You are not a member of this app", 404)
+    if membership["role"] == "owner" and owner_count(connection, app_id) <= 1:
+        raise ApiError("conflict", "The last owner cannot leave the app", 409)
+    connection.execute(
+        "DELETE FROM memberships WHERE app_id = ? AND user_id = ?",
+        (app_id, user_id),
+    )
+    return {"ok": True, "app_id": app_id}

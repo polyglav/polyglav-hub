@@ -189,6 +189,19 @@ Installed invite-only apps accept access requests from authenticated non-members
 
 Listing requires `app.members.read`. Approval and denial require `app.members.manage`. Only the requester can cancel a pending request. A user can have one pending request per app.
 
+## Memberships And Roles
+
+App memberships use the `owner`, `admin`, `member`, and `guest` roles. Only owners can grant, change, or remove owner roles, and the last owner cannot leave or be removed. Users cannot change their own role or remove themselves through member administration.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/members` | List app members with user summary and role |
+| PATCH | `/api/v1/apps/<app_id>/members/<user_id>` | Change a member role with owner and last-owner protections |
+| DELETE | `/api/v1/apps/<app_id>/members/<user_id>` | Remove another member where permitted |
+| POST | `/api/v1/apps/<app_id>/leave` | Leave an app unless the caller is the last owner |
+
+Member listing requires `app.members.read`. Role changes and removals require `app.members.manage`.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:
