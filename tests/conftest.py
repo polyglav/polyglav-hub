@@ -10,12 +10,19 @@ from flask.testing import FlaskClient
 
 from polyglav_hub.app import create_app
 from polyglav_hub.db import connect
+from polyglav_hub.domain.rate_limit import login_limiter, register_limiter
 from polyglav_hub.migrations import apply_migrations
 
 os.environ.setdefault(
     "POLYGLAV_HUB_CONFIG",
     str(Path(__file__).parent / "fixtures" / "empty-config.toml"),
 )
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limits() -> None:
+    login_limiter.reset()
+    register_limiter.reset()
 
 
 @pytest.fixture
