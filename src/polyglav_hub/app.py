@@ -9,6 +9,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__
 from .api import api_bp
+from .api.account import account_api
 from .api.auth import auth_api
 from .api.health import root_bp
 from .auth import init_auth
@@ -62,5 +63,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     register_security_headers(app)
     app.register_blueprint(api_bp)
     app.register_blueprint(auth_api)
+    app.register_blueprint(account_api)
     app.register_blueprint(root_bp)
     return app

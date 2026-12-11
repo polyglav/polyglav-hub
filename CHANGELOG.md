@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.2.0
 
+- Added profile and password endpoints.
 - Added registration and sign-in endpoints.
 - Added login and registration rate limits.
 - Added CSRF protection.

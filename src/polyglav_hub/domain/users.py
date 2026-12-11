@@ -161,3 +161,58 @@ def authenticate(
     if not verify_password(row["password_hash"], password):
         return None
     return user_dict(row)
+
+
+def update_user_profile(
+    connection: sqlite3.Connection,
+    user_id: str,
+    *,
+    display_name: Any = None,
+    email: Any = None,
+) -> dict[str, Any]:
+    row = require_user(connection, user_id)
+    clean_name = row["display_name"]
+    clean_email = row["email"]
+    if display_name is not None:
+        clean_name = validate_display_name(display_name)
+    if email is not None:
+        clean_email = validate_email(email)
+        existing = get_user_by_email(connection, clean_email)
+        if existing is not None and existing["id"] != user_id:
+            raise ApiError(
+                "conflict",
+                "An account with this email already exists",
+                409,
+                {"field": "email"},
+            )
+    connection.execute(
+        "UPDATE users SET display_name = ?, email = ?, updated_at = ? WHERE id = ?",
+        (clean_name, clean_email, now_iso(), user_id),
+    )
+    return user_dict(get_user(connection, user_id)) or {}
+
+
+def change_password(
+    connection: sqlite3.Connection,
+    user_id: str,
+    current_password: Any,
+    new_password: Any,
+    *,
+    min_password_length: int = 10,
+) -> dict[str, Any]:
+    row = require_user(connection, user_id)
+    if not isinstance(current_password, str) or not verify_password(
+        row["password_hash"], current_password
+    ):
+        raise ApiError(
+            "validation_error",
+            "Current password is incorrect",
+            422,
+            {"field": "current_password"},
+        )
+    validate_password(new_password, min_password_length)
+    connection.execute(
+        "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
+        (hash_password(new_password), now_iso(), user_id),
+    )
+    return user_dict(get_user(connection, user_id)) or {}

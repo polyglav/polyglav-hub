@@ -116,6 +116,14 @@ Health and API responses set `Cache-Control: no-store`.
 
 Registration accepts `email`, `display_name`, and `password`. Login accepts `email` and `password`. Successful registration returns `201`; login and session return `200` with `data.user` and `data.session` where applicable. Users never include password hashes. Mutating cookie requests require the `X-CSRF-Token` header or `_csrf` form field matching the CSRF cookie.
 
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/me` | Return the authenticated user |
+| PATCH | `/api/v1/me` | Update display name and email with uniqueness checks and audit |
+| POST | `/api/v1/me/password` | Verify current password, update hash, revoke other sessions, audit |
+
+Profile updates accept `display_name` and `email`. Password change accepts `current_password` and `new_password` and returns `422 validation_error` with field details when the current password is wrong or the new password violates policy.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:
