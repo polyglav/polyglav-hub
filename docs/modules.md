@@ -1,10 +1,10 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation and reserved manifest concepts. v0.2.0 implements installed app ownership and access contracts. The extension runtime work package implements the loader, dependency graph, registries, validators, and fixture package that enforce package contracts.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, and package lifecycle contracts.
 
 ## Concepts
 
-- **Package**: independently versioned trusted deployable Python distribution discovered through installed distribution metadata or an explicit development path. A package contains a manifest, entry point, migrations, and declared modules or app definitions.
+- **Package**: independently versioned trusted deployable Python distribution discovered through installed distribution metadata or an explicit development path. A package contains a manifest, entry point, migrations, and exactly one module or app definition.
 - **Module**: shared hub capability enabled once for the instance, such as blocks, pages, databases, comments, files, search, revisions, trash, notifications, or chat. A module owns its tables, services, contracts, and reusable UI primitives. Modules are not configured differently per app.
 - **App definition**: installable product shape declared by a package, with required module version constraints, nav, routes, permissions, declared settings, widgets, tools, and portability hooks.
 - **App instance**: one installed instance of an app definition in a hub with slug, members, declared settings, sidebar, routes, and app-scoped data. At most one instance of a definition exists per hub.
@@ -32,7 +32,7 @@ A package manifest is JSON validated by the extension runtime. Required fields:
 | `apps` | App definitions provided by the package |
 | `migrations` | Optional directory of namespaced forward-only SQL migrations |
 
-A release package normally declares one module or one app definition. A package combining reusable module and product app is rejected unless it is a fixture package testing multiple declarations. Manifest validation rejects unknown API versions, incompatible kernel ranges, duplicate keys, empty names, unsafe keys, and malformed dependency expressions. Validation runs during catalog sync and before enabling a package.
+Every package declares exactly one module or exactly one app definition. A package combining a reusable module and a product app is rejected, including in fixtures, so dependency ownership stays explicit. Manifest validation rejects unknown API versions, incompatible kernel ranges, duplicate keys, empty names, unsafe keys, malformed dependency expressions, invalid setting metadata, and invalid navigation declarations. Validation runs during catalog sync and before enabling a package.
 
 ## Dependency Versions And Updates
 
