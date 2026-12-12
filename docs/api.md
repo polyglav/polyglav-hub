@@ -226,6 +226,17 @@ Package, module, and app-definition catalog entries are managed by instance admi
 
 Unsafe disables return `409 conflict` with `details.dependents`. Modules with missing, disabled, or incompatible dependencies remain disabled and return `details.diagnostics`. Changes are audit logged.
 
+## Package Routes And Static Assets
+
+Package entry points register trusted blueprints with kernel context. Their package ownership is recorded so requests to disabled packages, disabled modules, or app packages without an installed instance return `404 not_found`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/packages/<package_key>/static/<path>` | Serve an authenticated module package static asset when the package is active |
+| GET | `/a/<slug>/packages/<package_key>/static/<path>` | Serve an app-scoped static asset only to app members or authorized users whose app uses that package |
+
+Static serving rejects path traversal and missing files with `404`. Package assets never expose manifest entry paths.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

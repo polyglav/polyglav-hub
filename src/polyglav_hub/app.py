@@ -26,9 +26,11 @@ from .domain.instance_settings import init_instance_settings
 from .db import init_app as init_db
 from .errors import register_error_handlers
 from .extensions.context import ExtensionRegistry
+from .extensions.runtime import load_extensions
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
+from .web.package_assets import package_assets
 
 
 def _resolve_path(value: str) -> Path:
@@ -82,5 +84,14 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(apps_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
+    app.register_blueprint(package_assets)
     app.register_blueprint(root_bp)
+    if Path(app.config["DATABASE"]).exists():
+        with app.app_context():
+            try:
+                load_extensions(app)
+            except Exception as error:  # noqa: BLE001 - isolate package startup
+                app.extensions["extensions"].errors.append(
+                    {"package_key": "", "message": f"Unable to load extensions: {error}"}
+                )
     return app

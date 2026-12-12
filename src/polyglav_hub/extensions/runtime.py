@@ -64,6 +64,17 @@ def load_package_entry(
     return context
 
 
+def package_is_active(connection: sqlite3.Connection, package_key: str) -> bool:
+    from .catalog import get_package
+    from .dependencies import active_context
+
+    package = get_package(connection, package_key)
+    if package is None or not package["enabled"]:
+        return False
+    state = active_context(connection, package_key)
+    return state["active"]
+
+
 def load_extensions(app: Any) -> None:
     from flask import has_app_context
 
@@ -97,3 +108,27 @@ def load_extensions(app: Any) -> None:
         app.jinja_env.globals[name] = value
     for name, function in registry.template_filters.items():
         app.jinja_env.filters[name] = function
+    for entry in registry.blueprints:
+        blueprint = entry["blueprint"]
+        if blueprint.name not in app.blueprints:
+            app.register_blueprint(blueprint, url_prefix=entry.get("prefix") or None)
+    if not getattr(registry, "_guard_installed", False):
+        from flask import request
+        from werkzeug.exceptions import NotFound
+
+        @app.before_request
+        def guard_disabled_package_routes():
+            endpoint = request.endpoint
+            if not endpoint:
+                return
+            blueprint_name = endpoint.split(".", 1)[0]
+            package_key = registry.blueprint_packages.get(blueprint_name)
+            if not package_key:
+                return
+            try:
+                if not package_is_active(get_db(), package_key):
+                    raise NotFound()
+            except sqlite3.Error:
+                return
+
+        registry._guard_installed = True

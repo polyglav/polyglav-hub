@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added package blueprint and static asset loading.
 - Added reusable UI slot and component registries.
 - Added extension runtime context and registries.
 - Added module and package lifecycle safeguards.

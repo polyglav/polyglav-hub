@@ -11,6 +11,7 @@ from .catalog import (
     get_package,
     list_app_definitions,
     list_dependencies,
+    list_modules,
 )
 from .manifest import ManifestError, satisfies
 
@@ -272,3 +273,30 @@ def active_dependents(
             if installed is not None:
                 active.append(edge)
     return active
+
+
+def active_context(connection: sqlite3.Connection, package_key: str) -> dict[str, Any]:
+    package = get_package(connection, package_key)
+    if package is None:
+        return {"active": False, "reason": "package_missing"}
+    if not package["enabled"]:
+        return {"active": False, "reason": "package_disabled"}
+    package_modules = [
+        item for item in list_modules(connection) if item["package_key"] == package_key
+    ]
+    if package_modules:
+        active = any(item["enabled"] for item in package_modules)
+        return {"active": active, "reason": "" if active else "module_disabled"}
+    definitions = [
+        item for item in list_app_definitions(connection) if item["package_key"] == package_key
+    ]
+    if definitions:
+        for definition in definitions:
+            row = connection.execute(
+                "SELECT 1 FROM apps WHERE definition_key = ?",
+                (definition["key"],),
+            ).fetchone()
+            if row is not None:
+                return {"active": True, "reason": ""}
+        return {"active": False, "reason": "app_not_installed"}
+    return {"active": False, "reason": "no_active_component"}

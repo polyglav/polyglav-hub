@@ -129,7 +129,7 @@ App settings are declared by the definition. Users can change declared values an
 
 Enabled package entry points receive a context object with explicit registration methods. Loading is isolated: a failed entry clears every contribution it registered before the error. Disabled packages have their contributions removed.
 
-- `add_blueprint(blueprint)` registers web or API blueprints under the conventional app or module prefix.
+- `add_blueprint(blueprint, prefix="")` registers web or API blueprints under the conventional app or module prefix. Blueprints remain guarded at request time: disabled packages, disabled modules, or app packages without an installed instance return 404.
 - `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.
 - `add_slot(name, provider)` registers a UI slot provider.
 - `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.
@@ -179,6 +179,8 @@ API resources live under `/api/v1`:
 - Responses use the standard success and error envelopes from `docs/api.md`.
 
 Routes validate authentication, app membership, module enablement, and permissions before touching data. Mutating cookie requests require CSRF. JSON error responses use Kernel error codes.
+
+Package static assets live only under the package root `static` directory. `/packages/<package_key>/static/<path>` is authenticated and checks active package or module state. `/a/<slug>/packages/<package_key>/static/<path>` additionally checks app membership and verifies that the app definition or captured module dependencies use that package. Path traversal or missing files return 404.
 
 ## UI Contract
 
