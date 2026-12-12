@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added app package diagnostics API.
 - Added fixture module and app packages.
 - Added app visibility and enablement lifecycle.
 - Added declared app settings API.

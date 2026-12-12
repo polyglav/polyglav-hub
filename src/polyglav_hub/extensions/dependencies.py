@@ -300,3 +300,48 @@ def active_context(connection: sqlite3.Connection, package_key: str) -> dict[str
                 return {"active": True, "reason": ""}
         return {"active": False, "reason": "app_not_installed"}
     return {"active": False, "reason": "no_active_component"}
+
+
+def installed_app_package_diagnostics(
+    connection: sqlite3.Connection,
+    app_id: str,
+) -> list[dict[str, Any]]:
+    from ..domain.apps import require_app
+
+    app_row = require_app(connection, app_id)
+    errors: list[dict[str, Any]] = []
+    definition = get_app_definition(connection, str(app_row["definition_key"]))
+    if definition is None:
+        errors.append(
+            diagnostic(
+                "definition_missing",
+                "Installed app definition is no longer in the catalog",
+                definition_key=app_row["definition_key"],
+            )
+        )
+    else:
+        package = get_package(connection, definition["package_key"])
+        if package is None:
+            errors.append(
+                diagnostic(
+                    "package_missing",
+                    f"Package {definition['package_key']} is not installed",
+                    package_key=definition["package_key"],
+                )
+            )
+        elif not package["enabled"]:
+            errors.append(
+                diagnostic(
+                    "package_disabled",
+                    f"Package {definition['package_key']} is disabled",
+                    package_key=definition["package_key"],
+                    available=package["version"],
+                )
+            )
+    errors.extend(
+        requirements_diagnostics(
+            connection,
+            dependency_map(connection, "app", app_id),
+        )
+    )
+    return errors
