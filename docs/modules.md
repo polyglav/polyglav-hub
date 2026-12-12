@@ -43,7 +43,7 @@ Every dependency declaration includes a module or package key and a semantic ver
 - Dependencies are stored as individual edges in the catalog for modules, app definitions, and installed app instances. An installed app keeps the constraints captured at installation so later package metadata does not silently alter its requirements.
 - Reverse dependents are derived from stored edges before a module or package update.
 - An update or disable operation that would violate an installed dependent is blocked until the dependent is updated or disabled. Diagnostics name the dependent, required constraint, and available version.
-- Migrations belong to the owning package and version. They are forward-only and namespaced.
+- Migrations belong to the owning package and version. They are forward-only, checksummed, and namespaced as `package:<key>`, `module:<key>`, or `app:<key>` in `package_migrations`. A failing statement rolls back the entire migration.
 - An update never changes an app's explicit module list. If an updated app definition requires a new module, it is a new versioned app definition and installation or update validates it explicitly.
 
 ## Module Definition

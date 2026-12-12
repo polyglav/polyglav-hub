@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added namespaced package migrations.
 - Added dependency graph and update diagnostics.
 - Added extension catalog storage and migrations.
 - Added package, module, and app manifest schemas.
