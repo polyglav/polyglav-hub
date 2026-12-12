@@ -129,7 +129,7 @@ App settings are declared by the definition with a supported type and optional d
 
 Enabled package entry points receive a context object with explicit registration methods. Loading is isolated: a failed entry clears every contribution it registered before the error. Disabled packages have their contributions removed.
 
-- `add_blueprint(blueprint, prefix="")` registers web or API blueprints under the conventional app or module prefix. Blueprints remain guarded at request time: disabled packages, disabled modules, or app packages without an installed instance return 404.
+- `add_blueprint(blueprint, prefix="")` registers web or API blueprints under the conventional app or module prefix. Blueprints remain guarded at request time: disabled packages, disabled modules, or app packages without an enabled installed instance return 404. App-package blueprints are tenant-scoped and must resolve an installed app through a `slug` or `app_id` route parameter; unauthenticated requests return 401, non-members return 403, and a route without a resolvable installed app returns 404.
 - `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.
 - `add_slot(name, provider)` registers a UI slot provider.
 - `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.

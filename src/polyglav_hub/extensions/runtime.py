@@ -114,10 +114,10 @@ def load_extensions(app: Any) -> None:
             app.register_blueprint(blueprint, url_prefix=entry.get("prefix") or None)
     if not getattr(registry, "_guard_installed", False):
         from flask import request
-        from werkzeug.exceptions import NotFound
+        from werkzeug.exceptions import Forbidden, NotFound, Unauthorized
 
         @app.before_request
-        def guard_disabled_package_routes():
+        def guard_package_routes():
             endpoint = request.endpoint
             if not endpoint:
                 return
@@ -126,8 +126,44 @@ def load_extensions(app: Any) -> None:
             if not package_key:
                 return
             try:
-                if not package_is_active(get_db(), package_key):
+                connection = get_db()
+                if not package_is_active(connection, package_key):
                     raise NotFound()
+                from .catalog import get_app_definition, get_package
+                package = get_package(connection, package_key)
+                definitions = connection.execute(
+                    "SELECT key FROM app_definitions WHERE package_key = ?",
+                    (package_key,),
+                ).fetchall()
+                if not definitions:
+                    return
+                # App-package blueprints are always tenant-scoped. They must resolve
+                # an installed app from the route and check membership.
+                from ..auth import current_user
+                from ..domain.apps import get_app, get_app_by_slug
+                from ..domain.permissions import app_access
+                from ..errors import ApiError
+
+                view_args = request.view_args or {}
+                app_row = None
+                if view_args.get("app_id"):
+                    app_row = get_app(connection, str(view_args["app_id"]))
+                elif view_args.get("slug"):
+                    app_row = get_app_by_slug(connection, str(view_args["slug"]))
+                if app_row is None:
+                    raise NotFound()
+                definition = get_app_definition(connection, str(app_row["definition_key"]))
+                if definition is None or definition["package_key"] != package_key:
+                    raise NotFound()
+                user = current_user()
+                if user is None:
+                    raise Unauthorized()
+                try:
+                    app_access(connection, app_row["id"], user["id"], "app.read")
+                except ApiError as error:
+                    if error.status == 404:
+                        raise NotFound() from error
+                    raise Forbidden() from error
             except sqlite3.Error:
                 return
 

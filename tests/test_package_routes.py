@@ -101,8 +101,8 @@ def test_app_package_routes_require_installed_app_and_membership(
     (root / "entry.py").write_text(
         "from flask import Blueprint\n"
         "bp = Blueprint('sample_app_route', __name__)\n"
-        "@bp.get('/sample-app/ping')\n"
-        "def ping():\n"
+        "@bp.get('/a/<slug>/sample-app/ping')\n"
+        "def ping(slug):\n"
         "    return {'app': True}\n"
         "def register(context):\n"
         "    context.add_blueprint(bp)\n",
@@ -133,7 +133,7 @@ def test_app_package_routes_require_installed_app_and_membership(
         upsert_app_definition(db, manifest["apps"][0])
     with app.app_context():
         load_extensions(app)
-    assert client.get("/sample-app/ping").status_code == 404
+    assert client.get("/a/sample/sample-app/ping").status_code == 404
     csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
     owner = _register(client, csrf, "owner@example.com")
     with transaction(db):
@@ -149,7 +149,7 @@ def test_app_package_routes_require_installed_app_and_membership(
                 "join_policy": "open",
             },
         )
-    assert client.get("/sample-app/ping").status_code == 200
+    assert client.get("/a/sample/sample-app/ping").status_code == 200
     assert client.get("/a/sample/packages/sample-app/static/app.css").status_code == 200
     assert client.get("/a/other/packages/sample-app/static/app.css").status_code == 403
     other = app.test_client()

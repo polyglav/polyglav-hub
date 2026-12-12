@@ -5,9 +5,9 @@ from flask import Blueprint
 app_bp = Blueprint("sample_app_routes", __name__)
 
 
-@app_bp.get("/sample-app/ping")
-def ping():
-    return {"app": "sample-app", "ok": True}
+@app_bp.get("/a/<slug>/sample-app/ping")
+def ping(slug):
+    return {"app": "sample-app", "slug": slug, "ok": True}
 
 
 def register(context):

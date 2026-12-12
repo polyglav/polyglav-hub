@@ -59,7 +59,7 @@ def test_fixture_packages_discover_sync_migrate_register_and_install(
     assert str(registry.render_slot("app_nav")) == "<span>Sample</span>"
     client = app.test_client()
     assert client.get("/sample-module/ping").get_json() == {"module": "sample", "ok": True}
-    assert client.get("/sample-app/ping").status_code == 404
+    assert client.get("/a/sample-app/sample-app/ping").status_code == 404
     assert client.get("/packages/sample-module/static/sample.txt").status_code == 401
     csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
     registered = client.post(
@@ -84,7 +84,11 @@ def test_fixture_packages_discover_sync_migrate_register_and_install(
     assert app_data["slug"] == "sample-app"
     assert app_data["definition_version"] == "2.0.0"
     assert dependency_map(db, "app", app_data["id"]) == {"sample": ">=1.0.0,<2.0.0"}
-    assert client.get("/sample-app/ping").get_json() == {"app": "sample-app", "ok": True}
+    assert client.get("/a/sample-app/sample-app/ping").get_json() == {
+        "app": "sample-app",
+        "slug": "sample-app",
+        "ok": True,
+    }
     assert client.get("/a/sample-app/packages/sample-app-pkg/static/app.txt").status_code == 200
     settings = client.get(f"/api/v1/apps/{app_data['id']}/settings").get_json()["data"]
     assert settings["settings"] == {"greeting": "Hello"}
@@ -99,6 +103,6 @@ def test_fixture_packages_discover_sync_migrate_register_and_install(
         headers={"X-CSRF-Token": csrf},
     )
     assert disabled.status_code == 200
-    assert client.get("/sample-app/ping").status_code == 404
+    assert client.get("/a/sample-app/sample-app/ping").status_code == 404
     assert client.get("/a/sample-app/packages/sample-app-pkg/static/app.txt").status_code == 404
     assert client.get("/sample-module/ping").status_code == 200

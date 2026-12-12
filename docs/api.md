@@ -272,7 +272,7 @@ Unsafe disables return `409 conflict` with `details.dependents`. Modules with mi
 
 ## Package Routes And Static Assets
 
-Package entry points register trusted blueprints with kernel context. Their package ownership is recorded so requests to disabled packages, disabled modules, or app packages without an installed instance return `404 not_found`.
+Package entry points register trusted blueprints with kernel context. Their package ownership is recorded so requests to disabled packages, disabled modules, or app packages without an enabled installed instance return `404 not_found`. App-package blueprints must resolve an installed app from a `slug` or `app_id` route parameter; missing authentication returns `401`, non-members return `403`, and missing or mismatched apps return `404`.
 
 | Method | Path | Purpose |
 |---|---|---|

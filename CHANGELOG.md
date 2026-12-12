@@ -4,6 +4,8 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added dependency update integration coverage.
+- Fixed app package blueprint access guards.
 - Added app package diagnostics API.
 - Added fixture module and app packages.
 - Added app visibility and enablement lifecycle.
