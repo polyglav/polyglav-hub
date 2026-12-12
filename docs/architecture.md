@@ -135,7 +135,7 @@ Kernel tables planned across work packages:
 | `instance_settings` | Runtime overrides for editable settings |
 | `user_sessions` | Browser sessions |
 | `api_tokens` | Automation tokens |
-| `apps` | Installed app instances, definition ownership, join policy, and lifecycle state |
+| `apps` | Installed app instances, definition key and installed version, join policy, and lifecycle state |
 | `memberships` | User roles per app |
 | `invitations` | Invite links, roles, expiry, and acceptance |
 | `app_access_requests` | Pending requests for locked installed apps |

@@ -138,6 +138,17 @@ Apps are created only by installing a packaged catalog definition or restoring a
 
 `unavailable_apps` entries include public app-card fields and join policy but omit owner and installation details. Attempts to change `name`, `slug`, `definition_key`, or `install_origin` return `422 validation_error`. Open apps reject access requests and invite-only apps reject direct joins.
 
+## App Definitions And Installation
+
+Signed-in users can list packaged app definitions and install one. Installation derives the app name, slug, description, join policy, version, and dependency snapshot entirely from the definition. There is no blank-app creation endpoint and no user-supplied definition or slug parameter.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/app-definitions` | List catalog definitions with version, dependencies, installed state, installability, and structured diagnostics |
+| POST | `/api/v1/app-definitions/<definition_key>/install` | Install the definition as one app instance owned by the caller |
+
+Installing checks the owning package, every required module version, the one-instance-per-definition rule, and package migration readiness. Dependency failures return `409 conflict` with `details.diagnostics`. Installing when the definition already has an instance returns `409 conflict` with `details.field = definition_key`. Successful installation returns `201`, stores the definition version, snapshots dependency constraints for the installed app, creates the owner membership, and audits `app.installed`.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.

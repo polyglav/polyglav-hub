@@ -104,6 +104,7 @@ def app_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     data = {
         "id": row["id"],
         "definition_key": row["definition_key"],
+        "definition_version": row["definition_version"] if "definition_version" in row.keys() else "",
         "install_origin": row["install_origin"],
         "name": row["name"],
         "slug": row["slug"],
@@ -190,6 +191,7 @@ def install_app(
     clean_description = validate_description(definition.get("description", ""))
     clean_policy = validate_join_policy(definition.get("join_policy", "invite_only"))
     clean_origin = validate_install_origin(install_origin)
+    definition_version = str(definition.get("version") or "")
     if get_app_by_definition(connection, definition_key) is not None:
         raise ApiError(
             "conflict",
@@ -209,13 +211,14 @@ def install_app(
     connection.execute(
         """
         INSERT INTO apps
-            (id, definition_key, install_origin, name, slug, description,
-             join_policy, owner_id, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (id, definition_key, definition_version, install_origin, name, slug,
+             description, join_policy, owner_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             app_id,
             definition_key,
+            definition_version,
             clean_origin,
             clean_name,
             clean_slug,
@@ -242,7 +245,70 @@ def install_app(
         """,
         (owner_id, app_id),
     ).fetchone()
+    from ..extensions.catalog import replace_dependencies
+
+    replace_dependencies(
+        connection,
+        "app",
+        app_id,
+        dict(definition.get("depends_on") or {}),
+    )
     return app_dict(row) or {}
+
+
+def install_from_catalog(
+    connection: sqlite3.Connection,
+    owner_id: str,
+    definition_key: str,
+) -> dict[str, Any]:
+    from pathlib import Path
+
+    from ..extensions.catalog import get_app_definition, get_package
+    from ..extensions.dependencies import definition_diagnostics
+    from ..migrations import MigrationError, package_migration_status
+
+    definition = get_app_definition(connection, definition_key)
+    if definition is None:
+        raise ApiError("not_found", "App definition not found", 404)
+    diagnostics = definition_diagnostics(connection, definition)
+    if diagnostics:
+        raise ApiError(
+            "conflict",
+            "App definition cannot be installed",
+            409,
+            {"diagnostics": diagnostics},
+        )
+    package = get_package(connection, definition["package_key"])
+    if package is None:
+        raise ApiError("conflict", "Owning package is not available", 409)
+    migrations_path = str(package.get("migrations_path") or "").strip()
+    directory = None
+    if migrations_path:
+        directory = Path(str(package["manifest_path"])).parent / migrations_path
+    try:
+        status = package_migration_status(
+            connection,
+            f"package:{package['key']}",
+            directory,
+        )
+    except MigrationError as error:
+        raise ApiError(
+            "conflict",
+            "Package migrations are invalid",
+            409,
+            {"diagnostics": [{"code": "migration_error", "message": str(error)}]},
+        ) from error
+    if status.pending or status.mismatches:
+        raise ApiError(
+            "conflict",
+            "Package migrations are not ready",
+            409,
+            {
+                "pending": list(status.pending),
+                "mismatches": list(status.mismatches),
+            },
+        )
+    return install_app(connection, owner_id, definition, install_origin="catalog")
 
 
 def list_apps_for_user(connection: sqlite3.Connection, user_id: str) -> list[dict[str, Any]]:

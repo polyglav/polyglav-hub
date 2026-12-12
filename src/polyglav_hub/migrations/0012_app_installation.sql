@@ -1,0 +1,1 @@
+ALTER TABLE apps ADD COLUMN definition_version TEXT NOT NULL DEFAULT '';
