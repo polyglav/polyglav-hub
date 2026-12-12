@@ -149,6 +149,17 @@ Signed-in users can list packaged app definitions and install one. Installation 
 
 Installing checks the owning package, every required module version, the one-instance-per-definition rule, and package migration readiness. Dependency failures return `409 conflict` with `details.diagnostics`. Installing when the definition already has an instance returns `409 conflict` with `details.field = definition_key`. Successful installation returns `201`, stores the definition version, snapshots dependency constraints for the installed app, creates the owner membership, and audits `app.installed`.
 
+## App Settings
+
+Installed apps expose only settings declared by their app definition. Effective values include manifest defaults and stored overrides. Unknown keys and wrong types return `422 validation_error` with the setting key in `details.field`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/settings` | Return effective settings and declared setting metadata |
+| PATCH | `/api/v1/apps/<app_id>/settings` | Validate and persist declared setting overrides with audit |
+
+Both require `app.settings.manage`. Settings never change module dependencies or module implementations.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.

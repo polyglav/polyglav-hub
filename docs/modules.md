@@ -123,7 +123,7 @@ Installing an app validates:
 
 Missing or incompatible dependencies produce structured diagnostics naming the module key, required constraint, and available version or disabled state. Installation fails without partial rows. Installation derives name and slug from the definition. There is no user-supplied blank app definition form. Importing an archive is the only other creation path and requires an installed package providing the same definition and no existing instance.
 
-App settings are declared by the definition. Users can change declared values and description or join policy where allowed, but cannot change app identity, module dependencies, or the module implementation set.
+App settings are declared by the definition with a supported type and optional default. Effective settings merge defaults with stored overrides, and unknown keys or invalid types are rejected. Users can change declared values and description or join policy where allowed, but cannot change app identity, module dependencies, or the module implementation set.
 
 ## Kernel Context And Registries
 
