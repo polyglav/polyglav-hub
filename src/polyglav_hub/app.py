@@ -25,6 +25,7 @@ from .csrf import init_csrf
 from .domain.instance_settings import init_instance_settings
 from .db import init_app as init_db
 from .errors import register_error_handlers
+from .extensions.context import ExtensionRegistry
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
@@ -51,6 +52,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
             x_port=0,
             x_prefix=0,
         )
+    app.extensions["extensions"] = ExtensionRegistry()
     app.json.sort_keys = False
     app.config["VERSION"] = __version__
     app.config["SESSION_COOKIE_HTTPONLY"] = True

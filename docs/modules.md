@@ -127,7 +127,7 @@ App settings are declared by the definition. Users can change declared values an
 
 ## Kernel Context And Registries
 
-Package entry points receive a context object with explicit registration methods:
+Enabled package entry points receive a context object with explicit registration methods. Loading is isolated: a failed entry clears every contribution it registered before the error. Disabled packages have their contributions removed.
 
 - `add_blueprint(blueprint)` registers web or API blueprints under the conventional app or module prefix.
 - `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.

@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import sqlite3
+import sys
+from pathlib import Path
+from typing import Any
+
+from .catalog import list_packages
+from .context import ExtensionContext, ExtensionRegistry
+from .manifest import ManifestError
+
+
+def _entry_callable(package: dict[str, Any]) -> Any:
+    entry = str(package.get("entry") or "").strip()
+    if ":" not in entry:
+        raise ManifestError(f"Invalid package entry: {entry}")
+    module_ref, function_name = entry.split(":", 1)
+    if not module_ref or not function_name:
+        raise ManifestError(f"Invalid package entry: {entry}")
+    root = Path(str(package["manifest_path"])).parent.resolve()
+    module_path = Path(module_ref)
+    if module_path.suffix == ".py" or "/" in module_ref or "\\" in module_ref:
+        if module_path.is_absolute() or ".." in module_path.parts:
+            raise ManifestError(f"Unsafe package entry path: {module_ref}")
+        entry_path = (root / module_path).resolve()
+        if root not in entry_path.parents or not entry_path.is_file():
+            raise ManifestError(f"Entry module not found: {entry_path}")
+        module_name = f"_polyglav_hub_package_{str(package['key']).replace('-', '_')}"
+        spec = importlib.util.spec_from_file_location(module_name, entry_path)
+        if spec is None or spec.loader is None:
+            raise ManifestError(f"Cannot load entry module: {entry_path}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        try:
+            spec.loader.exec_module(module)
+        except Exception:
+            sys.modules.pop(module_name, None)
+            raise
+    else:
+        module = importlib.import_module(module_ref)
+    register = getattr(module, function_name, None)
+    if not callable(register):
+        raise ManifestError(f"Entry function not found: {entry}")
+    return register
+
+
+def load_package_entry(
+    registry: ExtensionRegistry,
+    package: dict[str, Any],
+) -> ExtensionContext:
+    package_key = str(package["key"])
+    context = ExtensionContext(registry, package_key)
+    if package_key in registry.loaded_entries:
+        return context
+    try:
+        register = _entry_callable(package)
+        register(context)
+    except Exception:
+        registry.clear_package(package_key)
+        raise
+    registry.loaded_entries.add(package_key)
+    return context
+
+
+def load_extensions(app: Any) -> None:
+    from flask import has_app_context
+
+    from ..db import connect, get_db
+
+    registry: ExtensionRegistry = app.extensions["extensions"]
+    owns_connection = not has_app_context()
+    connection = connect(app.config["DATABASE"]) if owns_connection else get_db()
+    try:
+        packages = list_packages(connection)
+    except sqlite3.Error as error:
+        registry.errors.append({"package_key": "", "message": f"Cannot read packages: {error}"})
+        return
+    try:
+        for package in packages:
+            if not package["enabled"]:
+                registry.clear_package(package["key"])
+                continue
+            if package["key"] in registry.loaded_entries:
+                continue
+            try:
+                load_package_entry(registry, package)
+            except Exception as error:  # noqa: BLE001 - isolate trusted package loading
+                registry.errors.append(
+                    {"package_key": package["key"], "message": str(error)}
+                )
+    finally:
+        if owns_connection:
+            connection.close()
+    for name, value in registry.template_globals.items():
+        app.jinja_env.globals[name] = value
+    for name, function in registry.template_filters.items():
+        app.jinja_env.filters[name] = function
