@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added extension catalog storage and migrations.
 - Added package, module, and app manifest schemas.
 
 ## v0.2.0 - 2026-12-11
