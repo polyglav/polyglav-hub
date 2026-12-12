@@ -233,7 +233,7 @@ Every package, module, and app ships pytest coverage for:
 - Comment, search, revision, trash, export, and tool registrations it declares.
 - Reusable UI primitives and shared module services used from more than one app where applicable.
 
-Fixture packages live under tests fixtures and prove registries without shipping production apps. A real-server smoke script covers the foundation path and grows with each work package.
+Fixture packages live under tests fixtures as separate module and app packages that prove discovery, migrations, dependency constraints, routes, static assets, settings, and registries without shipping production apps. A real-server smoke script covers the foundation path and grows with each work package.
 
 ## Verification Items For New Contributions
 

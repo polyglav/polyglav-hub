@@ -1,0 +1,21 @@
+{
+  "key": "sample-module",
+  "name": "Sample Module",
+  "version": "1.0.0",
+  "api_version": 1,
+  "kernel_version": ">=0.3.0,<0.4.0",
+  "description": "Fixture module package for registry, migration, and slot coverage",
+  "icon": "layers",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "modules": [
+    {
+      "key": "sample",
+      "name": "Sample",
+      "version": "1.0.0",
+      "description": "Fixture reusable module",
+      "capabilities": ["fixture"],
+      "depends_on": {}
+    }
+  ]
+}

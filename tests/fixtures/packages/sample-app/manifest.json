@@ -1,0 +1,41 @@
+{
+  "key": "sample-app-pkg",
+  "name": "Sample App Package",
+  "version": "2.0.0",
+  "api_version": 1,
+  "kernel_version": ">=0.3.0,<0.4.0",
+  "description": "Fixture app package depending on the sample module",
+  "icon": "layers",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "apps": [
+    {
+      "key": "sample-app",
+      "slug": "sample-app",
+      "name": "Sample App",
+      "version": "2.0.0",
+      "description": "Fixture installable app",
+      "icon": "layers",
+      "join_policy": "open",
+      "depends_on": {
+        "sample": ">=1.0.0,<2.0.0"
+      },
+      "permissions": ["sample.read"],
+      "settings": {
+        "greeting": {
+          "type": "string",
+          "default": "Hello",
+          "label": "Greeting"
+        }
+      },
+      "nav": [
+        {
+          "key": "sample-home",
+          "label": "Sample",
+          "route": "/sample-app",
+          "icon": "layers"
+        }
+      ]
+    }
+  ]
+}
