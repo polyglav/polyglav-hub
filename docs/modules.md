@@ -132,7 +132,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_blueprint(blueprint)` registers web or API blueprints under the conventional app or module prefix.
 - `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.
 - `add_slot(name, provider)` registers a UI slot provider.
-- `add_component(name, provider)` registers reusable module UI primitives such as editor controls.
+- `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.
 - `add_home_widget(provider)` registers a home widget provider.
 - `add_settings_panel(panel)` registers an instance or app settings panel.
 - `add_comment_target(target)` registers a comment target handler.
@@ -143,7 +143,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_tool(tool)` registers an agent tool.
 - `add_notification_channel(channel)` registers a delivery channel.
 
-Registries reject duplicate keys for the same scope. A contribution registered by an app definition is active only while its installed instance is enabled. A contribution registered by a module is active only while the module is enabled.
+Plain values returned by slot or component providers are escaped; providers must return explicit Markup for intentional HTML. Registries reject duplicate keys for the same scope. A contribution registered by an app definition is active only while its installed instance is enabled. A contribution registered by a module is active only while the module is enabled.
 
 ## Package Discovery And Trust
 

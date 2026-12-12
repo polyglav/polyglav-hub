@@ -3,6 +3,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from markupsafe import Markup, escape
+
 from .manifest import ManifestError
 
 CONTRIBUTION_KINDS = (
@@ -26,6 +28,8 @@ class ExtensionRegistry:
         self.contributions: dict[str, dict[str, dict[str, Any]]] = {
             kind: {} for kind in CONTRIBUTION_KINDS
         }
+        self.slots: dict[str, list[dict[str, Any]]] = {}
+        self.components: dict[str, dict[str, Any]] = {}
         self.loaded_entries: set[str] = set()
         self.package_contributions: dict[str, dict[str, list[str]]] = {}
         self.blueprint_packages: dict[str, str] = {}
@@ -51,6 +55,69 @@ class ExtensionRegistry:
         self.contributions[kind][key] = record
         self._record(package_key, kind, key)
         return record
+
+    def register_slot(
+        self,
+        name: str,
+        key: str,
+        provider: Any,
+        package_key: str,
+    ) -> dict[str, Any]:
+        name = str(name or "").strip()
+        key = str(key or "").strip()
+        if not name or not key:
+            raise ManifestError("Slot and provider keys are required")
+        entries = self.slots.setdefault(name, [])
+        if any(item["key"] == key and item["package_key"] == package_key for item in entries):
+            raise ManifestError(f"Duplicate slot provider: {name}/{key}")
+        record = {"name": name, "key": key, "provider": provider, "package_key": package_key}
+        entries.append(record)
+        self._record(package_key, "slots", f"{name}:{key}")
+        return record
+
+    def register_component(
+        self,
+        name: str,
+        provider: Any,
+        package_key: str,
+    ) -> dict[str, Any]:
+        name = str(name or "").strip()
+        if not name or name in self.components:
+            raise ManifestError(f"Duplicate UI component: {name}")
+        record = {"name": name, "provider": provider, "package_key": package_key}
+        self.components[name] = record
+        self._record(package_key, "components", name)
+        return record
+
+    @staticmethod
+    def _render_provider(provider: Any, context: dict[str, Any]) -> Markup:
+        if callable(provider):
+            value = provider(context)
+        elif callable(getattr(provider, "render", None)):
+            value = provider.render(context)
+        else:
+            value = provider
+        if value is None:
+            return Markup("")
+        if isinstance(value, Markup):
+            return value
+        return escape(str(value))
+
+    def slot_providers(self, name: str) -> list[dict[str, Any]]:
+        return list(self.slots.get(name, []))
+
+    def render_slot(self, name: str, context: Mapping[str, Any] | None = None) -> Markup:
+        rendered = [
+            self._render_provider(entry["provider"], dict(context or {}))
+            for entry in self.slots.get(name, [])
+        ]
+        return Markup("").join(rendered)
+
+    def render_component(self, name: str, context: Mapping[str, Any] | None = None) -> Markup:
+        entry = self.components.get(name)
+        if entry is None:
+            return Markup("")
+        return self._render_provider(entry["provider"], dict(context or {}))
 
     def register_blueprint(
         self,
@@ -85,6 +152,23 @@ class ExtensionRegistry:
                 self.blueprints = [
                     item for item in self.blueprints if item["package_key"] != package_key
                 ]
+            elif kind == "slots":
+                for composite in keys:
+                    name, _, key = composite.partition(":")
+                    remaining = [
+                        item
+                        for item in self.slots.get(name, [])
+                        if not (item["key"] == key and item["package_key"] == package_key)
+                    ]
+                    if remaining:
+                        self.slots[name] = remaining
+                    else:
+                        self.slots.pop(name, None)
+            elif kind == "components":
+                for key in keys:
+                    entry = self.components.get(key)
+                    if entry is not None and entry["package_key"] == package_key:
+                        self.components.pop(key, None)
             elif kind == "globals":
                 for key in keys:
                     self.template_globals.pop(key, None)
@@ -121,6 +205,13 @@ class ExtensionContext:
                 raise ManifestError(f"Duplicate template global: {key}")
             self.registry.template_globals[str(key)] = value
             self.registry._record(self.package_key, "globals", str(key))
+
+    def add_slot(self, name: str, provider: Any, *, key: str | None = None) -> None:
+        provider_key = key or self._key(provider, "slot")
+        self.registry.register_slot(name, provider_key, provider, self.package_key)
+
+    def add_component(self, name: str, provider: Any) -> None:
+        self.registry.register_component(name, provider, self.package_key)
 
     def add_template_filter(self, name: str, function: Callable[..., Any]) -> None:
         if not name or name in self.registry.template_filters:
