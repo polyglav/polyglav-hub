@@ -145,7 +145,7 @@ def test_reverse_dependents_and_update_diagnostics(db: sqlite3.Connection) -> No
     assert catalog[0]["installed"] is True
     assert catalog[0]["installed_app_id"] == app["id"]
     assert catalog[0]["installable"] is False
-    assert len(active_dependents(db, "blocks")) == 2
+    assert [item["owner_kind"] for item in active_dependents(db, "blocks")] == ["app"]
 
 
 def test_active_dependents_ignores_disabled_modules(db: sqlite3.Connection) -> None:

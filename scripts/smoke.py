@@ -109,6 +109,74 @@ def anonymous_get(
         return error.code, json.loads(error.read().decode("utf-8", errors="replace"))
 
 
+def write_smoke_packages(root: Path) -> Path:
+    packages = root / "packages"
+    module = packages / "smoke-module"
+    (module / "migrations").mkdir(parents=True)
+    (module / "manifest.json").write_text(
+        json.dumps(
+            {
+                "key": "smoke-module",
+                "name": "Smoke Module",
+                "version": "1.0.0",
+                "api_version": 1,
+                "kernel_version": ">=0.3.0,<0.4.0",
+                "entry": "entry.py:register",
+                "migrations": "migrations",
+                "modules": [
+                    {
+                        "key": "smoke-module",
+                        "name": "Smoke Module",
+                        "version": "1.0.0",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (module / "entry.py").write_text(
+        "def register(context):\n    context.add_tool({'key': 'smoke.module_tool'})\n",
+        encoding="utf-8",
+    )
+    (module / "migrations" / "0001_smoke.sql").write_text(
+        "CREATE TABLE smoke_module_rows (id TEXT PRIMARY KEY, app_id TEXT NOT NULL);\n",
+        encoding="utf-8",
+    )
+    app = packages / "smoke-app-pkg"
+    app.mkdir(parents=True)
+    (app / "manifest.json").write_text(
+        json.dumps(
+            {
+                "key": "smoke-app-pkg",
+                "name": "Smoke App Package",
+                "version": "2.0.0",
+                "api_version": 1,
+                "kernel_version": ">=0.3.0,<0.4.0",
+                "entry": "entry.py:register",
+                "apps": [
+                    {
+                        "key": "smoke-app",
+                        "slug": "smoke-app",
+                        "name": "Smoke App",
+                        "version": "2.0.0",
+                        "join_policy": "open",
+                        "depends_on": {"smoke-module": ">=1.0.0,<2.0.0"},
+                        "settings": {
+                            "show_header": {"type": "boolean", "default": True}
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (app / "entry.py").write_text(
+        "def register(context):\n    context.add_tool({'key': 'smoke.app_tool'})\n",
+        encoding="utf-8",
+    )
+    return packages
+
+
 def run_smoke() -> int:
     with tempfile.TemporaryDirectory(prefix="polyglav-hub-smoke-") as temporary:
         root = Path(temporary)
@@ -124,6 +192,8 @@ def run_smoke() -> int:
         env["POLYGLAV_HUB_DATABASE"] = str(database)
         env["POLYGLAV_HUB_SECRET_KEY"] = "smoke-secret"
         env["POLYGLAV_HUB_LOG_LEVEL"] = "WARNING"
+        packages_dir = write_smoke_packages(root)
+        env["POLYGLAV_HUB_PACKAGES_DIRS"] = str(packages_dir)
 
         migration = run_checked(
             [sys.executable, "-m", "polyglav_hub", "db", "upgrade"],
@@ -140,6 +210,14 @@ def run_smoke() -> int:
         if "Pending: 0" not in status.stdout:
             raise RuntimeError("Database status did not report current migrations")
         print("PASS migration status")
+
+        sync = run_checked(
+            [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
+            env,
+        )
+        if "Synced 2 package(s)" not in sync.stdout:
+            raise RuntimeError("Package catalog sync did not report both packages")
+        print("PASS package catalog sync")
 
         port = free_port()
         base_url = f"http://127.0.0.1:{port}"
@@ -262,6 +340,7 @@ def run_smoke() -> int:
             )
             if code != 201:
                 raise RuntimeError(f"Second registration failed: {code} {payload}")
+            second_user_id = payload["data"]["user"]["id"]
             code, payload = client.post(
                 "/api/v1/instance/admins",
                 {"email": "second@example.com"},
@@ -273,6 +352,62 @@ def run_smoke() -> int:
             if code != 200 or len(payload.get("data", {}).get("administrators", [])) != 2:
                 raise RuntimeError(f"Administrator list failed: {code} {payload}")
             print("PASS instance administrators")
+
+            code, payload = client.get("/api/v1/app-definitions")
+            definitions = payload.get("data", {}).get("app_definitions", [])
+            if code != 200 or [item["key"] for item in definitions] != ["smoke-app"]:
+                raise RuntimeError(f"App catalog check failed: {code} {payload}")
+            code, payload = client.post(
+                "/api/v1/app-definitions/smoke-app/install",
+                {},
+                csrf=csrf,
+            )
+            if code != 201 or payload.get("data", {}).get("app", {}).get("definition_version") != "2.0.0":
+                raise RuntimeError(f"App installation failed: {code} {payload}")
+            app_id = payload["data"]["app"]["id"]
+            duplicate = client.post(
+                "/api/v1/app-definitions/smoke-app/install",
+                {},
+                csrf=csrf,
+            )
+            if duplicate[0] != 409:
+                raise RuntimeError(f"Duplicate app installation was not blocked: {duplicate}")
+            code, payload = client.get(f"/api/v1/apps/{app_id}/settings")
+            if code != 200 or payload.get("data", {}).get("settings") != {"show_header": True}:
+                raise RuntimeError(f"Declared app settings failed: {code} {payload}")
+            code, payload = client.request(
+                "PATCH",
+                f"/api/v1/apps/{app_id}/settings",
+                {"settings": {"show_header": False}},
+                csrf=csrf,
+            )
+            if code != 200 or payload.get("data", {}).get("settings", {}).get("show_header") is not False:
+                raise RuntimeError(f"App settings update failed: {code} {payload}")
+            code, payload = client.get(f"/api/v1/apps/{app_id}/packages")
+            if code != 200 or payload.get("data", {}).get("healthy") is not True:
+                raise RuntimeError(f"App package diagnostics failed: {code} {payload}")
+            if code == 200 and "manifest_path" in str(payload):
+                raise RuntimeError("App package diagnostics leaked a filesystem path")
+            code, payload = client.post(f"/api/v1/apps/{app_id}/disable", {}, csrf=csrf)
+            if code != 200:
+                raise RuntimeError(f"App disable failed: {code} {payload}")
+            if client.get(f"/api/v1/apps/{app_id}")[0] != 404:
+                raise RuntimeError("Disabled app remained accessible")
+            code, payload = client.post(f"/api/v1/apps/{app_id}/enable", {}, csrf=csrf)
+            if code != 200 or client.get(f"/api/v1/apps/{app_id}")[0] != 200:
+                raise RuntimeError(f"App enable failed: {code} {payload}")
+            code, payload = client.request(
+                "PUT",
+                f"/api/v1/apps/{app_id}/visibility/{second_user_id}",
+                {"visible": False},
+                csrf=csrf,
+            )
+            if code != 200 or payload.get("data", {}).get("visible") is not False:
+                raise RuntimeError(f"App visibility update failed: {code} {payload}")
+            hidden_list = second.get("/api/v1/apps")
+            if hidden_list[0] != 200 or hidden_list[1].get("data", {}).get("unavailable_apps") != []:
+                raise RuntimeError(f"Hidden app was listed: {hidden_list}")
+            print("PASS app catalog, settings, packages, and lifecycle")
 
             anonymous = Client(base_url)
             code, payload = anonymous.get("/api/v1/apps")

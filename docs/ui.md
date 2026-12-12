@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.2.0 provides the identity and app model APIs without browser screens. The shell and screens work package implements these surfaces.
+Status: design system, shell, and screen specification. v0.3.0 provides the extension runtime, catalog, installation, settings, and visibility APIs without browser screens. The shell and screens work package implements these surfaces and consumes the registered slots and components.
 
 ## Visual Language
 

@@ -2,19 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Extension Runtime And App Catalog
-
-- [ ] Define independently versioned package, module, and app manifest schemas and validators.
-- [ ] Discover bundled and externally installed Python packages through distribution metadata.
-- [ ] Add namespaced package, module, and app migrations.
-- [ ] Persist dependency constraints and compute reverse dependents and safe update diagnostics.
-- [ ] Add module dependency resolution and installation diagnostics.
-- [ ] Add catalog listing and installation with one installed instance per app definition.
-- [ ] Add app enable, disable, declared settings, and visibility lifecycle without per-app module configuration.
-- [ ] Add module and app blueprints, navigation, static assets, and reusable UI slots.
-- [ ] Add comment target, search indexer, revision, trash, export, widget, and agent tool registration hooks.
-- [ ] Add a fixture package with a module and an app.
-
 ## Shell And Hub Surfaces
 
 - [ ] Add monochrome design tokens and light and dark themes.

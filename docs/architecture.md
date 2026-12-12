@@ -1,6 +1,6 @@
 # Architecture
 
-Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. Later work packages add the layers described here without changing these contracts.
+Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency update diagnostics, namespaced package migrations, guarded package routes and assets, lifecycle safeguards, runtime registries, definition-driven installation, declared app settings, app visibility and disablement, and app package diagnostics. Later work packages add the layers described here without changing these contracts.
 
 ## Purpose
 
@@ -142,7 +142,9 @@ Kernel tables planned across work packages:
 | `packages` | Package catalog with versions and installation source |
 | `modules` | Module catalog discovered from package manifests |
 | `app_definitions` | Installable app definitions declared by packages |
-| `module_dependencies` | Module and app dependency constraints and reverse-dependency queries |
+| `extension_dependencies` | Module, app-definition, and installed-app dependency constraints and reverse-dependency queries |
+| `app_settings` | Declared per-app setting overrides |
+| `app_visibility` | Per-user visibility overrides for installed apps |
 | `dashboard_layouts` | User dashboard widget layout and spans |
 | `agent_profiles` | App agent configuration without secrets |
 | `comments` | Generic comment rows with registered target type and id |

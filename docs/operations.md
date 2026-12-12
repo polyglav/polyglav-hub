@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.2.0. Identity, sessions, tokens, instance settings, installed app records, memberships, invitations, access requests, and permissions are available through the API. Later work packages add browser surfaces, packages, module services, export and import, and expanded acceptance evidence.
+Status: operational guidance for v0.3.0. Identity and app access, package discovery and catalog sync, dependency diagnostics, namespaced migrations, package and module lifecycle safeguards, runtime registries, definition-driven installation, declared settings, and app lifecycle controls are available. Later work packages add browser surfaces, module services, export and import, and expanded acceptance evidence.
 
 ## Configuration
 

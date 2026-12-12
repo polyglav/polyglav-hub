@@ -53,6 +53,7 @@ Apply kernel migrations:
 ```bash
 polyglav-hub db upgrade
 polyglav-hub db status
+polyglav-hub packages sync
 ```
 
 Run the development server:
@@ -68,7 +69,7 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-v0.2.0 includes accounts, sessions, CSRF protection, API tokens, editable instance settings, installed app records, memberships, invitations, access requests, roles, and permissions through `/api/v1`. Browser screens and the monochrome shell arrive in the next work package. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
+v0.3.0 includes identity and app access, package catalog sync, extension dependency diagnostics, runtime registries, definition-driven app installation, declared app settings, app visibility and enablement, and read-only package diagnostics through `/api/v1`. Browser screens and the monochrome shell arrive in the next work package. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 

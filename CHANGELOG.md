@@ -2,8 +2,10 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.3.0
+## v0.3.0 - 2026-12-12
 
+- Added package catalog smoke coverage.
+- Fixed package directory environment parsing.
 - Added dependency update integration coverage.
 - Fixed app package blueprint access guards.
 - Added app package diagnostics API.

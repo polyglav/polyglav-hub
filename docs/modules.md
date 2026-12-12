@@ -1,6 +1,6 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, and package lifecycle contracts.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics.
 
 ## Concepts
 
