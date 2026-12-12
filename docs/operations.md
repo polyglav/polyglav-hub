@@ -57,6 +57,7 @@ Reusable modules and product apps are independently versioned packages. Bundled 
 - Discovery uses installed Python distribution metadata. Explicit local package directories exist only for development.
 - Before updating a module or package, inspect its dependents, their required version constraints, and its migrations.
 - An update that violates an installed app or module constraint is blocked with a diagnostic. Do not force an update around a dependency constraint.
+- Synchronize the catalog and apply package migrations with `polyglav-hub packages sync`. Incompatible updates to existing dependents are blocked with structured diagnostics before catalog changes are stored.
 - App package views are read-only. Enable, disable, and update operations happen at hub level.
 
 ## Running The Server

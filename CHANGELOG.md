@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added package catalog sync command.
 - Added namespaced package migrations.
 - Added dependency graph and update diagnostics.
 - Added extension catalog storage and migrations.

@@ -31,6 +31,14 @@ def build_parser() -> argparse.ArgumentParser:
     db_subparsers = db.add_subparsers(dest="db_command")
     db_subparsers.add_parser("upgrade", help="Apply pending migrations")
     db_subparsers.add_parser("status", help="Show migration status")
+
+    packages = subparsers.add_parser("packages", help="Manage extension packages")
+    packages.add_argument("--config", default=None, help="Path to a TOML configuration file")
+    packages_subparsers = packages.add_subparsers(dest="packages_command")
+    packages_subparsers.add_parser(
+        "sync",
+        help="Discover packages, sync the catalog, and apply package migrations",
+    )
     return parser
 
 
@@ -92,6 +100,38 @@ def _db(args: argparse.Namespace) -> int:
         connection.close()
 
 
+def _packages(args: argparse.Namespace) -> int:
+    from . import __version__
+    from .config import load_config
+    from .db import connect
+    from .extensions.sync import sync_catalog
+    from .migrations import apply_migrations
+
+    config: dict[str, Any] = load_config(args.config)
+    if args.packages_command is None:
+        print("Usage: polyglav-hub packages sync")
+        return 0
+    connection = connect(str(config["DATABASE"]))
+    try:
+        apply_migrations(connection)
+        result = sync_catalog(
+            connection,
+            list(config.get("PACKAGES_DIRS") or []),
+            kernel_version=__version__,
+        )
+        print(f"Synced {len(result['packages'])} package(s)")
+        for key in result["packages"]:
+            print(f"  {key}")
+        for owner, versions in result["migrations"].items():
+            for version in versions:
+                print(f"  {owner}: {version}")
+        for error in result["errors"]:
+            print(f"  error: {error['code']}: {error['message']}")
+        return 1 if result["errors"] else 0
+    finally:
+        connection.close()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -102,4 +142,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _serve(args)
     if args.command == "db":
         return _db(args)
+    if args.command == "packages":
+        return _packages(args)
     return 2

@@ -50,6 +50,7 @@ pip install -e ".[dev]"
 polyglav-hub db upgrade
 polyglav-hub db status
 polyglav-hub serve --host 127.0.0.1 --port 8080
+polyglav-hub packages sync
 
 pytest tests/path_to_feature
 pytest -q
@@ -58,7 +59,7 @@ python -m compileall -q src scripts
 python scripts/smoke.py
 ```
 
-Commands for packages, search, trash, export, and import arrive with their work packages. Do not document commands before they exist.
+Commands for search, trash, export, and import arrive with their work packages. Do not document commands before they exist.
 
 Testing policy:
 
