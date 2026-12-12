@@ -100,6 +100,24 @@ def _module_diagnostics(
     return errors
 
 
+def requirements_diagnostics(
+    connection: sqlite3.Connection,
+    depends_on: Mapping[str, str],
+) -> list[dict[str, Any]]:
+    errors: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for dependency_key, constraint in depends_on.items():
+        errors.extend(
+            _module_diagnostics(
+                connection,
+                dependency_key,
+                constraint=constraint,
+                seen=seen,
+            )
+        )
+    return errors
+
+
 def definition_diagnostics(
     connection: sqlite3.Connection,
     definition_or_key: Mapping[str, Any] | str,
@@ -245,12 +263,7 @@ def active_dependents(
             if module and module["enabled"] and package and package["enabled"]:
                 active.append(edge)
         elif edge["owner_kind"] == "app_definition":
-            installed = connection.execute(
-                "SELECT 1 FROM apps WHERE definition_key = ?",
-                (edge["owner_key"],),
-            ).fetchone()
-            if installed is not None:
-                active.append(edge)
+            continue
         elif edge["owner_kind"] == "app":
             installed = connection.execute(
                 "SELECT 1 FROM apps WHERE id = ?",

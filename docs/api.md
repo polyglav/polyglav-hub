@@ -212,6 +212,20 @@ Instance administrators are global user flags managed only by existing administr
 | POST | `/api/v1/instance/admins` | Grant administrator access to a user by email |
 | DELETE | `/api/v1/instance/admins/<user_id>` | Revoke another administrator with last-administrator protection |
 
+## Extension Packages And Modules
+
+Package, module, and app-definition catalog entries are managed by instance administrators. Package and module lifecycle changes are hub-level operations and never happen per app. The catalog response omits executable entry paths and filesystem manifest paths.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/extensions/packages` | List packages, modules, app definitions, and persisted dependency edges |
+| POST | `/api/v1/extensions/packages/<key>/enable` | Enable a package and audit the change |
+| POST | `/api/v1/extensions/packages/<key>/disable` | Disable a package when no installed app or active module depends on it |
+| POST | `/api/v1/extensions/modules/<key>/enable` | Enable a module after checking its package and dependency constraints |
+| POST | `/api/v1/extensions/modules/<key>/disable` | Disable a module when no active module or installed app depends on it |
+
+Unsafe disables return `409 conflict` with `details.dependents`. Modules with missing, disabled, or incompatible dependencies remain disabled and return `details.diagnostics`. Changes are audit logged.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

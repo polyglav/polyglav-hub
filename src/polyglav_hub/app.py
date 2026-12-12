@@ -13,6 +13,7 @@ from .api.access_requests import access_requests_api
 from .api.account import account_api
 from .api.apps import apps_api
 from .api.auth import auth_api
+from .api.extensions import extensions_api
 from .api.health import root_bp
 from .api.instance import instance_api
 from .api.invitations import invitations_api
@@ -78,5 +79,6 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(access_requests_api)
     app.register_blueprint(apps_api)
     app.register_blueprint(members_api)
+    app.register_blueprint(extensions_api)
     app.register_blueprint(root_bp)
     return app

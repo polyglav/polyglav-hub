@@ -42,7 +42,8 @@ Every dependency declaration includes a module or package key and a semantic ver
 - Dependency resolution reports missing, disabled, incompatible, and package-blocked dependencies with structured diagnostics.
 - Dependencies are stored as individual edges in the catalog for modules, app definitions, and installed app instances. An installed app keeps the constraints captured at installation so later package metadata does not silently alter its requirements.
 - Reverse dependents are derived from stored edges before a module or package update.
-- An update or disable operation that would violate an installed dependent is blocked until the dependent is updated or disabled. Diagnostics name the dependent, required constraint, and available version.
+- An update or disable operation that would violate an enabled module or installed app is blocked until the dependent is updated or disabled. Installed apps use their captured dependency snapshot. Diagnostics name the dependent, required constraint, and available version.
+- Package and module lifecycle changes are instance-administrator operations with audit records. Disabling hides routes and contributions but never deletes module tables or app data.
 - Migrations belong to the owning package and version. They are forward-only, checksummed, and namespaced as `package:<key>`, `module:<key>`, or `app:<key>` in `package_migrations`. A failing statement rolls back the entire migration.
 - An update never changes an app's explicit module list. If an updated app definition requires a new module, it is a new versioned app definition and installation or update validates it explicitly.
 
