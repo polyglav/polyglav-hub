@@ -81,5 +81,11 @@ def app_access(
     role = membership["role"]
     if role not in ROLES:
         raise ApiError("forbidden", "Unknown app role", 403)
+    from .app_visibility import is_app_visible
+
+    if not is_app_visible(connection, app_id, user_id) and not can(
+        role, "app.settings.manage"
+    ):
+        raise ApiError("not_found", "App not found", 404)
     require_permission(role, permission)
     return app_dict(app_row) or {}, membership_dict(membership) or {}

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.3.0
 
+- Added app visibility and enablement lifecycle.
 - Added declared app settings API.
 - Added app catalog and installation flow.
 - Added package blueprint and static asset loading.

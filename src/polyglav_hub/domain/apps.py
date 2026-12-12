@@ -119,6 +119,8 @@ def app_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
         data["role"] = row["role"]
     if "member_count" in keys:
         data["member_count"] = int(row["member_count"] or 0)
+    if "disabled_at" in keys:
+        data["disabled"] = row["disabled_at"] is not None
     return data
 
 
@@ -134,12 +136,25 @@ def membership_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     }
 
 
-def get_app(connection: sqlite3.Connection, app_id: str) -> sqlite3.Row | None:
-    return connection.execute("SELECT * FROM apps WHERE id = ?", (app_id,)).fetchone()
+def get_app(
+    connection: sqlite3.Connection,
+    app_id: str,
+    *,
+    include_disabled: bool = False,
+) -> sqlite3.Row | None:
+    query = "SELECT * FROM apps WHERE id = ?"
+    if not include_disabled:
+        query += " AND disabled_at IS NULL"
+    return connection.execute(query, (app_id,)).fetchone()
 
 
-def require_app(connection: sqlite3.Connection, app_id: str) -> sqlite3.Row:
-    row = get_app(connection, app_id)
+def require_app(
+    connection: sqlite3.Connection,
+    app_id: str,
+    *,
+    include_disabled: bool = False,
+) -> sqlite3.Row:
+    row = get_app(connection, app_id, include_disabled=include_disabled)
     if row is None:
         raise ApiError("not_found", "App not found", 404)
     return row
@@ -147,7 +162,7 @@ def require_app(connection: sqlite3.Connection, app_id: str) -> sqlite3.Row:
 
 def get_app_by_slug(connection: sqlite3.Connection, slug: str) -> sqlite3.Row | None:
     return connection.execute(
-        "SELECT * FROM apps WHERE slug = ?",
+        "SELECT * FROM apps WHERE slug = ? AND disabled_at IS NULL",
         (slug.strip().lower(),),
     ).fetchone()
 
@@ -318,9 +333,16 @@ def list_apps_for_user(connection: sqlite3.Connection, user_id: str) -> list[dic
                (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
         FROM apps
         JOIN memberships ON memberships.app_id = apps.id AND memberships.user_id = ?
+        WHERE apps.disabled_at IS NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM app_visibility
+              WHERE app_visibility.app_id = apps.id
+                AND app_visibility.user_id = ?
+                AND app_visibility.visible = 0
+          )
         ORDER BY apps.created_at ASC, apps.slug ASC
         """,
-        (user_id,),
+        (user_id, user_id),
     ).fetchall()
     return [app_dict(row) or {} for row in rows]
 
@@ -334,13 +356,20 @@ def list_unavailable_apps(
         SELECT apps.*,
                (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
         FROM apps
-        WHERE NOT EXISTS (
-            SELECT 1 FROM memberships
-            WHERE memberships.app_id = apps.id AND memberships.user_id = ?
-        )
+        WHERE apps.disabled_at IS NULL
+          AND NOT EXISTS (
+              SELECT 1 FROM memberships
+              WHERE memberships.app_id = apps.id AND memberships.user_id = ?
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM app_visibility
+              WHERE app_visibility.app_id = apps.id
+                AND app_visibility.user_id = ?
+                AND app_visibility.visible = 0
+          )
         ORDER BY apps.created_at ASC, apps.slug ASC
         """,
-        (user_id,),
+        (user_id, user_id),
     ).fetchall()
     result: list[dict[str, Any]] = []
     for row in rows:
@@ -358,13 +387,20 @@ def list_open_apps(connection: sqlite3.Connection, user_id: str) -> list[dict[st
                (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
         FROM apps
         WHERE apps.join_policy = 'open'
+          AND apps.disabled_at IS NULL
           AND NOT EXISTS (
               SELECT 1 FROM memberships
               WHERE memberships.app_id = apps.id AND memberships.user_id = ?
           )
-        ORDER BY apps.created_at ASC, apps.id ASC
+          AND NOT EXISTS (
+              SELECT 1 FROM app_visibility
+              WHERE app_visibility.app_id = apps.id
+                AND app_visibility.user_id = ?
+                AND app_visibility.visible = 0
+          )
+        ORDER BY apps.created_at ASC, apps.slug ASC
         """,
-        (user_id,),
+        (user_id, user_id),
     ).fetchall()
     return [app_dict(row) or {} for row in rows]
 
@@ -416,6 +452,28 @@ def update_app(
         (clean_description, clean_policy, now_iso(), app_id),
     )
     return app_dict(get_app(connection, app_id)) or {}
+
+def disable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> dict[str, Any]:
+    row = require_app(connection, app_id)
+    if row["disabled_at"] is None:
+        connection.execute(
+            "UPDATE apps SET disabled_at = ?, disabled_by = ?, updated_at = ? WHERE id = ?",
+            (now_iso(), actor_id, now_iso(), app_id),
+        )
+    return app_dict(require_app(connection, app_id, include_disabled=True)) or {}
+
+
+def enable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> dict[str, Any]:
+    row = require_app(connection, app_id, include_disabled=True)
+    if row["disabled_at"] is not None:
+        connection.execute(
+            "UPDATE apps SET disabled_at = NULL, disabled_by = NULL, updated_at = ? WHERE id = ?",
+            (now_iso(), app_id),
+        )
+    updated = app_dict(require_app(connection, app_id)) or {}
+    updated["disabled"] = False
+    return updated
+
 
 def member_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     if row is None:

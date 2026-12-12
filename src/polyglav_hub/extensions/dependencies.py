@@ -293,7 +293,7 @@ def active_context(connection: sqlite3.Connection, package_key: str) -> dict[str
     if definitions:
         for definition in definitions:
             row = connection.execute(
-                "SELECT 1 FROM apps WHERE definition_key = ?",
+                "SELECT 1 FROM apps WHERE definition_key = ? AND disabled_at IS NULL",
                 (definition["key"],),
             ).fetchone()
             if row is not None:

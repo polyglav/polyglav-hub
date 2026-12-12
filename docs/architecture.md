@@ -67,7 +67,7 @@ Rules:
 - Users install apps from the catalog or restore them from archives. There is no blank app creation path.
 - Each app definition has at most one installed instance in a hub.
 - App names and slugs come from the definition. Eligible app settings are declared by the definition.
-- Disabling an app or module hides routes and navigation and never deletes data.
+- Disabling an app or module hides routes and navigation and never deletes data. Installed app disablement preserves memberships, settings, dependencies, and module rows so it can be re-enabled. Per-user visibility hides app cards and direct use for that user.
 - Archiving exports all app data. Import restores an app only when its definition is not installed and rejects conflicts without overwriting data.
 - Kernel services expose generic registries. Kernel code must not import app packages or contain app-specific branches.
 - Module and app data carries `app_id`. Shared module tables are namespaced with their owning module or app key.

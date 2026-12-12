@@ -160,6 +160,18 @@ Installed apps expose only settings declared by their app definition. Effective 
 
 Both require `app.settings.manage`. Settings never change module dependencies or module implementations.
 
+## App Enablement And Visibility
+
+Disabling an installed app hides it from lists and blocks direct app routes without deleting memberships, settings, dependency snapshots, or module data. An owner or administrator can re-enable it. Per-user visibility hides an app from that user's app lists and denies direct use while preserving owner and administrator access to settings for restoration.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/apps/<app_id>/disable` | Disable an active installed app and audit the change |
+| POST | `/api/v1/apps/<app_id>/enable` | Re-enable a disabled app for a member with `app.settings.manage` |
+| PUT | `/api/v1/apps/<app_id>/visibility/<user_id>` | Set per-user visibility with `{"visible": true|false}` and audit |
+
+Disabled apps are excluded from accessible and unavailable app summaries and from open joining. Visibility false is also excluded from those summaries. A hidden member receives `404 not_found` on direct access; owners and administrators retain settings access.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.
