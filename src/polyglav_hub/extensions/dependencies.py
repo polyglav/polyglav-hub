@@ -1,0 +1,261 @@
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Mapping
+from typing import Any
+
+from .catalog import (
+    dependency_map,
+    get_app_definition,
+    get_module,
+    get_package,
+    list_app_definitions,
+    list_dependencies,
+)
+from .manifest import ManifestError, satisfies
+
+
+def diagnostic(
+    code: str,
+    message: str,
+    **extra: Any,
+) -> dict[str, Any]:
+    data: dict[str, Any] = {"code": code, "message": message}
+    data.update({key: value for key, value in extra.items() if value is not None})
+    return data
+
+
+def _module_diagnostics(
+    connection: sqlite3.Connection,
+    module_key: str,
+    *,
+    constraint: str | None = None,
+    seen: set[str] | None = None,
+) -> list[dict[str, Any]]:
+    visited = set() if seen is None else seen
+    if module_key in visited:
+        return []
+    visited.add(module_key)
+    module = get_module(connection, module_key)
+    if module is None:
+        return [
+            diagnostic(
+                "module_missing",
+                f"Required module {module_key} is not installed",
+                module_key=module_key,
+                constraint=constraint,
+            )
+        ]
+    package = get_package(connection, module["package_key"])
+    if package is None or not package["enabled"]:
+        return [
+            diagnostic(
+                "module_disabled",
+                f"Required module {module_key} is disabled because package {module['package_key']} is unavailable",
+                module_key=module_key,
+                constraint=constraint,
+                available=module["version"],
+                package_key=module["package_key"],
+            )
+        ]
+    if not module["enabled"]:
+        return [
+            diagnostic(
+                "module_disabled",
+                f"Required module {module_key} is disabled",
+                module_key=module_key,
+                constraint=constraint,
+                available=module["version"],
+                package_key=module["package_key"],
+            )
+        ]
+    if constraint:
+        try:
+            compatible = satisfies(module["version"], constraint)
+        except ManifestError:
+            compatible = False
+        if not compatible:
+            return [
+                diagnostic(
+                    "module_incompatible",
+                    f"Module {module_key} version {module['version']} does not satisfy {constraint}",
+                    module_key=module_key,
+                    constraint=constraint,
+                    available=module["version"],
+                    package_key=module["package_key"],
+                )
+            ]
+    errors: list[dict[str, Any]] = []
+    for dependency_key, dependency_constraint in dependency_map(
+        connection, "module", module_key
+    ).items():
+        errors.extend(
+            _module_diagnostics(
+                connection,
+                dependency_key,
+                constraint=dependency_constraint,
+                seen=visited,
+            )
+        )
+    return errors
+
+
+def definition_diagnostics(
+    connection: sqlite3.Connection,
+    definition_or_key: Mapping[str, Any] | str,
+) -> list[dict[str, Any]]:
+    definition = (
+        get_app_definition(connection, definition_or_key)
+        if isinstance(definition_or_key, str)
+        else dict(definition_or_key)
+    )
+    if definition is None:
+        return [diagnostic("definition_missing", "App definition not found")]
+    errors: list[dict[str, Any]] = []
+    package = get_package(connection, definition["package_key"])
+    if package is None:
+        errors.append(
+            diagnostic(
+                "package_missing",
+                f"Package {definition['package_key']} is not installed",
+                package_key=definition["package_key"],
+            )
+        )
+    elif not package["enabled"]:
+        errors.append(
+            diagnostic(
+                "package_disabled",
+                f"Package {definition['package_key']} is disabled",
+                package_key=definition["package_key"],
+                available=package["version"],
+            )
+        )
+    requirements = dependency_map(connection, "app_definition", definition["key"])
+    seen: set[str] = set()
+    for module_key, constraint in requirements.items():
+        errors.extend(
+            _module_diagnostics(
+                connection,
+                module_key,
+                constraint=constraint,
+                seen=seen,
+            )
+        )
+    return errors
+
+
+def app_definition_installable(
+    connection: sqlite3.Connection,
+    definition_key: str,
+) -> tuple[bool, list[dict[str, Any]]]:
+    diagnostics = definition_diagnostics(connection, definition_key)
+    return not diagnostics, diagnostics
+
+
+def catalog_definitions(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for definition in list_app_definitions(connection):
+        diagnostics = definition_diagnostics(connection, definition)
+        installed = connection.execute(
+            "SELECT id FROM apps WHERE definition_key = ?",
+            (definition["key"],),
+        ).fetchone()
+        items.append(
+            {
+                **definition,
+                "installed": installed is not None,
+                "installed_app_id": installed["id"] if installed is not None else None,
+                "installable": not diagnostics and installed is None,
+                "diagnostics": diagnostics,
+            }
+        )
+    return items
+
+
+def reverse_dependents(
+    connection: sqlite3.Connection,
+    dependency_key: str,
+) -> list[dict[str, Any]]:
+    module = get_module(connection, dependency_key)
+    installed_version = module["version"] if module is not None else None
+    dependents: list[dict[str, Any]] = []
+    for edge in list_dependencies(connection, dependency_key=dependency_key):
+        try:
+            compatible = (
+                satisfies(installed_version, edge["constraint"])
+                if installed_version is not None
+                else False
+            )
+        except ManifestError:
+            compatible = False
+        dependents.append(
+            {
+                "owner_kind": edge["owner_kind"],
+                "owner_key": edge["owner_key"],
+                "dependency_key": dependency_key,
+                "constraint": edge["constraint"],
+                "available": installed_version,
+                "satisfied": compatible,
+            }
+        )
+    return dependents
+
+
+def update_diagnostics(
+    connection: sqlite3.Connection,
+    module_versions: Mapping[str, str],
+) -> list[dict[str, Any]]:
+    """Report dependents that would be violated by candidate module versions."""
+    errors: list[dict[str, Any]] = []
+    for dependency_key, candidate in sorted(module_versions.items()):
+        for edge in list_dependencies(connection, dependency_key=dependency_key):
+            try:
+                compatible = satisfies(candidate, edge["constraint"])
+            except ManifestError:
+                compatible = False
+            if not compatible:
+                errors.append(
+                    diagnostic(
+                        "update_blocked",
+                        f"{edge['owner_kind']} {edge['owner_key']} requires {dependency_key} {edge['constraint']}",
+                        dependency_key=dependency_key,
+                        owner_kind=edge["owner_kind"],
+                        owner_key=edge["owner_key"],
+                        constraint=edge["constraint"],
+                        available=candidate,
+                    )
+                )
+    return errors
+
+
+def active_dependents(
+    connection: sqlite3.Connection,
+    dependency_key: str,
+    *,
+    exclude_owner: tuple[str, str] | None = None,
+) -> list[dict[str, Any]]:
+    """Return enabled module or installed app records requiring a dependency."""
+    active: list[dict[str, Any]] = []
+    for edge in list_dependencies(connection, dependency_key=dependency_key):
+        if exclude_owner == (edge["owner_kind"], edge["owner_key"]):
+            continue
+        if edge["owner_kind"] == "module":
+            module = get_module(connection, edge["owner_key"])
+            package = get_package(connection, module["package_key"]) if module else None
+            if module and module["enabled"] and package and package["enabled"]:
+                active.append(edge)
+        elif edge["owner_kind"] == "app_definition":
+            installed = connection.execute(
+                "SELECT 1 FROM apps WHERE definition_key = ?",
+                (edge["owner_key"],),
+            ).fetchone()
+            if installed is not None:
+                active.append(edge)
+        elif edge["owner_kind"] == "app":
+            installed = connection.execute(
+                "SELECT 1 FROM apps WHERE id = ?",
+                (edge["owner_key"],),
+            ).fetchone()
+            if installed is not None:
+                active.append(edge)
+    return active
