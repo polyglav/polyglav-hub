@@ -145,9 +145,8 @@ Registries reject duplicate keys for the same scope. A contribution registered b
 
 ## Package Discovery And Trust
 
-- Built-in packages ship with the deployed application and expose manifests through installed distribution metadata or a bundled package index.
-- External packages are trusted Python distributions installed by an operator and discovered through the same distribution metadata.
-- Explicit local package paths are a development override. Discovery never depends on the process working directory by default.
+- Built-in and external packages are trusted Python distributions discovered through the `polyglav_hub.packages` entry point group. Each entry point exposes the path to its package manifest.
+- Explicit local package paths from `PACKAGES_DIRS` are a development override. The default list is empty and discovery never depends on the process working directory.
 - Browser uploads of packages or executable code are never accepted.
 - The catalog records source and version. Operators can inspect dependency constraints, reverse dependents, and update blockers before changing a package or module version.
 

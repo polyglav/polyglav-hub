@@ -27,3 +27,8 @@ allow_registration = true
 # Optional web search endpoint for agent search tools.
 # web_search_url = ""
 # web_search_token = ""
+
+# Explicit local package directories for development. Installed Python
+# distributions are discovered automatically. Empty by default; never scans
+# the working directory.
+# packages_dirs = []

@@ -30,6 +30,7 @@ Core keys:
 | `PREFER_SECURE_URLS` | `false` | Prefer HTTPS URLs and HSTS |
 | `WEB_SEARCH_URL` | empty | Optional web search endpoint |
 | `WEB_SEARCH_TOKEN` | empty | Optional web search bearer token |
+| `PACKAGES_DIRS` | empty | Optional explicit local package directories for development; installed distributions are discovered through entry points |
 
 `config.toml` is ignored by git. Commit `config.example.toml` changes when adding keys. Never commit real secrets.
 

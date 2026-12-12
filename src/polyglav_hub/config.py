@@ -22,6 +22,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "LOGIN_RATE_LIMIT": 5,
     "LOGIN_RATE_WINDOW": 300,
     "MAX_UPLOAD_BYTES": 16777216,
+    "PACKAGES_DIRS": [],
     "PASSWORD_MIN_LENGTH": 10,
     "PORT": 8080,
     "PREFER_SECURE_URLS": False,
@@ -50,6 +51,7 @@ _INT_KEYS = {
     "LOGIN_RATE_LIMIT",
     "LOGIN_RATE_WINDOW",
     "MAX_UPLOAD_BYTES",
+    "PACKAGES_DIRS",
     "PASSWORD_MIN_LENGTH",
     "PORT",
     "REGISTER_RATE_LIMIT",
@@ -70,6 +72,8 @@ def _coerce(key: str, value: Any) -> Any:
         raise ValueError(f"Invalid boolean value for {key}")
     if key in _INT_KEYS and isinstance(value, str):
         return int(value)
+    if key == "PACKAGES_DIRS" and isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
     return value
 
 
