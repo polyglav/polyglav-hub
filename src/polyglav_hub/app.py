@@ -44,6 +44,7 @@ from .extensions.runtime import package_is_active
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
+from .web.access import web_access
 from .web.app_settings import web_app_settings
 from .web.apps import web_apps
 from .web.auth import web_auth
@@ -111,6 +112,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(web_auth)
     app.register_blueprint(web_apps)
     app.register_blueprint(web_app_settings)
+    app.register_blueprint(web_access)
     app.register_blueprint(web_dashboard)
     app.register_blueprint(web_invitations)
     app.register_blueprint(package_assets)

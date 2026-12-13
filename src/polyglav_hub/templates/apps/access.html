@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/tabs.html" import tabs %}
+{% block title %}{{ t('nav.access') }} - {{ app['name'] }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/apps">{{ t('apps.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('nav.access') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('nav.access') }}</h1>
+      <p>{{ t('access.description') }}</p>
+    </div>
+    <div class="page-actions"><span class="badge">{{ members|length }} {{ t('apps.members') }}</span></div>
+  </div>
+  {{ tabs([
+    {'label': t('app_settings.general'), 'href': '/a/' ~ app['slug'] ~ '/settings', 'active': false},
+    {'label': t('app_settings.access'), 'href': '/a/' ~ app['slug'] ~ '/access', 'active': true},
+    {'label': t('app_settings.packages'), 'href': '/a/' ~ app['slug'] ~ '/packages', 'active': false}
+  ], t('app_settings.tabs')) }}
+  {{ tabs([
+    {'label': t('access.people'), 'href': '/a/' ~ app['slug'] ~ '/access?tab=people', 'active': active_tab == 'people'},
+    {'label': t('access.pending'), 'href': '/a/' ~ app['slug'] ~ '/access?tab=pending', 'active': active_tab == 'pending'},
+    {'label': t('access.requests'), 'href': '/a/' ~ app['slug'] ~ '/access?tab=requests', 'active': active_tab == 'requests'}
+  ], t('access.sections')) }}
+
+  {% if active_tab == 'people' %}
+    <section class="card stack">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{{ t('access.name') }}</th><th>{{ t('access.email') }}</th><th>{{ t('access.role') }}</th>{% if can('app.members.manage') %}<th>{{ t('access.actions') }}</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for member in members %}
+              <tr>
+                <td>{{ member['display_name'] }}</td>
+                <td>{{ member['email'] }}</td>
+                <td>
+                  {% if can('app.members.manage') and member['user_id'] != current_user()['id'] %}
+                    <form class="row" method="post" action="/a/{{ app['slug'] }}/members/{{ member['user_id'] }}/role">
+                      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                      <label class="sr-only" for="role-{{ member['user_id'] }}">{{ t('access.role') }}</label>
+                      <select class="input" id="role-{{ member['user_id'] }}" name="role">
+                        {% for role in ['owner', 'admin', 'member', 'guest'] %}<option value="{{ role }}" {% if member['role'] == role %}selected{% endif %}>{{ role }}</option>{% endfor %}
+                      </select>
+                      <button class="button button-sm" type="submit">{{ t('common.save') }}</button>
+                    </form>
+                  {% else %}
+                    <span class="badge">{{ member['role'] }}</span>
+                  {% endif %}
+                </td>
+                {% if can('app.members.manage') %}
+                  <td>
+                    {% if member['user_id'] != current_user()['id'] %}
+                      <form method="post" action="/a/{{ app['slug'] }}/members/{{ member['user_id'] }}/remove" data-confirm="{{ t('access.remove_confirm') }}">
+                        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                        <button class="button button-sm" type="submit">{{ t('access.remove') }}</button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="/a/{{ app['slug'] }}/leave" data-confirm="{{ t('access.leave_confirm') }}">
+                        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                        <button class="button button-sm" type="submit">{{ t('access.leave') }}</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% elif active_tab == 'pending' %}
+    <section class="stack">
+      {% if can('app.invite') %}
+        <form class="form card" method="post" action="/a/{{ app['slug'] }}/invitations">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <h2>{{ t('access.invite_title') }}</h2>
+          <div class="field"><label for="invite-email">{{ t('access.email') }}</label><input class="input" id="invite-email" name="email" type="email" required></div>
+          <div class="field"><label for="invite-role">{{ t('access.role') }}</label><select class="input" id="invite-role" name="role"><option value="member">member</option><option value="admin">admin</option><option value="guest">guest</option></select></div>
+          <button class="button button-primary" type="submit">{{ icon('plus') }}<span>{{ t('access.invite_button') }}</span></button>
+        </form>
+      {% endif %}
+      <section class="card stack">
+        <h2>{{ t('access.pending') }}</h2>
+        {% if invitations %}
+          <div class="table-wrap"><table class="table"><thead><tr><th>{{ t('access.email') }}</th><th>{{ t('access.role') }}</th><th>{{ t('access.expires') }}</th><th>{{ t('access.actions') }}</th></tr></thead><tbody>
+            {% for invite in invitations %}
+              <tr><td>{{ invite['email'] }}</td><td><span class="badge">{{ invite['role'] }}</span></td><td class="mono">{{ invite['expires_at'] }}</td><td>
+                {% if can('app.invite') %}<form method="post" action="/a/{{ app['slug'] }}/invitations/{{ invite['id'] }}/revoke"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('access.revoke') }}</button></form>{% endif %}
+              </td></tr>
+            {% endfor %}
+          </tbody></table></div>
+        {% else %}<p class="muted">{{ t('access.no_invitations') }}</p>{% endif %}
+      </section>
+    </section>
+  {% elif active_tab == 'requests' %}
+    <section class="card stack">
+      <h2>{{ t('access.requests') }}</h2>
+      {% if requests %}
+        <div class="table-wrap"><table class="table"><thead><tr><th>{{ t('access.name') }}</th><th>{{ t('access.message') }}</th><th>{{ t('access.actions') }}</th></tr></thead><tbody>
+          {% for item in requests %}
+            <tr><td>{{ item['display_name'] }}<br><span class="muted">{{ item['email'] }}</span></td><td>{{ item['message'] }}</td><td>
+              {% if can('app.members.manage') %}
+                <form class="row" method="post" action="/a/{{ app['slug'] }}/access-requests/{{ item['id'] }}/approve"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm button-primary" type="submit">{{ t('access.approve') }}</button></form>
+                <form method="post" action="/a/{{ app['slug'] }}/access-requests/{{ item['id'] }}/deny"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('access.deny') }}</button></form>
+              {% endif %}
+            </td></tr>
+          {% endfor %}
+        </tbody></table></div>
+      {% else %}<p class="muted">{{ t('access.no_requests') }}</p>{% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

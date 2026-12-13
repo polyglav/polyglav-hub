@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added app access and invitation screens.
 - Added app general settings and declared settings screens.
 - Added app shell and slot composition.
 - Added apps catalog and installed app screens.
