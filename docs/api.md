@@ -1,6 +1,6 @@
 # API
 
-Status: envelopes, errors, foundation endpoints, identity, accounts, API tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, extension packages and modules, app definitions and installation, declared app settings, app visibility and enablement, and app package diagnostics are implemented in v0.3.0. Shell and product module endpoints arrive with their work packages.
+Status: API envelopes plus identity, installed apps, access, extension packages and modules, app definitions and installation, declared app settings, app visibility and enablement, app package diagnostics, dashboard layouts, and invitation preview are implemented. v0.4.0 adds the browser shell and web form flows on these services. Core service and product module endpoints arrive with their work packages.
 
 ## Base Path
 

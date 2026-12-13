@@ -2,8 +2,9 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.4.0
+## v0.4.0 - 2026-12-13
 
+- Added shell and hub smoke coverage.
 - Added accessibility foundations and responsive polish.
 - Added hub settings and administrator screens.
 - Added profile and account screens.

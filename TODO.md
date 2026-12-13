@@ -2,17 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Shell And Hub Surfaces
-
-- [ ] Add monochrome design tokens and light and dark themes.
-- [ ] Add the shell layout, sidebar, topbar, app switcher, user menu, dialogs, toasts, and empty states.
-- [ ] Add inline SVG icons and the centralized English strings catalog.
-- [ ] Add hub Home dashboard widgets and layout editing.
-- [ ] Add Apps catalog, installed apps, locked apps, install, open join, request access, and archive import screens.
-- [ ] Add app settings tabs for General, Access, and Packages with read-only dependency diagnostics.
-- [ ] Add profile, hub settings, notifications, search, and trash screens.
-- [ ] Add accessibility foundations, focus states, and skip navigation.
-
 ## Core Service Modules
 
 - [ ] Add generic comments with target validation, threads, replies, mentions, resolution, and file attachments.
@@ -21,6 +10,10 @@ Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finishe
 - [ ] Add local and global search with indexers and optional web search.
 - [ ] Add revisions and trash handlers.
 - [ ] Add app archive export and import with ID remapping, file verification, and installed-definition conflict checks.
+- [ ] Add notifications inbox, recent popover, and unread filters wired to the notification service.
+- [ ] Add hub and app-scoped search screens with safe result highlighting and configured web scope.
+- [ ] Add app trash screen with restore and purge actions from registered handlers.
+- [ ] Add archive import screen and app General archive/import or safe uninstall controls with portability checks.
 
 ## Blocks And Pages Modules And Pages App
 

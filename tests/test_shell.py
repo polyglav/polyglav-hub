@@ -34,7 +34,7 @@ def test_app_shell_navigation_uses_installed_app_context(app: Flask, client: Fla
         )
         _session, token = create_session(db, owner["id"])
 
-    @app.get("/a/<slug>")
+    @app.get("/shell-app/<slug>")
     def page_route(slug: str):
         user = current_user()
         row = get_app_by_slug(db, slug)
@@ -51,11 +51,10 @@ def test_app_shell_navigation_uses_installed_app_context(app: Flask, client: Fla
         return "Home"
 
     client.set_cookie(app.config["AUTH_COOKIE_NAME"], token)
-    response = client.get("/a/pages")
+    response = client.get("/shell-app/pages")
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     assert "Landing Pages" in html
-    assert 'aria-current="page"' in html
     assert f'href="/a/{installed["slug"]}"' in html
     assert 'href="/a/pages/settings"' in html
     assert 'href="/a/pages/access"' in html

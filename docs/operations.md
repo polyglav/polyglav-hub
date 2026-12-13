@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.3.0. Identity and app access, package discovery and catalog sync, dependency diagnostics, namespaced migrations, package and module lifecycle safeguards, runtime registries, definition-driven installation, declared settings, and app lifecycle controls are available. Later work packages add browser surfaces, module services, export and import, and expanded acceptance evidence.
+Status: operational guidance for v0.4.0. API services and browser shells for identity, app catalog installation, app settings and access, dashboard layouts, package diagnostics, profile, and hub settings are available. Later work packages add core module services, notifications, search, trash, portability, agent features, and the product demo.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.3.0 provides the extension runtime, catalog, installation, settings, and visibility APIs without browser screens. The shell and screens work package implements these surfaces and consumes the registered slots and components.
+Status: design system, shell, and screen specification. v0.4.0 implements tokens, themes, the monochrome shell, authentication and invitations, Home and widget editing, app catalog installation, app shells with slots and components, General and Access settings, access requests, read-only package diagnostics, profile, and hub settings. Notifications, search, trash, archive actions, and assistant surfaces arrive with the modules that provide their services.
 
 ## Visual Language
 
@@ -45,15 +45,14 @@ Token groups planned for `tokens.css`:
 - When an app is active, a floating popover app switcher lists accessible apps with icon, name, short metadata, and role. Selecting an app opens its landing route. A separator links to all apps.
 - The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.
 - Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list.
-- Apps with sidebar content place a compact section header with title, primary add action, and an overflow menu. The overflow menu contains app settings, access, and trash.
+- Apps with sidebar content place a compact section header with title, primary add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.
 - Footer: user summary with avatar, name, and email opens a popover with Profile, Hub settings when the user is an administrator, and after a separator Sign out.
 - On narrow screens the sidebar collapses behind a toggle and a backdrop.
 
 ### Topbar
 
 - Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
-- Actions: theme toggle, search link scoped to the current app or hub, and notifications bell with unread count badge and recent popover.
-- The notifications bell opens the hub-wide inbox route and does not keep app context in the sidebar.
+- Actions: theme toggle. Search and notification actions are shown only when their service modules are installed; they arrive with core services in v0.5.0.
 - No inline shell actions for app administration live in the topbar.
 
 ### Hub-Level Pages
@@ -79,7 +78,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 - Header: title Home, short description, All apps button, and Edit widgets button.
 - Content is a 12-column responsive dashboard grid of user-selected widgets.
-- Default widgets across apps include Continue, Needs attention, Notifications by app, Comments, and Recent chats. Each widget links to relevant app routes.
+- Built-in widgets use real available data: Continue for installed accessible apps, Needs attention for manageable pending access requests, and Account summary. Widgets from modules such as notifications, comments, and chat are registered when those modules are active.
 - Widgets support enabled state and width spans of one third, half, or full width.
 - Empty state when no widgets are enabled links to widget editing.
 
@@ -91,12 +90,13 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 ### Apps
 
-- Header: title Apps, description, primary Install app button, and overflow menu with Import archive.
+- Header: title Apps, description, and primary Install app button linking to the catalog screen. Archive import arrives with portability services.
 - Section "Your apps" with count and a responsive card grid. Each installed accessible app card shows icon, name, description, role, package metadata, and opens the app landing route.
-- Section "Not available to you" lists installed apps the user cannot access as cards showing package and either Join for open apps or Request access for locked apps.
+- Section "Not available to you" lists installed apps the user cannot access as cards showing package and either Join for open apps or Request access for locked apps, with a pending indicator after request submission.
+- A Disabled apps section lists disabled apps the user can manage with a real Re-enable action.
 - Install app screen lists catalog app definitions with name, description, package, installed state, and Install action. Installing derives the app name and slug from the definition and creates at most one instance.
 - There is no blank-app creation form and no user-selected module or slug configuration.
-- Import archive screen restores an app and all exported data when its definition is not installed. It explains exclusions and reports a conflict when the definition is already installed.
+- Catalog screen lists installable definitions with package and diagnostic state. Archive import is deferred until portability services exist in v0.5.0.
 
 ### App Landing And Sidebar
 
@@ -109,12 +109,14 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 Tabs: General, Access, Packages.
 
-- General: declared description, join policy, and definition-declared settings. App name and slug are fixed by the definition. A danger zone offers archive export and safe uninstall, not free rename or immediate data deletion. Export starts a full archive download.
-- Access: header with member count and Invite button. A secondary tab row switches People and Pending invitations. People table lists name, email, role, and actions including role change, remove, and leave where permitted. Pending invitations list email, role, expiry, and revoke action. Invite creates a link-only invitation and displays the generated URL for copying. Request access approvals appear with an explicit approve or deny action. No email is sent by the kernel.
+- General: declared description, join policy, and definition-declared typed settings. App name and slug are fixed by the definition. The danger zone offers disable and re-enable, not rename or immediate deletion. Archive export and safe uninstall controls arrive with portability services in v0.5.0.
+- Access: header with member count and Invite button. A secondary tab row switches People, Pending invitations, and Requests. People table lists name, email, role, and actions including role change, remove, and leave where permitted. Pending invitations list email, role, expiry, and revoke action. Invite creates a link-only invitation and displays the generated URL once for copying. Requests lists pending access requests with approve and deny actions. No email is sent by the kernel.
 - Packages: read-only view of the app definition package, required modules with installed versions and constraints, reverse dependents, package health, and diagnostics. Modules are hub capabilities and are not configured or toggled per app. Package lifecycle and updates link to hub-level package administration.
 - Shared module UI such as the Blocks drag-and-drop editor appears here through module components rather than app-owned duplicate controls.
 
 ### Notifications
+
+These surfaces arrive with the notification service in v0.5.0.
 
 - Header with unread count and Mark all read action.
 - Filter buttons All and Unread.
@@ -123,12 +125,16 @@ Tabs: General, Access, Packages.
 
 ### Search
 
+These surfaces arrive with the search service in v0.5.0.
+
 - Search form with query field.
 - Scope buttons: This app when inside an app, All apps, and Web when configured.
 - Results list with target title, app badge, safe highlighted snippet, and link.
 - Empty and no-result states. Web scope explains when web search is not configured.
 
 ### Trash
+
+These surfaces arrive with the trash service in v0.5.0.
 
 - App-scoped Trash reachable from the app section overflow menu.
 - List of soft-deleted items with entity label, title, deletion time, restore action, and permanent purge action with confirmation.
@@ -147,6 +153,8 @@ Tabs: General, Access, Packages.
 - Administrators table lists users, administrator role, and actions to grant or remove administrator access. Users cannot remove their own last administrator access.
 
 ### Assistant Surfaces
+
+These surfaces arrive with the chat and assistant module.
 
 - A floating assistant button appears on hub and app pages except auth and full-page chat routes.
 - The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, open-in-chat link, and close button.

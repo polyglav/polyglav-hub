@@ -1,6 +1,6 @@
 # Polyglav Hub Plan
 
-Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, and extension runtime and app catalog v0.3.0 are complete. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
+Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, and shell and hub surfaces v0.4.0 are complete. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
 
 ## Direction
 
@@ -42,10 +42,6 @@ Reusable module and product app boundaries are separate packages. Packages decla
 The Blocks package owns the generic editor and content block tables. The Pages module owns only page semantics. The Pages app owns only product composition. Future apps can depend directly on Blocks without adopting Pages.
 
 ## Work Packages
-
-### Shell And Hub Surfaces
-
-Monochrome design tokens and themes, shell layout, sidebar, topbar, app switcher, user menu, auth screens, hub Home dashboard with editable widgets, Apps catalog, installed and locked app cards, open joining, request access, archive import, read-only app Packages diagnostics, app settings tabs for General, Access, and Packages, profile, hub settings, notifications inbox, search UI, and trash.
 
 ### Core Service Modules
 

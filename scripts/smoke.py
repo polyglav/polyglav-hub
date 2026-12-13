@@ -7,8 +7,10 @@ import socket
 import subprocess
 import sys
 import tempfile
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -109,6 +111,33 @@ def anonymous_get(
         return error.code, json.loads(error.read().decode("utf-8", errors="replace"))
 
 
+def raw_request(
+    client: Client,
+    method: str,
+    path: str,
+    fields: dict[str, str] | None = None,
+) -> tuple[int, str]:
+    data = urllib.parse.urlencode(fields).encode("utf-8") if fields is not None else None
+    headers = {}
+    if fields is not None:
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    request = urllib.request.Request(
+        f"{client.base_url}{path}", data=data, headers=headers, method=method
+    )
+    try:
+        with client.opener.open(request, timeout=10.0) as response:
+            return response.status, response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8", errors="replace")
+
+
+def form_csrf(html: str) -> str:
+    match = re.search(r'name="_csrf" value="([^"]+)"', html)
+    if not match:
+        raise RuntimeError("CSRF field missing from HTML form")
+    return match.group(1)
+
+
 def write_smoke_packages(root: Path) -> Path:
     packages = root / "packages"
     module = packages / "smoke-module"
@@ -120,7 +149,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.4.0",
+                "kernel_version": ">=0.3.0,<0.5.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -151,7 +180,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.4.0",
+                "kernel_version": ">=0.3.0,<0.5.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -414,6 +443,89 @@ def run_smoke() -> int:
             if code != 401 or payload.get("error", {}).get("code") != "unauthorized":
                 raise RuntimeError(f"Access control check failed: {code} {payload}")
             print("PASS access control")
+
+            web_signup = Client(base_url)
+            code, register_html = raw_request(web_signup, "GET", "/register")
+            register_csrf = form_csrf(register_html)
+            code, registered_home = raw_request(
+                web_signup,
+                "POST",
+                "/register",
+                {
+                    "_csrf": register_csrf,
+                    "display_name": "Web Smoke",
+                    "email": "web-smoke@example.com",
+                    "password": "a long smoke password",
+                    "confirm_password": "a long smoke password",
+                },
+            )
+            if code != 200 or "Continue" not in registered_home:
+                raise RuntimeError(f"Web registration failed: {code}")
+            web = Client(base_url)
+            code, login_html = raw_request(web, "GET", "/login")
+            if code != 200 or "Sign in" not in login_html:
+                raise RuntimeError(f"Web login page failed: {code}")
+            login_csrf = form_csrf(login_html)
+            code, home_html = raw_request(
+                web,
+                "POST",
+                "/login",
+                {
+                    "_csrf": login_csrf,
+                    "email": "smoke@example.com",
+                    "password": "a long smoke password",
+                },
+            )
+            if code != 200 or "Continue" not in home_html or "Smoke App" not in home_html:
+                raise RuntimeError(f"Web login or Home failed: {code}")
+            code, apps_html = raw_request(web, "GET", "/apps")
+            if code != 200 or "Smoke App" not in apps_html:
+                raise RuntimeError(f"Web Apps page failed: {code}")
+            code, catalog_html = raw_request(web, "GET", "/apps/catalog")
+            if code != 200 or "Smoke App" not in catalog_html:
+                raise RuntimeError(f"Web app catalog failed: {code}")
+            code, app_html = raw_request(web, "GET", "/a/smoke-app")
+            if code != 200 or "Smoke App" not in app_html:
+                raise RuntimeError(f"Web app shell failed: {code}")
+            code, settings_html = raw_request(web, "GET", "/a/smoke-app/settings")
+            if code != 200 or "setting-show_header" not in settings_html:
+                raise RuntimeError(f"Web app settings page failed: {code}")
+            settings_csrf = form_csrf(settings_html)
+            code, saved_html = raw_request(
+                web,
+                "POST",
+                "/a/smoke-app/settings",
+                {
+                    "_csrf": settings_csrf,
+                    "description": "Smoke web description",
+                    "join_policy": "invite_only",
+                    "setting-show_header": "1",
+                },
+            )
+            if code != 200 or "Smoke web description" not in saved_html:
+                raise RuntimeError(f"Web app settings update failed: {code}")
+            code, access_html = raw_request(web, "GET", "/a/smoke-app/access")
+            if code != 200 or "People" not in access_html:
+                raise RuntimeError(f"Web app access page failed: {code}")
+            code, packages_html = raw_request(web, "GET", "/a/smoke-app/packages")
+            if code != 200 or "Read-only dependency" not in packages_html:
+                raise RuntimeError(f"Web app packages page failed: {code}")
+            code, profile_html = raw_request(web, "GET", "/profile")
+            if code != 200 or "Account details" not in profile_html:
+                raise RuntimeError(f"Web profile page failed: {code}")
+            code, hub_settings_html = raw_request(web, "GET", "/settings")
+            if code != 200 or "Instance settings" not in hub_settings_html:
+                raise RuntimeError(f"Web hub settings page failed: {code}")
+            logout_csrf = form_csrf(profile_html)
+            code, logout_html = raw_request(
+                web, "POST", "/logout", {"_csrf": logout_csrf}
+            )
+            if code != 200 or "Sign in" not in logout_html:
+                raise RuntimeError(f"Web logout failed: {code}")
+            code, denied_html = raw_request(web, "GET", "/home")
+            if code != 200 or "Sign in" not in denied_html:
+                raise RuntimeError("Web logout did not end the browser session")
+            print("PASS web shell, apps, settings, access, packages, profile, and logout")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:
