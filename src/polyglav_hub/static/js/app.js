@@ -36,6 +36,12 @@ document.addEventListener("click", (event) => {
   }
 });
 
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".sidebar a")) return;
+  const shell = document.getElementById("app-shell");
+  if (shell?.classList.contains("sidebar-open")) setSidebar(false);
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   const open = Array.from(document.querySelectorAll("details[data-popover]")).find(
