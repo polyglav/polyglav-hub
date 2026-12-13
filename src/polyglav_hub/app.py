@@ -42,6 +42,7 @@ from .i18n import init_i18n
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
+from .web.auth import web_auth
 from .web.package_assets import package_assets
 
 
@@ -100,6 +101,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(app_packages_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
+    app.register_blueprint(web_auth)
     app.register_blueprint(package_assets)
     app.register_blueprint(root_bp)
     app.jinja_env.globals.update(

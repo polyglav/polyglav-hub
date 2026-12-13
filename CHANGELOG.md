@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added web sign-in and registration screens.
 - Added shell layout and navigation chrome.
 - Added icons and centralized English strings.
 - Added design tokens and theme support.

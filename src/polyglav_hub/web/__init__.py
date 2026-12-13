@@ -18,7 +18,7 @@ def web_login_required(view: F) -> F:
         if current_user() is None:
             target = "/login"
             if request.method == "GET" and request.full_path not in {"/?", "/"}:
-                target += "?next=" + request.full_path.rstrip("?")
+                target += "?next=" + quote(request.full_path.rstrip("?"), safe="/")
             return redirect(target)
         return view(*args, **kwargs)
 

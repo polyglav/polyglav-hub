@@ -31,5 +31,18 @@
   "errors.not_found_body": "The page or resource does not exist.",
   "errors.internal_body": "An unexpected error occurred. Try again or contact an administrator.",
   "common.confirm_title": "Confirm action",
-  "common.confirm_body": "Are you sure you want to continue?"
+  "common.confirm_body": "Are you sure you want to continue?",
+  "auth.sign_in": "Sign in",
+  "auth.create_account": "Create account",
+  "auth.email": "Email",
+  "auth.password": "Password",
+  "auth.display_name": "Display name",
+  "auth.confirm_password": "Confirm password",
+  "auth.password_hint": "Use at least 10 characters.",
+  "auth.need_account": "Need an account?",
+  "auth.have_account": "Already have an account?",
+  "auth.sign_in_link": "Sign in",
+  "auth.create_link": "Create account",
+  "auth.register_button": "Create account",
+  "auth.login_button": "Sign in"
 }

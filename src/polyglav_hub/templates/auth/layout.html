@@ -1,0 +1,35 @@
+{% from "components/icons.html" import icon %}
+{% from "components/logo.html" import logo %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ t('nav.skip') }}</a>
+  <div class="auth-page">
+    <main id="main-content" class="auth-card" tabindex="-1">
+      <a class="brand" href="/">{{ logo(24) }}<span>{{ t('app.name') }}</span></a>
+      <div class="spread">
+        <h1>{% block heading %}{{ t('auth.sign_in') }}{% endblock %}</h1>
+        <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}">{{ icon('sun') }}</button>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
