@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/tabs.html" import tabs %}
+{% block title %}{{ t('nav.packages') }} - {{ app['name'] }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/apps">{{ t('apps.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('nav.packages') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('packages.title') }}</h1>
+      <p>{{ t('packages.description') }}</p>
+    </div>
+    <div class="page-actions"><span class="badge">{{ t('packages.healthy') if report['healthy'] else t('packages.unhealthy') }}</span></div>
+  </div>
+  {{ tabs([
+    {'label': t('app_settings.general'), 'href': '/a/' ~ app['slug'] ~ '/settings', 'active': false},
+    {'label': t('app_settings.access'), 'href': '/a/' ~ app['slug'] ~ '/access', 'active': false},
+    {'label': t('app_settings.packages'), 'href': '/a/' ~ app['slug'] ~ '/packages', 'active': true}
+  ], t('app_settings.tabs')) }}
+
+  {% if report['diagnostics'] %}
+    <div class="alert alert-error" role="alert">
+      {% for item in report['diagnostics'] %}<p>{{ item['message'] }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <section class="card stack">
+    <h2>{{ t('packages.definition') }}</h2>
+    {% if report['definition'] %}
+      <dl class="detail-list">
+        <div><dt>{{ t('packages.app_definition') }}</dt><dd class="mono">{{ report['definition']['key'] }}</dd></div>
+        <div><dt>{{ t('packages.installed_version') }}</dt><dd class="mono">{{ report['definition']['installed_version'] }}</dd></div>
+        <div><dt>{{ t('packages.catalog_version') }}</dt><dd class="mono">{{ report['definition']['catalog_version'] }}</dd></div>
+        {% if report['definition']['package'] %}
+          <div><dt>{{ t('packages.package') }}</dt><dd>{{ report['definition']['package']['name'] }} {{ report['definition']['package']['version'] }}</dd></div>
+          <div><dt>{{ t('packages.source') }}</dt><dd class="mono">{{ report['definition']['package']['source'] }}{% if report['definition']['package']['distribution'] %} · {{ report['definition']['package']['distribution'] }}{% endif %}</dd></div>
+          <div><dt>{{ t('packages.enabled') }}</dt><dd>{{ t('common.yes') if report['definition']['package']['enabled'] else t('common.no') }}</dd></div>
+        {% endif %}
+      </dl>
+    {% else %}
+      <p class="muted">{{ t('packages.no_definition') }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card stack">
+    <h2>{{ t('packages.modules') }}</h2>
+    {% if report['modules'] %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{{ t('packages.module') }}</th><th>{{ t('packages.version') }}</th><th>{{ t('packages.constraint') }}</th><th>{{ t('packages.enabled') }}</th><th>{{ t('packages.state') }}</th></tr></thead>
+        <tbody>
+          {% for module in report['modules'] %}
+            <tr>
+              <td>{{ module['name'] or module['key'] }}<br><span class="muted mono">{{ module['key'] }}</span></td>
+              <td class="mono">{{ module['version'] or t('packages.missing') }}</td>
+              <td class="mono">{{ module['constraint'] }}</td>
+              <td>{{ t('common.yes') if module['enabled'] else t('common.no') }}</td>
+              <td><span class="badge">{{ t('packages.satisfied') if module['satisfied'] and module['enabled'] else t('packages.problem') }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">{{ t('packages.no_modules') }}</p>{% endif %}
+  </section>
+
+  <section class="card stack">
+    <h2>{{ t('packages.reverse_dependents') }}</h2>
+    {% if report['reverse_dependents'] %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{{ t('packages.module') }}</th><th>{{ t('packages.dependent') }}</th><th>{{ t('packages.constraint') }}</th><th>{{ t('packages.state') }}</th></tr></thead>
+        <tbody>
+          {% for item in report['reverse_dependents'] %}
+            <tr>
+              <td class="mono">{{ item['module_key'] }}</td>
+              <td><span class="mono">{{ item['owner_kind'] }}</span> {{ item['owner_key'] }}</td>
+              <td class="mono">{{ item['constraint'] }}</td>
+              <td><span class="badge">{{ t('packages.satisfied') if item['satisfied'] else t('packages.problem') }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">{{ t('packages.no_dependents') }}</p>{% endif %}
+    <p class="muted">{{ t('packages.read_only_hint') }}</p>
+  </section>
+{% endblock %}

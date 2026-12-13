@@ -345,3 +345,71 @@ def installed_app_package_diagnostics(
         )
     )
     return errors
+
+
+def _safe_package_view(package: dict[str, Any] | None) -> dict[str, Any] | None:
+    if package is None:
+        return None
+    keys = (
+        "key",
+        "name",
+        "version",
+        "description",
+        "icon",
+        "source",
+        "distribution",
+        "enabled",
+    )
+    return {key: package.get(key) for key in keys}
+
+
+def app_package_report(connection: sqlite3.Connection, app_id: str) -> dict[str, Any]:
+    from ..domain.apps import require_app
+
+    app_row = require_app(connection, app_id)
+    definition = get_app_definition(connection, str(app_row["definition_key"]))
+    package = get_package(connection, definition["package_key"]) if definition else None
+    snapshot = dependency_map(connection, "app", app_id)
+    modules: list[dict[str, Any]] = []
+    reverse: list[dict[str, Any]] = []
+    for module_key, constraint in sorted(snapshot.items()):
+        module = get_module(connection, module_key)
+        try:
+            compatible = satisfies(module["version"], constraint) if module is not None else False
+        except ManifestError:
+            compatible = False
+        modules.append(
+            {
+                "key": module_key,
+                "name": module["name"] if module else None,
+                "version": module["version"] if module else None,
+                "enabled": bool(module["enabled"]) if module else False,
+                "package": _safe_package_view(
+                    get_package(connection, module["package_key"]) if module else None
+                ),
+                "constraint": constraint,
+                "satisfied": compatible,
+            }
+        )
+        for dependent in reverse_dependents(connection, module_key):
+            if dependent["owner_kind"] == "app" and dependent["owner_key"] != app_id:
+                continue
+            reverse.append({"module_key": module_key, **dependent})
+    diagnostics = installed_app_package_diagnostics(connection, app_id)
+    definition_payload = None
+    if definition is not None:
+        definition_payload = {
+            "key": definition["key"],
+            "name": definition["name"],
+            "slug": definition["slug"],
+            "installed_version": app_row["definition_version"] if "definition_version" in app_row.keys() else "",
+            "catalog_version": definition["version"],
+            "package": _safe_package_view(package),
+        }
+    return {
+        "healthy": not diagnostics,
+        "definition": definition_payload,
+        "modules": modules,
+        "reverse_dependents": reverse,
+        "diagnostics": diagnostics,
+    }

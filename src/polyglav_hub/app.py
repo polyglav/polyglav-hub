@@ -50,6 +50,7 @@ from .web.apps import web_apps
 from .web.auth import web_auth
 from .web.dashboard import web_dashboard
 from .web.invitations import web_invitations
+from .web.packages import web_packages
 from .web.package_assets import package_assets
 
 
@@ -113,6 +114,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(web_apps)
     app.register_blueprint(web_app_settings)
     app.register_blueprint(web_access)
+    app.register_blueprint(web_packages)
     app.register_blueprint(web_dashboard)
     app.register_blueprint(web_invitations)
     app.register_blueprint(package_assets)
