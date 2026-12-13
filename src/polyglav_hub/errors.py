@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from flask import Flask, Response, g, jsonify, request
+from flask import Flask, Response, g, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 _HTTP_CODES = {
@@ -87,18 +87,27 @@ def _plain_error(message: str, status: int) -> Response:
 
 
 def register_error_handlers(app: Flask) -> None:
+    def _web_error(status: int, message: str) -> Response:
+        if status in {403, 404, 500}:
+            return Response(
+                render_template(f"errors/{status}.html"),
+                status=status,
+                mimetype="text/html",
+            )
+        return _plain_error(message, status)
+
     @app.errorhandler(ApiError)
     def handle_api_error(error: ApiError) -> tuple[Response, int] | Response:
         if _is_api_request():
             return json_error(error.code, error.message, error.status, error.details)
-        return _plain_error(error.message, error.status)
+        return _web_error(error.status, error.message)
 
     @app.errorhandler(HTTPException)
     def handle_http_error(error: HTTPException) -> tuple[Response, int] | Response:
         status = error.code or 500
         if _is_api_request():
             return json_error(_http_code(error), error.description, status)
-        return _plain_error(f"{status} {error.name}", status)
+        return _web_error(status, f"{status} {error.name}")
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error: Exception) -> tuple[Response, int] | Response:
@@ -107,4 +116,4 @@ def register_error_handlers(app: Flask) -> None:
             raise error
         if _is_api_request():
             return json_error("internal_error", "Internal server error", 500)
-        return _plain_error("Internal server error", 500)
+        return _web_error(500, "Internal server error")

@@ -77,6 +77,17 @@ def issue_csrf_token() -> str:
     return token
 
 
+def ensure_csrf_token() -> str:
+    token = g.get("csrf_token")
+    if token:
+        return str(token)
+    cookie = request.cookies.get(_cookie_name(), "")
+    if cookie and verify_csrf_token(cookie):
+        g.csrf_token = cookie
+        return cookie
+    return issue_csrf_token()
+
+
 def _request_csrf_token() -> str:
     header = request.headers.get("X-CSRF-Token", "").strip()
     if header:
@@ -95,6 +106,8 @@ def init_csrf(app: Flask) -> None:
     @app.before_request
     def protect_csrf() -> None:
         if request.method in _SAFE_METHODS:
+            if not request.path.startswith("/api/"):
+                ensure_csrf_token()
             return
         if _skip_for_bearer():
             return
@@ -111,3 +124,12 @@ def init_csrf(app: Flask) -> None:
                 "CSRF token missing or invalid",
                 403,
             )
+
+    @app.after_request
+    def expose_web_csrf_cookie(response: Response) -> Response:
+        if request.path.startswith("/api/") or request.path.startswith("/static/"):
+            return response
+        token = g.get("csrf_token")
+        if token and request.cookies.get(_cookie_name()) != token:
+            set_csrf_cookie(response, str(token))
+        return response

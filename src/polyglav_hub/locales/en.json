@@ -23,5 +23,13 @@
   "common.confirm": "Confirm",
   "common.dismiss": "Dismiss",
   "theme.light": "Switch to light theme",
-  "theme.dark": "Switch to dark theme"
+  "theme.dark": "Switch to dark theme",
+  "nav.breadcrumbs": "Breadcrumbs",
+  "errors.forbidden_title": "Forbidden",
+  "errors.forbidden_body": "You do not have permission to open this page.",
+  "errors.not_found_title": "Not found",
+  "errors.not_found_body": "The page or resource does not exist.",
+  "errors.internal_body": "An unexpected error occurred. Try again or contact an administrator.",
+  "common.confirm_title": "Confirm action",
+  "common.confirm_body": "Are you sure you want to continue?"
 }

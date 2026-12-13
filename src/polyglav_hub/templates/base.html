@@ -1,0 +1,135 @@
+{% from "components/icons.html" import icon %}
+{% from "components/logo.html" import logo %}
+{% set current = current_user() %}
+{% set app = current_app_instance() %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.name') }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  {% block head %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{{ t('nav.skip') }}</a>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" aria-label="{{ t('nav.primary') }}">
+      <div class="sidebar-header">
+        <a class="brand" href="/home">
+          {{ logo(24) }}
+          <span>{{ t('app.name') }}</span>
+        </a>
+        <div class="sidebar-header-actions">
+          <a class="icon-button" href="/home" aria-label="{{ t('nav.home') }}" title="{{ t('nav.home') }}">{{ icon('home') }}</a>
+          <a class="icon-button" href="/apps" aria-label="{{ t('nav.apps') }}" title="{{ t('nav.apps') }}">{{ icon('grid') }}</a>
+        </div>
+      </div>
+
+      {% if app %}
+        <details class="popover switcher" data-popover>
+          <summary class="switcher-trigger">
+            <span class="switcher-mark">{{ app['name'][0]|upper }}</span>
+            <span class="switcher-name">{{ app['name'] }}</span>
+            {{ icon('chevron-down', 14) }}
+          </summary>
+          <div class="menu popover-menu">
+            {% for item in nav_apps %}
+              <a href="/a/{{ item['slug'] }}">
+                <span>{{ item['name'] }}</span>
+                <span class="faint">{{ item['role'] }}</span>
+              </a>
+            {% endfor %}
+            <div class="menu-sep" role="separator"></div>
+            <a href="/apps">{{ t('nav.all_apps') }}</a>
+          </div>
+        </details>
+      {% endif %}
+
+      {% if app %}
+        <nav class="nav" aria-label="{{ t('nav.app') }}">
+          <a class="nav-link{% if request.path == '/a/' ~ app['slug'] %} is-active{% endif %}" href="/a/{{ app['slug'] }}"{% if request.path == '/a/' ~ app['slug'] %} aria-current="page"{% endif %}>
+            {{ icon('home') }}<span>{{ t('nav.overview') }}</span>
+          </a>
+          {% block app_nav %}{% endblock %}
+        </nav>
+        <div class="sidebar-section">
+          <div class="spread">
+            <span class="section-label">{{ app['name'] }}</span>
+            <details class="popover section-menu" data-popover>
+              <summary class="icon-button" aria-label="{{ t('nav.open_menu') }}" title="{{ t('nav.open_menu') }}">{{ icon('ellipsis') }}</summary>
+              <div class="menu popover-menu popover-menu-end">
+                {% if can('app.settings.manage') %}
+                  <a href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>
+                {% endif %}
+                {% if can('app.members.read') %}
+                  <a href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>
+                {% endif %}
+                <a href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
+              </div>
+            </details>
+          </div>
+          {% block sidebar_extra %}{% endblock %}
+        </div>
+      {% endif %}
+
+      {% if current %}
+        <div class="sidebar-footer">
+          <details class="popover user-menu" data-popover>
+            <summary class="user-summary">
+              <span class="avatar" aria-hidden="true">{{ current['display_name'][0]|upper }}</span>
+              <span class="user-summary-text">
+                <span class="user-summary-name">{{ current['display_name'] }}</span>
+                <span class="user-summary-email">{{ current['email'] }}</span>
+              </span>
+              {{ icon('chevron-up', 14) }}
+            </summary>
+            <div class="menu popover-menu popover-up">
+              <a href="/profile">{{ icon('user') }}<span>{{ t('nav.profile') }}</span></a>
+              {% if current['is_admin'] %}
+                <a href="/settings">{{ icon('settings') }}<span>{{ t('nav.settings') }}</span></a>
+              {% endif %}
+              <div class="menu-sep" role="separator"></div>
+              <form method="post" action="/logout">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('log-out') }}<span>{{ t('nav.sign_out') }}</span></button>
+              </form>
+            </div>
+          </details>
+        </div>
+      {% endif %}
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-toggle hidden></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button type="button" class="icon-button sidebar-toggle" data-sidebar-toggle aria-label="{{ t('nav.menu') }}" aria-expanded="false">{{ icon('menu') }}</button>
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="{{ t('nav.breadcrumbs') }}">
+          {% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a>{% endblock %}
+        </nav>
+        <div class="topbar-actions">
+          <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="page" tabindex="-1">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+        {% if error %}
+          <div class="alert alert-error" role="alert">{{ error }}</div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

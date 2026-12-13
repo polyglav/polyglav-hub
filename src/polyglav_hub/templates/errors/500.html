@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t('common.error') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<span>{{ t('common.error') }}</span>{% endblock %}
+{% block content %}
+  <div class="empty-state">
+    <h1>{{ t('common.error') }}</h1>
+    <p>{{ t('errors.internal_body') }}</p>
+    <a class="button" href="/home">{{ t('nav.home') }}</a>
+  </div>
+{% endblock %}

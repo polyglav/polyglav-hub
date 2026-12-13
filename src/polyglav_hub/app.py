@@ -22,14 +22,22 @@ from .api.instance import instance_api
 from .api.invitations import invitations_api
 from .api.members import members_api
 from .api.tokens import tokens_api
-from .auth import init_auth
+from .auth import (
+    current_app_instance,
+    current_membership,
+    current_user,
+    has_app_permission,
+    init_auth,
+)
 from .config import load_config
+from .csrf import current_csrf_token
 from .csrf import init_csrf
 from .domain.instance_settings import init_instance_settings
-from .db import init_app as init_db
+from .db import get_db, init_app as init_db
 from .errors import register_error_handlers
 from .extensions.context import ExtensionRegistry
 from .extensions.runtime import load_extensions
+from .domain.apps import list_apps_for_user
 from .i18n import init_i18n
 from .logging import configure_logging
 from .middleware import register_request_hooks
@@ -94,6 +102,20 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(extensions_api)
     app.register_blueprint(package_assets)
     app.register_blueprint(root_bp)
+    app.jinja_env.globals.update(
+        current_user=current_user,
+        current_app_instance=current_app_instance,
+        current_membership=current_membership,
+        can=has_app_permission,
+        csrf_token=current_csrf_token,
+    )
+
+    @app.context_processor
+    def inject_shell_context() -> dict[str, Any]:
+        user = current_user()
+        apps = list_apps_for_user(get_db(), user["id"]) if user else []
+        return {"nav_apps": apps}
+
     if Path(app.config["DATABASE"]).exists():
         with app.app_context():
             try:
