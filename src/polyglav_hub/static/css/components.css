@@ -554,3 +554,8 @@ textarea:focus {
 .input-narrow {
   width: 5rem;
 }
+
+.grow-field {
+  flex: 1;
+  min-width: 14rem;
+}

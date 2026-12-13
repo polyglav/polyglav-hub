@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added hub settings and administrator screens.
 - Added profile and account screens.
 - Added app package diagnostics screen.
 - Added app access and invitation screens.
