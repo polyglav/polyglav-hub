@@ -1,0 +1,182 @@
+from __future__ import annotations
+
+from flask import Blueprint, flash, redirect, render_template, request
+
+from ..auth import client_ip, current_user, user_agent
+from ..db import get_db, transaction
+from ..domain.access_requests import list_user_access_requests, request_app_access
+from ..domain.apps import (
+    get_app,
+    install_from_catalog,
+    join_open_app,
+    list_apps_for_user,
+    list_unavailable_apps,
+)
+from ..domain.audit import write_audit
+from ..domain.permissions import app_access
+from ..errors import ApiError
+from ..extensions.catalog import get_app_definition, get_package
+from ..extensions.dependencies import catalog_definitions
+from . import web_login_required
+
+web_apps = Blueprint("web_apps", __name__)
+
+
+def _enrich_apps(connection, apps: list[dict]) -> list[dict]:
+    enriched = []
+    for item in apps:
+        data = dict(item)
+        definition = get_app_definition(connection, str(item.get("definition_key") or ""))
+        package = (
+            get_package(connection, definition["package_key"]) if definition else None
+        )
+        data["package_key"] = package["key"] if package else None
+        data["package_name"] = package["name"] if package else None
+        data["icon"] = definition["icon"] if definition else "layers"
+        enriched.append(data)
+    return enriched
+
+
+def load_web_app(connection, slug: str, permission: str = "app.read") -> tuple[dict, dict]:
+    user = current_user()
+    assert user is not None
+    row = connection.execute(
+        "SELECT * FROM apps WHERE slug = ? AND disabled_at IS NULL",
+        (slug.strip().lower(),),
+    ).fetchone()
+    if row is None:
+        from ..errors import ApiError as Error
+
+        raise Error("not_found", "App not found", 404)
+    app_data, membership = app_access(connection, row["id"], user["id"], permission)
+    return app_data, membership
+
+
+@web_apps.get("/apps")
+@web_login_required
+def index():
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    apps = _enrich_apps(connection, list_apps_for_user(connection, user["id"]))
+    unavailable = _enrich_apps(connection, list_unavailable_apps(connection, user["id"]))
+    pending = {
+        item["app_id"]
+        for item in list_user_access_requests(connection, user["id"])
+        if item["status"] == "pending"
+    }
+    return render_template(
+        "apps/index.html",
+        apps=apps,
+        unavailable=unavailable,
+        pending_requests=pending,
+    )
+
+
+@web_apps.get("/apps/catalog")
+@web_login_required
+def catalog():
+    connection = get_db()
+    definitions = []
+    for item in catalog_definitions(connection):
+        definition = dict(item)
+        package = get_package(connection, definition["package_key"])
+        definition["package_name"] = package["name"] if package else None
+        definition["package_version"] = package["version"] if package else None
+        installed_slug = None
+        if definition["installed_app_id"]:
+            installed = get_app(connection, str(definition["installed_app_id"]))
+            if installed is not None:
+                installed_slug = installed["slug"]
+        definition["installed_slug"] = installed_slug
+        definitions.append(definition)
+    return render_template("apps/catalog.html", definitions=definitions)
+
+
+@web_apps.post("/apps/catalog/<definition_key>/install")
+@web_login_required
+def install(definition_key: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    try:
+        with transaction(connection):
+            app_data = install_from_catalog(connection, user["id"], definition_key)
+            write_audit(
+                connection,
+                user["id"],
+                "app.installed",
+                "app",
+                app_data["id"],
+                app_id=app_data["id"],
+                details={
+                    "definition_key": app_data["definition_key"],
+                    "definition_version": app_data["definition_version"],
+                },
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect("/apps/catalog")
+    flash(f"Installed {app_data['name']}.", "success")
+    return redirect(f"/a/{app_data['slug']}")
+
+
+@web_apps.post("/apps/<app_id>/join")
+@web_login_required
+def join(app_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    try:
+        with transaction(connection):
+            app_data = join_open_app(connection, app_id, user["id"])
+            write_audit(
+                connection,
+                user["id"],
+                "app.joined",
+                "app",
+                app_id,
+                app_id=app_id,
+                details={"role": app_data.get("role")},
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect("/apps")
+    flash(f"Joined {app_data['name']}.", "success")
+    return redirect(f"/a/{app_data['slug']}")
+
+
+@web_apps.post("/apps/<app_id>/request-access")
+@web_login_required
+def request_access(app_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    try:
+        with transaction(connection):
+            item = request_app_access(
+                connection,
+                app_id,
+                user["id"],
+                request.form.get("message", ""),
+            )
+            write_audit(
+                connection,
+                user["id"],
+                "access_request.created",
+                "app_access_request",
+                item["id"],
+                app_id=app_id,
+                details={"status": item["status"]},
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect("/apps")
+    flash("Access request sent.", "success")
+    return redirect("/apps")

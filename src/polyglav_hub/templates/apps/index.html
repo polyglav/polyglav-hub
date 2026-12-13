@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('apps.title') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<span>{{ t('apps.title') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('apps.title') }}</h1>
+      <p>{{ t('apps.description') }}</p>
+    </div>
+    <div class="page-actions">
+      <a class="button button-primary" href="/apps/catalog">{{ icon('plus') }}<span>{{ t('apps.install') }}</span></a>
+    </div>
+  </div>
+
+  <section class="apps-section">
+    <h2 class="apps-section-title">{{ t('apps.your') }} <span class="faint">{{ apps|length }}</span></h2>
+    {% if apps %}
+      <div class="apps-grid">
+        {% for item in apps %}
+          <a class="app-card" href="/a/{{ item['slug'] }}">
+            <div class="app-card-top">
+              <span class="app-card-icon">{{ icon(item['icon'] or 'layers', 20) }}</span>
+            </div>
+            <div>
+              <h2>{{ item['name'] }}</h2>
+              <p>{{ item['description'] or t('apps.no_description') }}</p>
+            </div>
+            <div class="app-card-footer">
+              <span class="badge">{{ item['role'] }}</span>
+              <span>{{ item['package_name'] or item['definition_key'] }}</span>
+              <span>{{ item['member_count'] }} {{ t('apps.members') }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>{{ t('apps.empty') }}</p>
+        <a class="button button-primary" href="/apps/catalog">{{ t('apps.install') }}</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="apps-section">
+    <h2 class="apps-section-title">{{ t('apps.locked') }}</h2>
+    {% if unavailable %}
+      <div class="apps-grid">
+        {% for item in unavailable %}
+          <article class="app-card is-locked">
+            <div class="app-card-top">
+              <span class="app-card-icon">{{ icon('lock', 20) }}</span>
+              {% if item['join_policy'] == 'open' %}
+                <span class="badge">{{ t('apps.open') }}</span>
+              {% else %}
+                <span class="badge">{{ t('apps.invite_only') }}</span>
+              {% endif %}
+            </div>
+            <div>
+              <h2>{{ item['name'] }}</h2>
+              <p>{{ item['description'] or t('apps.no_description') }}</p>
+            </div>
+            <div class="app-card-footer">
+              <span>{{ item['package_name'] or item['definition_key'] }}</span>
+            </div>
+            {% if item['join_policy'] == 'open' %}
+              <form method="post" action="/apps/{{ item['id'] }}/join">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="button" type="submit">{{ t('apps.join') }}</button>
+              </form>
+            {% elif item['id'] in pending_requests %}
+              <span class="badge">{{ t('apps.requested') }}</span>
+            {% else %}
+              <form class="form" method="post" action="/apps/{{ item['id'] }}/request-access">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <label for="message-{{ item['id'] }}">{{ t('apps.request_message') }}</label>
+                <textarea class="input" id="message-{{ item['id'] }}" name="message" rows="2" maxlength="1000"></textarea>
+                <button class="button" type="submit">{{ t('apps.request_access') }}</button>
+              </form>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><p class="muted">{{ t('apps.locked_empty') }}</p></div>
+    {% endif %}
+  </section>
+{% endblock %}

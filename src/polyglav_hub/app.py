@@ -43,6 +43,7 @@ from .i18n import init_i18n
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
+from .web.apps import web_apps
 from .web.auth import web_auth
 from .web.dashboard import web_dashboard
 from .web.invitations import web_invitations
@@ -106,6 +107,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)
+    app.register_blueprint(web_apps)
     app.register_blueprint(web_dashboard)
     app.register_blueprint(web_invitations)
     app.register_blueprint(package_assets)

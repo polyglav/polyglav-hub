@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('apps.catalog_title') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/apps">{{ t('apps.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('apps.install') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('apps.catalog_title') }}</h1>
+      <p>{{ t('apps.catalog_description') }}</p>
+    </div>
+    <div class="page-actions"><a class="button" href="/apps">{{ t('apps.back') }}</a></div>
+  </div>
+
+  {% if definitions %}
+    <div class="apps-grid">
+      {% for item in definitions %}
+        <article class="app-card">
+          <div class="app-card-top">
+            <span class="app-card-icon">{{ icon(item['icon'] or 'layers', 20) }}</span>
+            <span class="badge">{{ item['package_name'] or item['package_key'] }} {{ item['package_version'] or '' }}</span>
+          </div>
+          <div>
+            <h2>{{ item['name'] }}</h2>
+            <p>{{ item['description'] or t('apps.no_description') }}</p>
+            <p class="muted mono">{{ t('apps.version') }} {{ item['version'] }}</p>
+          </div>
+          {% if item['installed'] %}
+            <a class="button" href="/a/{{ item['installed_slug'] }}">{{ t('apps.open_app') }}</a>
+          {% elif item['installable'] %}
+            <form method="post" action="/apps/catalog/{{ item['key'] }}/install">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="button button-primary" type="submit">{{ icon('plus') }}<span>{{ t('apps.install') }}</span></button>
+            </form>
+          {% else %}
+            <div class="alert alert-error" role="status">
+              {% for diagnostic in item['diagnostics'] %}<p>{{ diagnostic['message'] }}</p>{% endfor %}
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2>{{ t('apps.catalog_empty') }}</h2>
+      <p class="muted">{{ t('apps.catalog_empty_body') }}</p>
+    </div>
+  {% endif %}
+{% endblock %}
