@@ -16,6 +16,7 @@ from ..domain.invitations import (
     accept_invitation,
     create_invitation,
     list_invitations,
+    preview_invitation,
     revoke_invitation,
 )
 from .responses import success
@@ -110,3 +111,11 @@ def accept(raw_token: str) -> tuple[Response, int]:
             user_agent=agent,
         )
     return success(result)
+
+
+@invitations_api.get("/api/v1/invitations/<raw_token>")
+def preview(raw_token: str) -> tuple[Response, int]:
+    from .responses import success
+
+    invitation = preview_invitation(get_db(), raw_token)
+    return success({"invitation": invitation})

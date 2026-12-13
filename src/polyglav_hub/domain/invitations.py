@@ -192,6 +192,36 @@ def revoke_invitation(
     return invitation_dict(get_invitation_row(connection, invitation_id), now=now) or {}
 
 
+def preview_invitation(
+    connection: sqlite3.Connection,
+    raw_token: str,
+    *,
+    now: str | None = None,
+) -> dict[str, Any]:
+    if not raw_token:
+        raise ApiError("not_found", "Invitation not found", 404)
+    row = connection.execute(
+        "SELECT * FROM invitations WHERE token_hash = ?",
+        (hash_invite_token(raw_token),),
+    ).fetchone()
+    if row is None:
+        raise ApiError("not_found", "Invitation not found", 404)
+    app_row = connection.execute(
+        "SELECT id, name, slug FROM apps WHERE id = ? AND disabled_at IS NULL",
+        (row["app_id"],),
+    ).fetchone()
+    if app_row is None:
+        raise ApiError("not_found", "Invitation not found", 404)
+    record = invitation_dict(row, now=now) or {}
+    return {
+        "app": {"id": app_row["id"], "name": app_row["name"], "slug": app_row["slug"]},
+        "email": record["email"],
+        "role": record["role"],
+        "status": record["status"],
+        "expires_at": record["expires_at"],
+    }
+
+
 def accept_invitation(
     connection: sqlite3.Connection,
     raw_token: str,

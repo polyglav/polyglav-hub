@@ -44,5 +44,13 @@
   "auth.sign_in_link": "Sign in",
   "auth.create_link": "Create account",
   "auth.register_button": "Create account",
-  "auth.login_button": "Sign in"
+  "auth.login_button": "Sign in",
+  "invite.title": "Invitation",
+  "invite.role": "Role",
+  "invite.email": "Email",
+  "invite.status": "Status",
+  "invite.unavailable": "This invitation is no longer available.",
+  "invite.accept": "Accept invitation",
+  "invite.sign_in": "Sign in to accept",
+  "invite.register": "Create an account to accept"
 }

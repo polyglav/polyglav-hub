@@ -214,6 +214,7 @@ Invitations are link-only and never send email. The kernel stores only token has
 | POST | `/api/v1/apps/<app_id>/invitations` | Create an invitation for `email` and `role`, returning `invitation` and `invite_url` |
 | GET | `/api/v1/apps/<app_id>/invitations` | List invitations with computed `pending`, `accepted`, `revoked`, or `expired` status; `pending=1` filters pending only |
 | DELETE | `/api/v1/apps/<app_id>/invitations/<invitation_id>` | Revoke an unaccepted invitation |
+| GET | `/api/v1/invitations/<token>` | Publicly preview app name, invited email, role, status, and expiry without exposing invitation identifiers |
 | POST | `/api/v1/invitations/<token>/accept` | Accept an invitation as the signed-in user whose email matches the invitation |
 
 Creation and revocation require `app.invite`. Listing requires `app.members.read`. Acceptance requires authentication, a matching normalized email, an unexpired unrevoked token, and no existing membership. Expiry defaults to `INVITATION_LIFETIME_DAYS` and generated URLs use `BASE_URL`.
