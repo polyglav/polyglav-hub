@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added dashboard widget registry and layout storage.
 - Added invitation preview and acceptance screens.
 - Added web sign-in and registration screens.
 - Added shell layout and navigation chrome.

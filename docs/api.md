@@ -282,6 +282,18 @@ Package entry points register trusted blueprints with kernel context. Their pack
 
 Static serving rejects path traversal and missing files with `404`. Package assets never expose manifest entry paths.
 
+## Dashboard
+
+Each user has an editable hub widget layout. Built-in widgets cover installed apps, pending access requests for apps the user can manage, and account summary. Active extension widgets registered through `add_widget` are merged into available choices. Widgets requiring unavailable modules are not listed.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/dashboard` | Return the effective widget layout and whether it is customized |
+| PUT | `/api/v1/dashboard` | Validate and save widget order, enabled state, and widths of 4, 6, or 12 columns |
+| DELETE | `/api/v1/dashboard` | Reset the current user's layout to defaults |
+
+Layouts are scoped per user and audit logged on change.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

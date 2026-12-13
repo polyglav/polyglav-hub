@@ -133,7 +133,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_template_globals(mapping)` and `add_template_filters(mapping)` expose safe template helpers.
 - `add_slot(name, provider)` registers a UI slot provider.
 - `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.
-- `add_home_widget(provider)` registers a home widget provider.
+- `add_widget(provider)` registers a home widget metadata mapping with `key`, `title`, `description`, `icon`, `default_span`, and optional `render`. Widgets are listed only while their owning package is active.
 - `add_settings_panel(panel)` registers an instance or app settings panel.
 - `add_comment_target(target)` registers a comment target handler.
 - `add_search_indexer(indexer)` registers a search indexer.
