@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('profile.title') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}
+  <a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('profile.title') }}</span>
+{% endblock %}
+{% block content %}
+  {% set user = current_user() %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('profile.title') }}</h1>
+      <p>{{ t('profile.description') }}</p>
+    </div>
+  </div>
+
+  <form class="form card" method="post" action="/profile">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2>{{ t('profile.details') }}</h2>
+    <div class="field">
+      <label for="display_name">{{ t('auth.display_name') }}</label>
+      <input id="display_name" name="display_name" type="text" value="{{ user['display_name'] }}" maxlength="80" required>
+    </div>
+    <div class="field">
+      <label for="email">{{ t('auth.email') }}</label>
+      <input id="email" name="email" type="email" value="{{ user['email'] }}" required>
+    </div>
+    <div>
+      <button class="button button-primary" type="submit">{{ t('profile.save') }}</button>
+    </div>
+  </form>
+
+  <form class="form card" method="post" action="/profile/password">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2>{{ t('profile.password') }}</h2>
+    <div class="field">
+      <label for="current_password">{{ t('profile.current_password') }}</label>
+      <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+    </div>
+    <div class="field">
+      <label for="new_password">{{ t('profile.new_password') }}</label>
+      <input id="new_password" name="new_password" type="password" autocomplete="new-password" required>
+      <p class="muted">{{ t('auth.password_hint') }}</p>
+    </div>
+    <div class="field">
+      <label for="confirm_password">{{ t('auth.confirm_password') }}</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+    </div>
+    <div>
+      <button class="button button-primary" type="submit">{{ t('profile.update_password') }}</button>
+    </div>
+  </form>
+{% endblock %}

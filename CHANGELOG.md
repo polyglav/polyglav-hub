@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added profile and account screens.
 - Added app package diagnostics screen.
 - Added app access and invitation screens.
 - Added app general settings and declared settings screens.

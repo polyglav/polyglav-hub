@@ -47,6 +47,7 @@ from .security import register_security_headers
 from .web.access import web_access
 from .web.app_settings import web_app_settings
 from .web.apps import web_apps
+from .web.account import web_account
 from .web.auth import web_auth
 from .web.dashboard import web_dashboard
 from .web.invitations import web_invitations
@@ -111,6 +112,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)
+    app.register_blueprint(web_account)
     app.register_blueprint(web_apps)
     app.register_blueprint(web_app_settings)
     app.register_blueprint(web_access)
