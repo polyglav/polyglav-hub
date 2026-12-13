@@ -30,6 +30,7 @@ from .db import init_app as init_db
 from .errors import register_error_handlers
 from .extensions.context import ExtensionRegistry
 from .extensions.runtime import load_extensions
+from .i18n import init_i18n
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
@@ -70,6 +71,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.config["DATABASE"] = str(_resolve_path(str(app.config["DATABASE"])))
 
     configure_logging(app)
+    init_i18n(app)
     init_db(app)
     init_instance_settings(app)
     init_auth(app)

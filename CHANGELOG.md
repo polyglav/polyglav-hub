@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added icons and centralized English strings.
 - Added design tokens and theme support.
 
 ## v0.3.0 - 2026-12-12
