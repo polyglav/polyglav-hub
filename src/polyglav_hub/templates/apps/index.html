@@ -85,4 +85,21 @@
       <div class="empty-state"><p class="muted">{{ t('apps.locked_empty') }}</p></div>
     {% endif %}
   </section>
+  {% if disabled_apps %}
+    <section class="apps-section">
+      <h2 class="apps-section-title">{{ t('apps.disabled') }}</h2>
+      <div class="apps-grid">
+        {% for item in disabled_apps %}
+          <article class="app-card is-locked">
+            <div class="app-card-top"><span class="app-card-icon">{{ icon(item['icon'] or 'layers', 20) }}</span><span class="badge">{{ t('apps.disabled_badge') }}</span></div>
+            <div><h2>{{ item['name'] }}</h2><p>{{ item['description'] or t('apps.no_description') }}</p></div>
+            <form method="post" action="/apps/{{ item['id'] }}/enable">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="button" type="submit">{{ t('apps.enable') }}</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
 {% endblock %}

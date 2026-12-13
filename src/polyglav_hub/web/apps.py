@@ -9,11 +9,14 @@ from ..domain.apps import (
     get_app,
     install_from_catalog,
     join_open_app,
+    enable_app,
+    get_membership,
     list_apps_for_user,
+    list_disabled_apps_for_user,
     list_unavailable_apps,
 )
 from ..domain.audit import write_audit
-from ..domain.permissions import app_access
+from ..domain.permissions import app_access, require_permission
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
 from ..extensions.dependencies import catalog_definitions
@@ -68,11 +71,15 @@ def index():
         for item in list_user_access_requests(connection, user["id"])
         if item["status"] == "pending"
     }
+    disabled_apps = _enrich_apps(
+        connection, list_disabled_apps_for_user(connection, user["id"])
+    )
     return render_template(
         "apps/index.html",
         apps=apps,
         unavailable=unavailable,
         pending_requests=pending,
+        disabled_apps=disabled_apps,
     )
 
 
@@ -224,3 +231,35 @@ def show(slug: str):
         nav_items=nav_items,
         member_count=member_count,
     )
+
+
+@web_apps.post("/apps/<app_id>/enable")
+@web_login_required
+def enable(app_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    row = get_app(connection, app_id, include_disabled=True)
+    if row is None:
+        from ..errors import ApiError as Error
+
+        raise Error("not_found", "App not found", 404)
+    membership = get_membership(connection, app_id, user["id"])
+    if membership is None:
+        raise ApiError("forbidden", "You do not have access to this app", 403)
+    require_permission(membership["role"], "app.settings.manage")
+    with transaction(connection):
+        app_data = enable_app(connection, app_id, user["id"])
+        write_audit(
+            connection,
+            user["id"],
+            "app.enabled",
+            "app",
+            app_id,
+            app_id=app_id,
+            details={"role": membership["role"]},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    flash(f"Enabled {app_data['name']}.", "success")
+    return redirect(f"/a/{app_data['slug']}")

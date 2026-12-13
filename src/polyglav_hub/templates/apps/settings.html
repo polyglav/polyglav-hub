@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/tabs.html" import tabs %}
+{% block title %}{{ t('nav.settings_app') }} - {{ app['name'] }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/apps">{{ t('apps.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('nav.settings_app') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('nav.settings_app') }}</h1>
+      <p>{{ t('app_settings.description') }}</p>
+    </div>
+  </div>
+  {{ tabs([
+    {'label': t('app_settings.general'), 'href': '/a/' ~ app['slug'] ~ '/settings', 'active': active_tab == 'general'},
+    {'label': t('app_settings.access'), 'href': '/a/' ~ app['slug'] ~ '/access', 'active': active_tab == 'access'},
+    {'label': t('app_settings.packages'), 'href': '/a/' ~ app['slug'] ~ '/packages', 'active': active_tab == 'packages'}
+  ], t('app_settings.tabs')) }}
+
+  <section class="card stack">
+    <h2>{{ app['name'] }}</h2>
+    <dl class="detail-list">
+      <div><dt>{{ t('app_settings.name') }}</dt><dd>{{ app['name'] }}</dd></div>
+      <div><dt>{{ t('app_settings.slug') }}</dt><dd class="mono">{{ app['slug'] }}</dd></div>
+      <div><dt>{{ t('app_settings.definition') }}</dt><dd class="mono">{{ app['definition_key'] }} {{ app['definition_version'] }}</dd></div>
+      {% if package %}<div><dt>{{ t('app_settings.package') }}</dt><dd>{{ package['name'] }} {{ package['version'] }}</dd></div>{% endif %}
+    </dl>
+    <p class="muted">{{ t('app_settings.identity_hint') }}</p>
+  </section>
+
+  <form class="form card" method="post" action="/a/{{ app['slug'] }}/settings">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2>{{ t('app_settings.general') }}</h2>
+    <div class="field">
+      <label for="description">{{ t('app_settings.app_description') }}</label>
+      <textarea class="input" id="description" name="description" rows="4" maxlength="1000">{{ app['description'] }}</textarea>
+    </div>
+    <div class="field">
+      <label for="join_policy">{{ t('app_settings.join_policy') }}</label>
+      <select class="input" id="join_policy" name="join_policy">
+        <option value="invite_only" {% if app['join_policy'] == 'invite_only' %}selected{% endif %}>{{ t('app_settings.invite_only') }}</option>
+        <option value="open" {% if app['join_policy'] == 'open' %}selected{% endif %}>{{ t('app_settings.open') }}</option>
+      </select>
+    </div>
+    {% for key, schema in declared.items() %}
+      <div class="field">
+        <label for="setting-{{ key }}">{{ schema.get('label') or key }}</label>
+        {% if schema.get('type') == 'boolean' %}
+          <label class="row"><input id="setting-{{ key }}" name="setting-{{ key }}" type="checkbox" value="1" {% if settings.get(key, schema.get('default')) %}checked{% endif %}><span>{{ schema.get('description') or key }}</span></label>
+        {% elif schema.get('type') in ['integer', 'number'] %}
+          <input class="input" id="setting-{{ key }}" name="setting-{{ key }}" type="number" step="{{ 1 if schema.get('type') == 'integer' else 'any' }}" value="{{ settings.get(key, schema.get('default', '')) }}">
+          {% if schema.get('description') %}<p class="muted">{{ schema.get('description') }}</p>{% endif %}
+        {% else %}
+          <input class="input" id="setting-{{ key }}" name="setting-{{ key }}" type="text" value="{{ settings.get(key, schema.get('default', '')) }}">
+          {% if schema.get('description') %}<p class="muted">{{ schema.get('description') }}</p>{% endif %}
+        {% endif %}
+      </div>
+    {% endfor %}
+    <div class="row"><button class="button button-primary" type="submit">{{ icon('check') }}<span>{{ t('common.save') }}</span></button></div>
+  </form>
+
+  <section class="card stack">
+    <h2>{{ t('app_settings.danger_zone') }}</h2>
+    <p class="muted">{{ t('app_settings.disable_hint') }}</p>
+    <form method="post" action="/a/{{ app['slug'] }}/settings" data-confirm="{{ t('app_settings.disable_confirm') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="disable">
+      <button class="button button-danger" type="submit">{{ t('app_settings.disable') }}</button>
+    </form>
+  </section>
+{% endblock %}

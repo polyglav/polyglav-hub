@@ -347,6 +347,25 @@ def list_apps_for_user(connection: sqlite3.Connection, user_id: str) -> list[dic
     return [app_dict(row) or {} for row in rows]
 
 
+def list_disabled_apps_for_user(
+    connection: sqlite3.Connection,
+    user_id: str,
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        """
+        SELECT apps.*, memberships.role AS role,
+               (SELECT COUNT(*) FROM memberships m WHERE m.app_id = apps.id) AS member_count
+        FROM apps
+        JOIN memberships ON memberships.app_id = apps.id AND memberships.user_id = ?
+        WHERE apps.disabled_at IS NOT NULL
+          AND memberships.role IN ('owner', 'admin')
+        ORDER BY apps.created_at ASC, apps.slug ASC
+        """,
+        (user_id,),
+    ).fetchall()
+    return [app_dict(row) or {} for row in rows]
+
+
 def list_unavailable_apps(
     connection: sqlite3.Connection,
     user_id: str,
