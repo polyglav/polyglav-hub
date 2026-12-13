@@ -1,0 +1,139 @@
+import { loadMessages, t } from "./i18n.js";
+
+const root = document.documentElement;
+const dialog = document.getElementById("confirm-dialog");
+let pendingForm = null;
+let confirmTrigger = null;
+
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  try {
+    localStorage.setItem("polyglav-hub-theme", theme);
+  } catch (error) {
+    /* storage may be unavailable */
+  }
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+    const label = t(theme === "dark" ? "theme.light" : "theme.dark");
+    button.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+  }
+}
+
+function closeDialogs() {
+  if (dialog?.open) dialog.close();
+}
+
+document.addEventListener("click", (event) => {
+  const themeToggle = event.target.closest("[data-theme-toggle]");
+  if (themeToggle) {
+    applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+    return;
+  }
+  const toggle = event.target.closest("details[data-popover]");
+  for (const item of document.querySelectorAll("details[data-popover]")) {
+    if (item !== toggle) item.open = false;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const open = Array.from(document.querySelectorAll("details[data-popover]")).find(
+    (item) => item.open,
+  );
+  if (open) {
+    open.open = false;
+    open.querySelector("summary")?.focus();
+  }
+});
+
+function setSidebar(open) {
+  const shell = document.getElementById("app-shell");
+  if (!shell) return;
+  shell.classList.toggle("sidebar-open", open);
+  for (const button of document.querySelectorAll(".sidebar-toggle")) {
+    button.setAttribute("aria-expanded", String(open));
+  }
+  const backdrop = document.querySelector(".sidebar-backdrop");
+  if (backdrop) backdrop.hidden = !open;
+  if (open) {
+    shell.querySelector(".sidebar a, .sidebar button")?.focus();
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const toggle = event.target.closest("[data-sidebar-toggle]");
+  if (!toggle) return;
+  const shell = document.getElementById("app-shell");
+  if (!shell) return;
+  const open = !shell.classList.contains("sidebar-open");
+  setSidebar(open);
+  if (!open) {
+    document.querySelector(".sidebar-toggle")?.focus();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const shell = document.getElementById("app-shell");
+  if (!shell?.classList.contains("sidebar-open")) return;
+  setSidebar(false);
+  document.querySelector(".sidebar-toggle")?.focus();
+});
+
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest("form[data-confirm]");
+  if (!form || form.dataset.confirmed === "true") {
+    if (form) delete form.dataset.confirmed;
+    return;
+  }
+  if (!dialog) return;
+  event.preventDefault();
+  pendingForm = form;
+  confirmTrigger = event.submitter || document.activeElement;
+  const title = form.dataset.confirmTitle || t("common.confirm_title");
+  const body = form.dataset.confirm || t("common.confirm_body");
+  dialog.querySelector("[data-confirm-title]").textContent = title;
+  dialog.querySelector("[data-confirm-body]").textContent = body;
+  dialog.showModal();
+  dialog.querySelector("[data-confirm-accept]").focus();
+});
+
+if (dialog) {
+  dialog.addEventListener("close", () => {
+    if (pendingForm) {
+      pendingForm = null;
+    }
+    if (confirmTrigger instanceof HTMLElement) confirmTrigger.focus();
+  });
+  dialog.querySelector("[data-confirm-cancel]")?.addEventListener("click", () => {
+    pendingForm = null;
+    dialog.close();
+  });
+  dialog.querySelector("[data-confirm-accept]")?.addEventListener("click", () => {
+    const form = pendingForm;
+    pendingForm = null;
+    dialog.close();
+    if (!form) return;
+    form.dataset.confirmed = "true";
+    form.requestSubmit();
+  });
+  dialog.addEventListener("cancel", () => {
+    pendingForm = null;
+  });
+}
+
+export function showToast(message) {
+  const stack = document.getElementById("toast-stack");
+  if (!stack) return;
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  stack.append(toast);
+  window.setTimeout(() => toast.remove(), 5000);
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  await loadMessages("en");
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+});

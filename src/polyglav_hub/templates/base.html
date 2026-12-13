@@ -129,7 +129,18 @@
       </main>
     </div>
   </div>
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="stack">
+      <h2 id="confirm-dialog-title" data-confirm-title>{{ t('common.confirm_title') }}</h2>
+      <p data-confirm-body>{{ t('common.confirm_body') }}</p>
+      <div class="row">
+        <button type="button" class="button" data-confirm-cancel>{{ t('common.cancel') }}</button>
+        <button type="button" class="button button-primary" data-confirm-accept>{{ t('common.confirm') }}</button>
+      </div>
+    </div>
+  </dialog>
   <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

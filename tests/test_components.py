@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+from flask.testing import FlaskClient
+
+
+def test_component_css_and_client_script_are_served(client: FlaskClient) -> None:
+    css = client.get("/static/css/components.css")
+    assert css.status_code == 200
+    text = css.get_data(as_text=True)
+    for selector in (".button", ".form", ".card", ".badge", ".table", ".tab", ".empty-state", ".menu", ".dialog"):
+        assert selector in text
+    script = client.get("/static/js/app.js")
+    assert script.status_code == 200
+    js = script.get_data(as_text=True)
+    assert "data-theme-toggle" in js
+    assert "data-popover" in js
+    assert "data-sidebar-toggle" in js
+    assert "data-confirm" in js
+    assert "window.confirm" not in js
+    assert 'import { loadMessages' in js
+
+
+def test_base_shell_has_focus_dialog_and_external_module(client: FlaskClient) -> None:
+    response = client.get("/missing-page")
+    html = response.get_data(as_text=True)
+    assert '<dialog class="dialog" id="confirm-dialog"' in html
+    assert 'data-confirm-cancel' in html
+    assert 'type="module"' in html
+    assert "window.confirm" not in html
+    assert "<script>" not in html

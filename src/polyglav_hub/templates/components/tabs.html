@@ -1,0 +1,7 @@
+{% macro tabs(items, label='Tabs') -%}
+<nav class="tabs" aria-label="{{ label }}">
+  {% for item in items %}
+    <a class="tab{% if item.active %} is-active{% endif %}" href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
