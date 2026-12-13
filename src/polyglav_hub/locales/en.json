@@ -94,5 +94,7 @@
   "apps.version": "Version",
   "apps.open_app": "Open app",
   "apps.catalog_empty": "No app definitions available",
-  "apps.catalog_empty_body": "Install a trusted package and run package catalog sync to make app definitions available."
+  "apps.catalog_empty_body": "Install a trusted package and run package catalog sync to make app definitions available.",
+  "apps.overview": "Overview",
+  "apps.overview_body": "This product app has no custom landing content yet."
 }

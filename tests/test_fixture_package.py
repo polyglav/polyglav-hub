@@ -55,8 +55,9 @@ def test_fixture_packages_discover_sync_migrate_register_and_install(
     )
     assert registry.get_contribution("comment_targets", "sample.comment")
     assert registry.components["sample_widget"]["package_key"] == "sample-module"
-    assert str(registry.render_component("sample_widget", {"label": "Hi"})) == "<span>Hi</span>"
-    assert str(registry.render_slot("app_nav")) == "<span>Sample</span>"
+    with app.app_context():
+        assert str(registry.render_component("sample_widget", {"label": "Hi"})) == "<span>Hi</span>"
+        assert str(registry.render_slot("app_nav")) == "<span>Sample module slot</span>"
     client = app.test_client()
     assert client.get("/sample-module/ping").get_json() == {"module": "sample", "ok": True}
     assert client.get("/a/sample-app/sample-app/ping").status_code == 404

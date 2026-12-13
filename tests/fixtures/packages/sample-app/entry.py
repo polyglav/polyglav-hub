@@ -18,3 +18,8 @@ def register(context):
         lambda values: "Sample app panel",
         key="sample-app.panel",
     )
+    context.add_slot(
+        "app_landing",
+        lambda values: "Sample app landing",
+        key="sample-app.landing",
+    )

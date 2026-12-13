@@ -21,6 +21,6 @@ def register(context):
     )
     context.add_slot(
         "app_nav",
-        lambda values: Markup("<span>Sample</span>"),
+        lambda values: Markup("<span>Sample module slot</span>"),
         key="sample.nav",
     )

@@ -40,6 +40,7 @@ from .extensions.context import ExtensionRegistry
 from .extensions.runtime import load_extensions
 from .domain.apps import list_apps_for_user
 from .i18n import init_i18n
+from .extensions.runtime import package_is_active
 from .logging import configure_logging
 from .middleware import register_request_hooks
 from .security import register_security_headers
@@ -112,7 +113,34 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(web_invitations)
     app.register_blueprint(package_assets)
     app.register_blueprint(root_bp)
+    app.extensions["extensions"].set_active_checker(
+        lambda package_key: package_is_active(get_db(), package_key)
+    )
+
+    def extension_slot(name: str, extra: dict[str, Any] | None = None):
+        context = {
+            "app": current_app_instance(),
+            "membership": current_membership(),
+            "user": current_user(),
+            "route": {},
+        }
+        if extra:
+            context.update(extra)
+        return app.extensions["extensions"].render_slot(name, context)
+
+    def extension_component(name: str, extra: dict[str, Any] | None = None):
+        context = {
+            "app": current_app_instance(),
+            "membership": current_membership(),
+            "user": current_user(),
+        }
+        if extra:
+            context.update(extra)
+        return app.extensions["extensions"].render_component(name, context)
+
     app.jinja_env.globals.update(
+        extension_slot=extension_slot,
+        extension_component=extension_component,
         current_user=current_user,
         current_app_instance=current_app_instance,
         current_membership=current_membership,

@@ -143,7 +143,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_tool(tool)` registers an agent tool.
 - `add_notification_channel(channel)` registers a delivery channel.
 
-Plain values returned by slot or component providers are escaped; providers must return explicit Markup for intentional HTML. Registries reject duplicate keys for the same scope. A contribution registered by an app definition is active only while its installed instance is enabled. A contribution registered by a module is active only while the module is enabled.
+Plain values returned by slot or component providers are escaped; providers must return explicit Markup for intentional HTML. Registries reject duplicate keys for the same scope. A contribution registered by an app definition is active only while its package is active and its installed instance is enabled. A contribution registered by a module is active only while its package and module are enabled. Slot and component rendering checks current catalog state at render time and omits inactive providers.
 
 ## Package Discovery And Trust
 

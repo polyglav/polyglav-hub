@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ app['name'] }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/apps">{{ t('apps.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ app['name'] }}</span>{% endblock %}
+{% block app_nav %}
+  {% for item in nav_items %}
+    <a class="nav-link{% if item['active'] %} is-active{% endif %}" href="{{ item['href'] }}"{% if item['active'] %} aria-current="page"{% endif %}>{{ icon(item['icon'] or 'layers') }}<span>{{ item['label'] }}</span></a>
+  {% endfor %}
+  {{ extension_slot('app_nav', {'definition': definition}) }}
+{% endblock %}
+{% block sidebar_extra %}
+  {{ extension_slot('app_sidebar', {'definition': definition, 'slug': app['slug']}) }}
+{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ app['name'] }}</h1>
+      <p>{{ app['description'] or t('apps.no_description') }}</p>
+    </div>
+    <div class="page-actions">
+      <span class="badge">{{ app['role'] }}</span>
+      {% if package %}<span class="badge">{{ package['name'] }} {{ package['version'] }}</span>{% endif %}
+    </div>
+  </div>
+
+  {% set landing = extension_slot('app_landing', {'definition': definition, 'slug': app['slug']}) %}
+  {% if landing %}
+    <section class="stack">{{ landing }}</section>
+  {% else %}
+    <section class="card stack">
+      <h2>{{ t('apps.overview') }}</h2>
+      <p class="muted">{{ t('apps.overview_body') }}</p>
+      <div class="row">
+        <span class="badge">{{ membership['role'] }}</span>
+        <span>{{ member_count }} {{ t('apps.members') }}</span>
+      </div>
+      <div class="row">
+        {% if can('app.settings.manage') %}<a class="button" href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>{% endif %}
+        {% if can('app.members.read') %}<a class="button" href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>{% endif %}
+        <a class="button" href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
+      </div>
+    </section>
+  {% endif %}
+
+{% endblock %}

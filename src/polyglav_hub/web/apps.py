@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, redirect, render_template, request
+from flask import Blueprint, flash, g, redirect, render_template, request
 
 from ..auth import client_ip, current_user, user_agent
 from ..db import get_db, transaction
@@ -49,6 +49,9 @@ def load_web_app(connection, slug: str, permission: str = "app.read") -> tuple[d
 
         raise Error("not_found", "App not found", 404)
     app_data, membership = app_access(connection, row["id"], user["id"], permission)
+    g.app = app_data
+    g.membership = membership
+    g.role = membership["role"]
     return app_data, membership
 
 
@@ -180,3 +183,44 @@ def request_access(app_id: str):
         return redirect("/apps")
     flash("Access request sent.", "success")
     return redirect("/apps")
+
+
+@web_apps.get("/a/<slug>")
+@web_login_required
+def show(slug: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug)
+    definition = get_app_definition(connection, str(app_data["definition_key"]))
+    package = get_package(connection, definition["package_key"]) if definition else None
+    nav_items = []
+    if definition is not None:
+        for item in definition.get("nav") or []:
+            route = str(item.get("route") or "").strip()
+            if route.startswith("/"):
+                route = route[1:]
+            href = f"/a/{app_data['slug']}" + (f"/{route}" if route else "")
+            nav_items.append(
+                {
+                    "key": item.get("key", ""),
+                    "label": item.get("label", ""),
+                    "icon": item.get("icon", "layers"),
+                    "href": href,
+                    "active": request.path == href,
+                }
+            )
+    member_count = int(
+        connection.execute(
+            "SELECT COUNT(*) FROM memberships WHERE app_id = ?", (app_data["id"],)
+        ).fetchone()[0]
+    )
+    return render_template(
+        "apps/show.html",
+        app=app_data,
+        membership=membership,
+        definition=definition,
+        package=package,
+        nav_items=nav_items,
+        member_count=member_count,
+    )

@@ -34,6 +34,18 @@ class ExtensionRegistry:
         self.package_contributions: dict[str, dict[str, list[str]]] = {}
         self.blueprint_packages: dict[str, str] = {}
         self.errors: list[dict[str, Any]] = []
+        self._active_checker: Callable[[str], bool] | None = None
+
+    def set_active_checker(self, checker: Callable[[str], bool] | None) -> None:
+        self._active_checker = checker
+
+    def is_package_active(self, package_key: str) -> bool:
+        if self._active_checker is None:
+            return True
+        try:
+            return bool(self._active_checker(package_key))
+        except Exception:  # noqa: BLE001 - hide contributions if state cannot be read
+            return False
 
     def _record(self, package_key: str, kind: str, value: str) -> None:
         self.package_contributions.setdefault(package_key, {}).setdefault(kind, []).append(
@@ -110,12 +122,13 @@ class ExtensionRegistry:
         rendered = [
             self._render_provider(entry["provider"], dict(context or {}))
             for entry in self.slots.get(name, [])
+            if self.is_package_active(entry["package_key"])
         ]
         return Markup("").join(rendered)
 
     def render_component(self, name: str, context: Mapping[str, Any] | None = None) -> Markup:
         entry = self.components.get(name)
-        if entry is None:
+        if entry is None or not self.is_package_active(entry["package_key"]):
             return Markup("")
         return self._render_provider(entry["provider"], dict(context or {}))
 
