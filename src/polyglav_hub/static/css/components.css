@@ -550,3 +550,7 @@ textarea:focus {
     grid-column: auto;
   }
 }
+
+.input-narrow {
+  width: 5rem;
+}

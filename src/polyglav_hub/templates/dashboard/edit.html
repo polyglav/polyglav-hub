@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('home.edit_widgets') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('home.edit_widgets') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('home.edit_widgets') }}</h1>
+      <p>{{ t('home.edit_description') }}</p>
+    </div>
+    <div class="page-actions"><a class="button" href="/home">{{ t('common.cancel') }}</a></div>
+  </div>
+
+  <form class="form card" method="post" action="/home/edit">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% for widget in widgets %}
+      <div class="list-item">
+        <label class="row" for="enabled-{{ widget['key'] }}">
+          <input id="enabled-{{ widget['key'] }}" name="enabled-{{ widget['key'] }}" type="checkbox" value="1" {% if widget['enabled'] %}checked{% endif %}>
+          <span><strong>{{ widget['title'] }}</strong><span class="muted">{{ widget['description'] }}</span></span>
+        </label>
+        <div class="row">
+          <label for="order-{{ widget['key'] }}">{{ t('home.order') }}</label>
+          <input class="input input-narrow" id="order-{{ widget['key'] }}" name="order-{{ widget['key'] }}" type="number" min="1" value="{{ loop.index }}">
+          <label for="span-{{ widget['key'] }}">{{ t('home.width') }}</label>
+          <select class="input" id="span-{{ widget['key'] }}" name="span-{{ widget['key'] }}">
+            <option value="4" {% if widget['span'] == 4 %}selected{% endif %}>{{ t('home.width_third') }}</option>
+            <option value="6" {% if widget['span'] == 6 %}selected{% endif %}>{{ t('home.width_half') }}</option>
+            <option value="12" {% if widget['span'] == 12 %}selected{% endif %}>{{ t('home.width_full') }}</option>
+          </select>
+        </div>
+      </div>
+    {% endfor %}
+    <div class="row">
+      <button type="submit" class="button button-primary">{{ icon('check') }}<span>{{ t('home.save_widgets') }}</span></button>
+      <a class="button" href="/home">{{ t('home.back_home') }}</a>
+    </div>
+  </form>
+
+  {% if customized %}
+    <form method="post" action="/home/edit" data-confirm="{{ t('home.reset_confirm') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="reset">
+      <button type="submit" class="button">{{ t('home.reset_widgets') }}</button>
+    </form>
+  {% endif %}
+{% endblock %}

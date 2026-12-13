@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.4.0
 
+- Added hub dashboard and widget editor screens.
 - Added dashboard widget registry and layout storage.
 - Added invitation preview and acceptance screens.
 - Added web sign-in and registration screens.

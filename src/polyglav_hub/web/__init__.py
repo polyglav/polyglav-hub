@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from collections.abc import Callable
 from functools import wraps
 from typing import Any, TypeVar
