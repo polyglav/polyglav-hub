@@ -63,5 +63,5 @@ def test_app_shell_navigation_uses_installed_app_context(app: Flask, client: Fla
     assert 'value="' in html and 'name="_csrf"' in html
     assert 'href="/apps/new"' not in html
     assert "data-search" not in html
-    assert "notification-popover" not in html
+    assert "notification-popover" in html
     assert "data-theme-toggle" in html

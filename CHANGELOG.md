@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0
 
+- Added notification inbox and header integration.
 - Added notification service and delivery interface.
 - Added comment API and panel component.
 - Added generic comment target and service.

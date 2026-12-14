@@ -208,5 +208,19 @@
   "comments.submit": "Comment",
   "comments.resolve": "Resolve",
   "comments.reopen": "Reopen",
-  "comments.delete": "Delete"
+  "comments.delete": "Delete",
+  "nav.notifications": "Notifications",
+  "notifications.title": "Notifications",
+  "notifications.unread": "unread",
+  "notifications.mark_all": "Mark all read",
+  "notifications.filter": "Notification filter",
+  "notifications.all": "All",
+  "notifications.unread_only": "Unread",
+  "notifications.read": "Read",
+  "notifications.unread_badge": "Unread",
+  "notifications.hub": "Hub",
+  "notifications.open": "Open",
+  "notifications.mark_read": "Mark read",
+  "notifications.empty": "No notifications yet",
+  "notifications.empty_body": "Mentions, replies, invitations, access requests, and app changes appear here."
 }

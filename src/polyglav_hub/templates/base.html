@@ -112,6 +112,22 @@
           {% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a>{% endblock %}
         </nav>
         <div class="topbar-actions">
+          <details class="popover notification-popover" data-popover>
+            <summary class="icon-button notification-link" aria-label="{{ t('nav.notifications') }}" title="{{ t('nav.notifications') }}">
+              {{ icon('bell') }}
+              {% if unread_notifications %}<span class="notification-badge">{{ unread_notifications }}</span>{% endif %}
+            </summary>
+            <div class="menu popover-menu popover-menu-end notification-menu">
+              <p class="menu-label">{{ t('notifications.title') }}</p>
+              {% for notification in header_notifications %}
+                <a href="{{ notification['url'] or '/notifications' }}">{{ notification['title'] }}</a>
+              {% else %}
+                <p class="menu-empty muted">{{ t('notifications.empty') }}</p>
+              {% endfor %}
+              <div class="menu-sep" role="separator"></div>
+              <a href="/notifications">{{ t('notifications.title') }}</a>
+            </div>
+          </details>
           <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
         </div>
       </header>

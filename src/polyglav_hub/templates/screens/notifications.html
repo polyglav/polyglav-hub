@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('notifications.title') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('notifications.title') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('notifications.title') }}</h1>
+      <p>{{ unread_total }} {{ t('notifications.unread') }}</p>
+    </div>
+    {% if unread_total %}
+      <form method="post" action="/notifications/read-all">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="button" type="submit">{{ t('notifications.mark_all') }}</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <nav class="tabs" aria-label="{{ t('notifications.filter') }}">
+    <a class="tab{% if active_filter == 'all' %} is-active{% endif %}" href="/notifications?filter=all">{{ t('notifications.all') }}</a>
+    <a class="tab{% if active_filter == 'unread' %} is-active{% endif %}" href="/notifications?filter=unread">{{ t('notifications.unread_only') }}</a>
+  </nav>
+
+  {% if notifications %}
+    <div class="stack">
+      {% for notification in notifications %}
+        <article class="card stack">
+          <div class="spread">
+            <strong>{{ notification['title'] }}</strong>
+            <div class="row">
+              {% if notification['app_name'] %}<span class="badge">{{ notification['app_name'] }}</span>{% else %}<span class="badge">{{ t('notifications.hub') }}</span>{% endif %}
+              <span class="badge">{{ t('notifications.read') if notification['read_at'] else t('notifications.unread_badge') }}</span>
+            </div>
+          </div>
+          {% if notification['body'] %}<p class="muted">{{ notification['body'] }}</p>{% endif %}
+          <div class="row">
+            <time class="faint" datetime="{{ notification['created_at'] }}">{{ notification['created_at'] }}</time>
+            {% if notification['url'] %}<a class="button button-sm" href="{{ notification['url'] }}">{{ t('notifications.open') }}</a>{% endif %}
+            {% if not notification['read_at'] %}
+              <form method="post" action="/notifications/{{ notification['id'] }}/read">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="button button-sm" type="submit">{{ t('notifications.mark_read') }}</button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="app-card-icon">{{ icon('bell', 20) }}</span>
+      <h2>{{ t('notifications.empty') }}</h2>
+      <p class="muted">{{ t('notifications.empty_body') }}</p>
+      <a class="button" href="/notifications?filter=all">{{ t('notifications.all') }}</a>
+    </div>
+  {% endif %}
+{% endblock %}

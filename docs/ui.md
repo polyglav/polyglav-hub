@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.4.0 implements tokens, themes, the monochrome shell, authentication and invitations, Home and widget editing, app catalog installation, app shells with slots and components, General and Access settings, access requests, read-only package diagnostics, profile, and hub settings. Notifications, search, trash, archive actions, and assistant surfaces arrive with the modules that provide their services.
+Status: design system, shell, and screen specification. Core services add the notification inbox and header integration; search, trash, and archive screens arrive with their services.
 
 ## Visual Language
 
@@ -116,7 +116,7 @@ Tabs: General, Access, Packages.
 
 ### Notifications
 
-These surfaces arrive with the notification service in v0.5.0.
+Notifications are implemented in v0.5.0 with header unread count, recent popover, All/Unread filters, app or hub badges, mark read, and mark all read.
 
 - Header with unread count and Mark all read action.
 - Filter buttons All and Unread.

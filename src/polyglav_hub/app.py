@@ -55,6 +55,7 @@ from .web.auth import web_auth
 from .web.dashboard import web_dashboard
 from .web.invitations import web_invitations
 from .web.packages import web_packages
+from .web.screens import web_screens
 from .web.settings import web_settings
 from .web.package_assets import package_assets
 
@@ -125,6 +126,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(web_access)
     app.register_blueprint(web_packages)
     app.register_blueprint(web_settings)
+    app.register_blueprint(web_screens)
     app.register_blueprint(web_dashboard)
     app.register_blueprint(web_invitations)
     app.register_blueprint(package_assets)
@@ -167,8 +169,23 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     @app.context_processor
     def inject_shell_context() -> dict[str, Any]:
         user = current_user()
-        apps = list_apps_for_user(get_db(), user["id"]) if user else []
-        return {"nav_apps": apps}
+        if not user:
+            return {"nav_apps": [], "unread_notifications": 0, "header_notifications": []}
+        connection = get_db()
+        apps = list_apps_for_user(connection, user["id"])
+        try:
+            from .domain.notifications import list_notifications, unread_count
+
+            unread = unread_count(connection, user["id"])
+            recent = list_notifications(connection, user["id"], limit=5)
+        except sqlite3.Error:
+            unread = 0
+            recent = []
+        return {
+            "nav_apps": apps,
+            "unread_notifications": unread,
+            "header_notifications": recent,
+        }
 
     if Path(app.config["DATABASE"]).exists():
         with app.app_context():
