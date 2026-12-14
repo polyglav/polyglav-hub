@@ -2,6 +2,10 @@
 
 Newest first. Each version groups code and behavior changes.
 
+## v0.5.0
+
+- Added core service database migrations.
+
 ## v0.4.0 - 2026-12-13
 
 - Added shell and hub smoke coverage.
