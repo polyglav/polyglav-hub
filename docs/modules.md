@@ -139,7 +139,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_search_indexer(indexer)` registers an active search indexer callable or mapping with `collect(connection, app_id)` returning document mappings. Indexers are skipped when inactive.
 - `add_revision_handler(handler)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, optional `can_access(connection, app_id, target_id, user_id)`, and `restore(connection, revision)`.
 - `add_trash_handler(handler)` registers an active handler with `key`, `restore(connection, entry)`, and `purge(connection, entry)` callbacks.
-- `add_export_handler(handler)` registers a portability handler.
+- `add_export_handler(handler)` registers an active portability handler mapping with `key`, `export(connection, app_id)`, and `import_(connection, app_id, data, file_ids)`. Import handlers return ID mappings used to remap core and nested snapshot references.
 - `add_tool(tool)` registers an agent tool.
 - `add_notification_channel(channel)` registers a delivery channel.
 

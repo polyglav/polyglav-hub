@@ -3,7 +3,7 @@
   "name": "Sample App Package",
   "version": "2.0.0",
   "api_version": 1,
-  "kernel_version": ">=0.3.0,<0.5.0",
+  "kernel_version": ">=0.3.0,<0.6.0",
   "description": "Fixture app package depending on the sample module",
   "icon": "layers",
   "entry": "entry.py:register",

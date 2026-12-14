@@ -109,7 +109,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 Tabs: General, Access, Packages.
 
-- General: declared description, join policy, and definition-declared typed settings. App name and slug are fixed by the definition. The danger zone offers disable and re-enable, not rename or immediate deletion. Archive export and safe uninstall controls arrive with portability services in v0.5.0.
+- General: declared description, join policy, and definition-declared typed settings. App name and slug are fixed by the definition. The danger zone offers Export archive and disable/re-enable, not rename or immediate deletion. Safe uninstall arrives with archive recovery checks.
 - Access: header with member count and Invite button. A secondary tab row switches People, Pending invitations, and Requests. People table lists name, email, role, and actions including role change, remove, and leave where permitted. Pending invitations list email, role, expiry, and revoke action. Invite creates a link-only invitation and displays the generated URL once for copying. Requests lists pending access requests with approve and deny actions. No email is sent by the kernel.
 - Packages: read-only view of the app definition package, required modules with installed versions and constraints, reverse dependents, package health, and diagnostics. Modules are hub capabilities and are not configured or toggled per app. Package lifecycle and updates link to hub-level package administration.
 - Shared module UI such as the Blocks drag-and-drop editor appears here through module components rather than app-owned duplicate controls.

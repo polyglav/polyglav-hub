@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 from . import __version__
@@ -52,6 +53,11 @@ def build_parser() -> argparse.ArgumentParser:
     purge = trash_subparsers.add_parser("purge", help="Permanently remove deleted items")
     purge.add_argument("--app", required=True, help="App id")
     purge.add_argument("--yes", action="store_true", help="Confirm permanent deletion")
+
+    export = subparsers.add_parser("export", help="Export an app archive")
+    export.add_argument("--app", required=True, help="App id")
+    export.add_argument("--out", required=True, help="Archive path or - for stdout")
+    export.add_argument("--config", default=None, help="Path to a TOML configuration file")
     return parser
 
 
@@ -204,6 +210,35 @@ def _trash(args: argparse.Namespace) -> int:
     return 0
 
 
+def _export(args: argparse.Namespace) -> int:
+    from .config import load_config
+    from .db import connect
+    from .domain.portability import export_app_archive
+    from .migrations import apply_migrations
+
+    config = load_config(args.config)
+    connection = connect(str(config["DATABASE"]))
+    try:
+        apply_migrations(connection)
+    finally:
+        connection.close()
+    from .app import create_app
+
+    application = create_app(config)
+    with application.app_context():
+        from .db import get_db
+
+        archive = export_app_archive(get_db(), args.app, data_dir=config["DATA_DIR"])
+    if args.out == "-":
+        import sys
+
+        sys.stdout.buffer.write(archive)
+    else:
+        Path(args.out).write_bytes(archive)
+        print(f"Exported archive to {args.out}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -220,4 +255,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _search(args)
     if args.command == "trash":
         return _trash(args)
+    if args.command == "export":
+        return _export(args)
     return 2

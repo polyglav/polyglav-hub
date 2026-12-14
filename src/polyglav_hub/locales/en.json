@@ -245,5 +245,6 @@
   "trash.purge": "Purge permanently",
   "trash.purge_confirm": "Permanently delete this item? This cannot be undone.",
   "trash.empty": "Trash is empty",
-  "trash.empty_body": "Deleted items appear here when a module registers a trash handler."
+  "trash.empty_body": "Deleted items appear here when a module registers a trash handler.",
+  "app_settings.export_archive": "Export archive"
 }

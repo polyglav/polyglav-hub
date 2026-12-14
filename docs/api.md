@@ -371,6 +371,16 @@ Trash entries reference active registered handlers and remain app scoped. Restor
 
 Listing requires `app.read`; restore and purge require app administrator settings permission. Unknown or inactive handlers return `422`, and missing or cross-app entries return `404`. The app Trash screen is linked from the app overflow menu and exposes actions only to administrators.
 
+## Archive Export
+
+Archive export requires `app.export`, is bound to an installed app definition, and excludes secrets, sessions, API tokens, notifications, invitations, audit logs, and trash entries. Active export hooks are included by key. Stored files are verified against their SHA-256 checksums before export.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/export` | Download a ZIP archive with manifest, app data, and verified file blobs |
+
+The web General settings screen exposes the same archive download. Operators can use `polyglav-hub export --app APP_ID --out ARCHIVE.zip`.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

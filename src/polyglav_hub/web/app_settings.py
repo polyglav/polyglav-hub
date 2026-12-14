@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, redirect, render_template, request
+from flask import Blueprint, Response, current_app, flash, redirect, render_template, request
 
 from ..auth import client_ip, current_user, user_agent
 from ..db import get_db, transaction
 from ..domain.app_settings import get_app_settings, set_app_settings
 from ..domain.apps import disable_app, update_app
+from ..domain.portability import export_app_archive
 from ..domain.audit import write_audit
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
@@ -130,3 +131,32 @@ def settings_submit(slug: str):
         return redirect(f"/a/{slug}/settings")
     flash("App settings saved.", "success")
     return redirect(f"/a/{updated['slug']}/settings")
+
+
+@web_app_settings.get("/a/<slug>/export")
+@web_login_required
+def export_archive(slug: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "app.export")
+    archive = export_app_archive(
+        connection, app_data["id"], data_dir=current_app.config["DATA_DIR"]
+    )
+    with transaction(connection):
+        write_audit(
+            connection,
+            user["id"],
+            "app.exported",
+            "app",
+            app_data["id"],
+            app_id=app_data["id"],
+            details={"size_bytes": len(archive)},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    response = Response(archive, mimetype="application/zip")
+    response.headers["Content-Disposition"] = (
+        f'attachment; filename="app-export-{app_data["slug"]}.zip"'
+    )
+    return response
