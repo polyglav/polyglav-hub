@@ -135,9 +135,9 @@ Enabled package entry points receive a context object with explicit registration
 - `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.
 - `add_widget(provider)` registers a home widget metadata mapping with `key`, `title`, `description`, `icon`, `default_span`, and optional `render`. Widgets are listed only while their owning package is active.
 - `add_settings_panel(panel)` registers an instance or app settings panel.
-- `add_comment_target(target)` registers a comment target handler.
+- `add_comment_target(target)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, `can_access(connection, app_id, target_id, user_id)`, `validate_anchor(connection, app_id, target_id, anchor)`, `title(connection, app_id, target_id)`, and `url(connection, app_id, target_id)`. Unknown or inactive targets are rejected.
 - `add_search_indexer(indexer)` registers a search indexer.
-- `add_revision_handler(handler)` registers a revision handler.
+- `add_revision_handler(handler)` registers a revision handler for a target type.
 - `add_trash_handler(handler)` registers a trash handler.
 - `add_export_handler(handler)` registers a portability handler.
 - `add_tool(tool)` registers an agent tool.

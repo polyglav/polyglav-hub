@@ -153,6 +153,19 @@ class ExtensionRegistry:
     def list_contributions(self, kind: str) -> list[dict[str, Any]]:
         return list(self.contributions.get(kind, {}).values())
 
+    def active_contributions(self, kind: str) -> list[dict[str, Any]]:
+        return [
+            item
+            for item in self.contributions.get(kind, {}).values()
+            if self.is_package_active(str(item.get("package_key") or ""))
+        ]
+
+    def get_active_contribution(self, kind: str, key: str) -> dict[str, Any] | None:
+        item = self.contributions.get(kind, {}).get(key)
+        if item is None or not self.is_package_active(str(item.get("package_key") or "")):
+            return None
+        return item
+
     def get_contribution(self, kind: str, key: str) -> dict[str, Any] | None:
         return self.contributions.get(kind, {}).get(key)
 
