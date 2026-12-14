@@ -336,6 +336,16 @@ Each user has an editable hub widget layout. Built-in widgets cover installed ap
 
 Layouts are scoped per user and audit logged on change.
 
+## Search
+
+Search is access-filtered per user. Global scope returns only documents from installed apps the user can access and see. App scope requires membership and the app id. Web scope uses the configured endpoint and reports whether one exists.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/search?q=&scope=global|app|web&app_id=&limit=&offset=` | Return query, scope, paginated local results, optional web results, and configuration state |
+
+Queries are tokenized to safe terms before FTS matching. Snippets are plain text; UI highlighting escapes content and inserts `<mark>` around matched tokens. Results link only to local paths or HTTP(S) URLs.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

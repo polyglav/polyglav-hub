@@ -222,5 +222,21 @@
   "notifications.open": "Open",
   "notifications.mark_read": "Mark read",
   "notifications.empty": "No notifications yet",
-  "notifications.empty_body": "Mentions, replies, invitations, access requests, and app changes appear here."
+  "notifications.empty_body": "Mentions, replies, invitations, access requests, and app changes appear here.",
+  "nav.search": "Search",
+  "search.title": "Search",
+  "search.description": "Search app content you can access.",
+  "search.query": "Search query",
+  "search.button": "Search",
+  "search.scope": "Search scope",
+  "search.this_app": "This app",
+  "search.all_apps": "All apps",
+  "search.web": "Web",
+  "search.web_unconfigured": "Web search is not configured on this hub.",
+  "search.empty": "Enter a query to search.",
+  "search.no_results": "No results found.",
+  "search.results": "results",
+  "search.web_results": "Web results",
+  "search.app": "App",
+  "search.open": "Open"
 }

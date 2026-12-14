@@ -125,7 +125,7 @@ Notifications are implemented in v0.5.0 with header unread count, recent popover
 
 ### Search
 
-These surfaces arrive with the search service in v0.5.0.
+Search is implemented in v0.5.0 with hub and app-scoped screens, app/global/configured web scopes, escaped highlighted snippets, app badges, and topbar search links.
 
 - Search form with query field.
 - Scope buttons: This app when inside an app, All apps, and Web when configured.

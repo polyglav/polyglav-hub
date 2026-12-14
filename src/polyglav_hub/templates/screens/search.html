@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('search.title') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}
+  {% if app %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span>{% else %}<a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span>{% endif %}
+  <span>{{ t('search.title') }}</span>
+{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('search.title') }}</h1>
+      <p>{{ t('search.description') }}</p>
+    </div>
+  </div>
+
+  <form class="form card" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
+    <div class="field">
+      <label for="search-q">{{ t('search.query') }}</label>
+      <input class="input" id="search-q" name="q" type="search" value="{{ query }}" autocomplete="off" required>
+    </div>
+    <input type="hidden" name="scope" value="{{ scope }}">
+    <button class="button button-primary" type="submit">{{ icon('search') }}<span>{{ t('search.button') }}</span></button>
+  </form>
+
+  <nav class="tabs" aria-label="{{ t('search.scope') }}">
+    {% if app %}
+      <a class="tab{% if scope == 'app' %} is-active{% endif %}" href="/a/{{ app['slug'] }}/search?scope=app&q={{ query|urlencode }}">{{ t('search.this_app') }}</a>
+    {% endif %}
+    <a class="tab{% if scope == 'global' %} is-active{% endif %}" href="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}?scope=global&q={{ query|urlencode }}">{{ t('search.all_apps') }}</a>
+    <a class="tab{% if scope == 'web' %} is-active{% endif %}" href="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}?scope=web&q={{ query|urlencode }}">{{ t('search.web') }}</a>
+  </nav>
+
+  {% if not query %}
+    <div class="empty-state"><p class="muted">{{ t('search.empty') }}</p></div>
+  {% elif scope == 'web' %}
+    {% if not has_web_search %}
+      <div class="empty-state"><p class="muted">{{ t('search.web_unconfigured') }}</p></div>
+    {% elif web_results %}
+      <div class="stack">
+        <h2>{{ t('search.web_results') }} <span class="faint">{{ web_results|length }}</span></h2>
+        {% for result in web_results %}
+          <article class="card stack">
+            <h3><a href="{{ result['url'] }}" rel="noopener noreferrer">{{ result['title'] }}</a></h3>
+            <p class="muted">{{ result['snippet'] }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><h2>{{ t('search.no_results') }}</h2></div>
+    {% endif %}
+  {% elif results %}
+    <div class="stack">
+      <h2>{{ results|length }} {{ t('search.results') }}</h2>
+      {% for result in results %}
+        <article class="card stack">
+          <h3><a href="{{ result['url'] }}">{{ result['highlighted_title'] }}</a></h3>
+          <p class="muted">{{ result['highlighted_snippet'] }}</p>
+          <div class="row"><span class="badge">{{ result['app_name'] }}</span></div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><h2>{{ t('search.no_results') }}</h2></div>
+  {% endif %}
+{% endblock %}

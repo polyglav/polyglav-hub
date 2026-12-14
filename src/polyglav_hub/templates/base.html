@@ -112,6 +112,7 @@
           {% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a>{% endblock %}
         </nav>
         <div class="topbar-actions">
+          <a class="icon-button" href="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}" aria-label="{{ t('nav.search') }}" title="{{ t('nav.search') }}">{{ icon('search') }}</a>
           <details class="popover notification-popover" data-popover>
             <summary class="icon-button notification-link" aria-label="{{ t('nav.notifications') }}" title="{{ t('nav.notifications') }}">
               {{ icon('bell') }}
