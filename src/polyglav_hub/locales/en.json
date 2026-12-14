@@ -200,5 +200,13 @@
   "settings.remove_admin_confirm": "Remove administrator access?",
   "settings.you": "You",
   "settings.role": "Role",
-  "settings.actions": "Actions"
+  "settings.actions": "Actions",
+  "comments.title": "Comments",
+  "comments.empty": "No comments yet.",
+  "comments.add": "Add a comment",
+  "comments.attachment": "Attachment",
+  "comments.submit": "Comment",
+  "comments.resolve": "Resolve",
+  "comments.reopen": "Reopen",
+  "comments.delete": "Delete"
 }

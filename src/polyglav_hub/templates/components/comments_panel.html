@@ -1,0 +1,51 @@
+{% macro comments_panel(app_id, comments, target_type, target_id, can_write=False, can_moderate=False) -%}
+{% macro render_comment(comment) -%}
+  <article class="comment{% if comment['parent_id'] %} comment-reply{% endif %}" data-comment-id="{{ comment['id'] }}" data-status="{{ comment['status'] }}">
+    <div class="spread">
+      <strong>{{ comment['author']['display_name'] if comment['author'] is defined else comment['author_id'] }}</strong>
+      <span class="badge">{{ comment['status'] }}</span>
+    </div>
+    <p class="comment-body">{{ comment['body'] }}</p>
+    {% if comment['attachments'] %}
+      <div class="comment-attachments">
+        {% for file in comment['attachments'] %}
+          <a class="badge" href="/api/v1/apps/{{ app_id }}/files/{{ file['id'] }}">{{ file['filename'] }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if can_write %}
+      <div class="row">
+        <button type="button" class="button button-sm" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</button>
+        {% if can_moderate or comment['author_id'] == current_user()['id'] %}
+          <button type="button" class="button button-sm" data-comment-delete>{{ t('comments.delete') }}</button>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% for child in comments if child['parent_id'] == comment['id'] %}
+      {{ render_comment(child) }}
+    {% endfor %}
+  </article>
+{%- endmacro %}
+<section class="card stack comments-panel" data-comments-panel data-app-id="{{ app_id }}" data-target-type="{{ target_type }}" data-target-id="{{ target_id }}" data-can-write="{{ '1' if can_write else '0' }}" data-can-moderate="{{ '1' if can_moderate else '0' }}">
+  <h2>{{ t('comments.title') }}</h2>
+  {% if comments %}
+    <div class="comments-list">
+      {% for comment in comments if not comment['parent_id'] %}
+        {{ render_comment(comment) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">{{ t('comments.empty') }}</p>
+  {% endif %}
+  {% if can_write %}
+    <form class="form comment-composer" data-comment-form>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="comment-body-{{ app_id }}">{{ t('comments.add') }}</label>
+      <textarea id="comment-body-{{ app_id }}" name="body" required maxlength="4000"></textarea>
+      <label for="comment-file-{{ app_id }}">{{ t('comments.attachment') }}</label>
+      <input id="comment-file-{{ app_id }}" name="attachment" type="file">
+      <button class="button button-primary" type="submit">{{ t('comments.submit') }}</button>
+    </form>
+  {% endif %}
+</section>
+{%- endmacro %}

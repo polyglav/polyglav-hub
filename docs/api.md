@@ -182,6 +182,35 @@ App members with `app.read` can inspect read-only package health for an installe
 
 Reverse dependents are limited to catalog modules and app definitions plus the current app instance. Package and module lifecycle changes remain hub-level administrator operations.
 
+## Files
+
+Files are app-scoped, validated, stored locally under the data directory, and identified by UUID. API metadata omits storage paths. Uploads use multipart form data and enforce configured size and content-type validation.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/files` | List active files for the app |
+| POST | `/api/v1/apps/<app_id>/files` | Upload `file` with size, name, and content-type checks |
+| GET | `/api/v1/apps/<app_id>/files/<file_id>` | Download the file with a safe Content-Disposition header |
+| DELETE | `/api/v1/apps/<app_id>/files/<file_id>` | Soft delete file metadata and audit the action |
+
+Read endpoints require `content.read` and writes require `content.write`.
+
+## Comments
+
+Comments use registered active target handlers with existence, access, anchor validation, title, and URL hooks. Lists include author metadata and attachment summaries. Replies must match the parent target, mentions notify app members, and replies notify the parent author.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/comments?target_type=&target_id=` | List active comments and replies for a target |
+| POST | `/api/v1/apps/<app_id>/comments` | Create a comment or reply with opaque anchor, body, optional parent, and attachment IDs |
+| PATCH | `/api/v1/apps/<app_id>/comments/<comment_id>` | Edit the author's comment; owners and admins can moderate |
+| POST | `/api/v1/apps/<app_id>/comments/<comment_id>/resolve` | Resolve or reopen a thread with `resolved` boolean |
+| DELETE | `/api/v1/apps/<app_id>/comments/<comment_id>` | Soft delete the author's comment; owners and admins can moderate |
+| POST | `/api/v1/apps/<app_id>/comments/<comment_id>/attachments` | Attach an existing same-app file by `file_id` |
+| DELETE | `/api/v1/apps/<app_id>/comments/<comment_id>/attachments/<file_id>` | Detach a file from the comment |
+
+Comment writes require `comments.write`; reads require `content.read`. The reusable `comments_panel` macro renders threaded comments, status badges, attachment chips, and a composer.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.

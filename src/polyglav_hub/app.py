@@ -16,6 +16,7 @@ from .api.app_packages import app_packages_api
 from .api.app_settings import app_settings_api
 from .api.apps import apps_api
 from .api.auth import auth_api
+from .api.comments import comments_api
 from .api.dashboard import dashboard_api
 from .api.extensions import extensions_api
 from .api.files import files_api
@@ -112,6 +113,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(app_packages_api)
     app.register_blueprint(dashboard_api)
     app.register_blueprint(files_api)
+    app.register_blueprint(comments_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)
