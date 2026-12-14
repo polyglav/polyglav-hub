@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0
 
+- Added core service integration coverage.
 - Added safe app uninstall.
 - Added archive import and ID remapping.
 - Added archive export service.
