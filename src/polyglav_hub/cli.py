@@ -45,6 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
     search_subparsers = search.add_subparsers(dest="search_command")
     reindex = search_subparsers.add_parser("reindex", help="Rebuild search documents")
     reindex.add_argument("--app", default=None, help="App id")
+
+    trash = subparsers.add_parser("trash", help="Manage deleted items")
+    trash.add_argument("--config", default=None, help="Path to a TOML configuration file")
+    trash_subparsers = trash.add_subparsers(dest="trash_command")
+    purge = trash_subparsers.add_parser("purge", help="Permanently remove deleted items")
+    purge.add_argument("--app", required=True, help="App id")
+    purge.add_argument("--yes", action="store_true", help="Confirm permanent deletion")
     return parser
 
 
@@ -165,6 +172,38 @@ def _search(args: argparse.Namespace) -> int:
         connection.close()
 
 
+def _trash(args: argparse.Namespace) -> int:
+    from .app import create_app
+    from .config import load_config
+    from .db import connect, transaction
+    from .domain.trash import list_trash, purge_trash
+    from .migrations import apply_migrations
+
+    if args.trash_command is None:
+        print("Usage: polyglav-hub trash purge --app APP_ID --yes")
+        return 0
+    if not args.yes:
+        print("Pass --yes to confirm permanent purge")
+        return 1
+    config = load_config(args.config)
+    connection = connect(str(config["DATABASE"]))
+    try:
+        apply_migrations(connection)
+    finally:
+        connection.close()
+    application = create_app(config)
+    with application.app_context():
+        from .db import get_db
+
+        connection = get_db()
+        entries = list_trash(connection, args.app, limit=200)
+        for entry in entries:
+            with transaction(connection):
+                purge_trash(connection, args.app, entry["id"])
+        print(f"Purged {len(entries)} item(s)")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -179,4 +218,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _packages(args)
     if args.command == "search":
         return _search(args)
+    if args.command == "trash":
+        return _trash(args)
     return 2

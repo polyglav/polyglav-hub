@@ -138,7 +138,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_comment_target(target)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, `can_access(connection, app_id, target_id, user_id)`, `validate_anchor(connection, app_id, target_id, anchor)`, `title(connection, app_id, target_id)`, and `url(connection, app_id, target_id)`. Unknown or inactive targets are rejected.
 - `add_search_indexer(indexer)` registers an active search indexer callable or mapping with `collect(connection, app_id)` returning document mappings. Indexers are skipped when inactive.
 - `add_revision_handler(handler)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, optional `can_access(connection, app_id, target_id, user_id)`, and `restore(connection, revision)`.
-- `add_trash_handler(handler)` registers a trash handler.
+- `add_trash_handler(handler)` registers an active handler with `key`, `restore(connection, entry)`, and `purge(connection, entry)` callbacks.
 - `add_export_handler(handler)` registers a portability handler.
 - `add_tool(tool)` registers an agent tool.
 - `add_notification_channel(channel)` registers a delivery channel.

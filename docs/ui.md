@@ -134,7 +134,7 @@ Search is implemented in v0.5.0 with hub and app-scoped screens, app/global/conf
 
 ### Trash
 
-These surfaces arrive with the trash service in v0.5.0.
+Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, permanent purge confirmation, and administrator-only actions.
 
 - App-scoped Trash reachable from the app section overflow menu.
 - List of soft-deleted items with entity label, title, deletion time, restore action, and permanent purge action with confirmation.

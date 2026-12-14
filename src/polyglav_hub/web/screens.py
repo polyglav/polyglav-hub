@@ -11,6 +11,8 @@ from ..domain.apps import get_app
 from ..domain.search import clean_query, search_documents, web_search
 from ..domain.permissions import app_access
 from ..domain.apps import require_app
+from ..domain.trash import list_trash, purge_trash, restore_trash
+from ..auth import has_app_permission
 from ..errors import ApiError
 from .apps import load_web_app
 import re
@@ -203,3 +205,38 @@ def app_search(slug: str):
         results=results,
         web_results=web_results,
     )
+
+
+@web_screens.get("/a/<slug>/trash")
+@web_login_required
+def app_trash(slug: str):
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug)
+    return render_template(
+        "screens/trash.html",
+        app=app_data,
+        items=list_trash(connection, app_data["id"]),
+        can_manage=has_app_permission("app.settings.manage"),
+    )
+
+
+@web_screens.post("/a/<slug>/trash/<entry_id>/restore")
+@web_login_required
+def app_trash_restore(slug: str, entry_id: str):
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "app.settings.manage")
+    with transaction(connection):
+        restore_trash(connection, app_data["id"], entry_id)
+    flash("Item restored.", "success")
+    return redirect(f"/a/{slug}/trash")
+
+
+@web_screens.post("/a/<slug>/trash/<entry_id>/purge")
+@web_login_required
+def app_trash_purge(slug: str, entry_id: str):
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "app.settings.manage")
+    with transaction(connection):
+        purge_trash(connection, app_data["id"], entry_id)
+    flash("Item purged.", "success")
+    return redirect(f"/a/{slug}/trash")

@@ -359,6 +359,18 @@ Revisions are generic numbered snapshots for targets with active revision handle
 
 Read endpoints require `content.read`; writes require `content.write`. Unknown or inactive handlers return `422`, missing targets return `404`, and inaccessible targets return `403`.
 
+## Trash
+
+Trash entries reference active registered handlers and remain app scoped. Restore and purge invoke the registered handler in the current transaction.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/trash?limit=&offset=` | List soft-deleted entries newest first |
+| POST | `/api/v1/apps/<app_id>/trash/<entry_id>/restore` | Restore an entry through its active handler |
+| DELETE | `/api/v1/apps/<app_id>/trash/<entry_id>` | Permanently purge an entry through its active handler |
+
+Listing requires `app.read`; restore and purge require app administrator settings permission. Unknown or inactive handlers return `422`, and missing or cross-app entries return `404`. The app Trash screen is linked from the app overflow menu and exposes actions only to administrators.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

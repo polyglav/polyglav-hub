@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0
 
+- Added trash service and handlers.
 - Added revisions service and handlers.
 - Added search API and interface wiring.
 - Added search backend and indexer service.
