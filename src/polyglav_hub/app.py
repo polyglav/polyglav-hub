@@ -25,6 +25,7 @@ from .api.instance import instance_api
 from .api.invitations import invitations_api
 from .api.members import members_api
 from .api.notifications import notifications_api
+from .api.revisions import revisions_api
 from .api.search import search_api
 from .api.tokens import tokens_api
 from .auth import (
@@ -119,6 +120,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(comments_api)
     app.register_blueprint(notifications_api)
     app.register_blueprint(search_api)
+    app.register_blueprint(revisions_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)

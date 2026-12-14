@@ -346,6 +346,19 @@ Search is access-filtered per user. Global scope returns only documents from ins
 
 Queries are tokenized to safe terms before FTS matching. Snippets are plain text; UI highlighting escapes content and inserts `<mark>` around matched tokens. Results link only to local paths or HTTP(S) URLs.
 
+## Revisions
+
+Revisions are generic numbered snapshots for targets with active revision handlers. Recording requires target existence and optional access checks; restoring invokes the active handler.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/revisions?target_type=&target_id=&limit=&offset=` | List revisions newest first with pagination |
+| POST | `/api/v1/apps/<app_id>/revisions` | Record a snapshot with target type, target id, JSON data, and optional reason |
+| GET | `/api/v1/apps/<app_id>/revisions/<revision_id>` | Show one snapshot in app scope |
+| POST | `/api/v1/apps/<app_id>/revisions/<revision_id>/restore` | Restore a snapshot through its active handler |
+
+Read endpoints require `content.read`; writes require `content.write`. Unknown or inactive handlers return `422`, missing targets return `404`, and inaccessible targets return `403`.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:
