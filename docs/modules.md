@@ -218,7 +218,7 @@ An app export handler provides:
 - Snapshot remapping for cross-record identifiers.
 - File inclusion handled through kernel file metadata and hashes.
 
-Archive import validates limits and structure, verifies the app definition exists, rejects an already installed definition without overwriting data, verifies checksums, remaps IDs, rebuilds search, and records audit. Imported app instances start disabled or enabled according to the import request and kernel policy, never partially installed.
+Archive import validates limits, structure, definition key and exact version, dependencies, and not-installed state before writing. It verifies every checksum, writes files atomically with rollback cleanup, remaps core and hook IDs, maps users by email, rebuilds search, and audits. Imported app instances are fully enabled or fail without partial data. Portability handlers expose active `export` and `import_` hooks; import hooks receive the old-to-new file ID map and return ID mappings for core reference remapping.
 
 ## Testing Contract
 

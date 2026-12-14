@@ -246,5 +246,12 @@
   "trash.purge_confirm": "Permanently delete this item? This cannot be undone.",
   "trash.empty": "Trash is empty",
   "trash.empty_body": "Deleted items appear here when a module registers a trash handler.",
-  "app_settings.export_archive": "Export archive"
+  "app_settings.export_archive": "Export archive",
+  "apps.import": "Import archive",
+  "apps.import_title": "Import archive",
+  "apps.import_description": "Restore an exported app archive when its definition is not installed.",
+  "apps.import_hint": "Archives restore active app data. Secrets, sessions, tokens, notifications, invitations, audit logs, and trash are excluded. The definition version must match the installed package.",
+  "apps.archive_file": "App archive",
+  "apps.import_button": "Import archive",
+  "apps.cancel": "Cancel"
 }

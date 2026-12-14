@@ -90,13 +90,14 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 ### Apps
 
-- Header: title Apps, description, and primary Install app button linking to the catalog screen. Archive import arrives with portability services.
+- Header: title Apps, description, Import archive action, and primary Install app button linking to the catalog screen.
 - Section "Your apps" with count and a responsive card grid. Each installed accessible app card shows icon, name, description, role, package metadata, and opens the app landing route.
 - Section "Not available to you" lists installed apps the user cannot access as cards showing package and either Join for open apps or Request access for locked apps, with a pending indicator after request submission.
 - A Disabled apps section lists disabled apps the user can manage with a real Re-enable action.
 - Install app screen lists catalog app definitions with name, description, package, installed state, and Install action. Installing derives the app name and slug from the definition and creates at most one instance.
 - There is no blank-app creation form and no user-selected module or slug configuration.
-- Catalog screen lists installable definitions with package and diagnostic state. Archive import is deferred until portability services exist in v0.5.0.
+- Catalog screen lists installable definitions with package and diagnostic state.
+- Import archive screen uploads an archive and explains exclusions, definition-version matching, and installed-definition conflicts.
 
 ### App Landing And Sidebar
 

@@ -54,6 +54,7 @@ polyglav-hub packages sync
 polyglav-hub search reindex [--app APP_ID]
 polyglav-hub trash purge --app APP_ID --yes
 polyglav-hub export --app APP_ID --out ARCHIVE.zip
+polyglav-hub import ARCHIVE.zip --owner USER_EMAIL
 
 pytest tests/path_to_feature
 pytest -q

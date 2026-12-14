@@ -381,6 +381,16 @@ Archive export requires `app.export`, is bound to an installed app definition, a
 
 The web General settings screen exposes the same archive download. Operators can use `polyglav-hub export --app APP_ID --out ARCHIVE.zip`.
 
+## Archive Import
+
+Archive import restores active app data when the packaged definition is available, compatible, not installed, and matches the archived definition key and version exactly. Name, slug, and dependencies come from the catalog definition; there is no slug override.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/apps/import` | Upload `file` multipart archive and restore an app instance |
+
+Import validates archive size, uncompressed limits, duplicate/path traversal entries, required sections, file metadata and SHA-256 hashes, and exact definition version. Files are written atomically and removed on failure. Memberships and user references map by email; missing users are reported in `unresolved_users`. Core comments, attachments, revisions, anchors, snapshot data, access requests, settings, visibility, and extension ID mappings are remapped to new UUIDs. Search is rebuilt and the import is audited. The web `/apps/import` screen and `polyglav-hub import ARCHIVE.zip --owner USER_EMAIL` use the same service.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

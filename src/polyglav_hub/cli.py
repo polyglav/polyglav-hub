@@ -58,6 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--app", required=True, help="App id")
     export.add_argument("--out", required=True, help="Archive path or - for stdout")
     export.add_argument("--config", default=None, help="Path to a TOML configuration file")
+
+    import_archive = subparsers.add_parser("import", help="Import an app archive")
+    import_archive.add_argument("archive", help="Path to an app archive")
+    import_archive.add_argument("--owner", required=True, help="Email of the owner user")
+    import_archive.add_argument("--config", default=None, help="Path to a TOML configuration file")
     return parser
 
 
@@ -239,6 +244,46 @@ def _export(args: argparse.Namespace) -> int:
     return 0
 
 
+def _import(args: argparse.Namespace) -> int:
+    from .app import create_app
+    from .config import load_config
+    from .db import connect, transaction
+    from .domain.portability import import_app_archive
+    from .domain.users import get_user_by_email
+    from .migrations import apply_migrations
+
+    config = load_config(args.config)
+    connection = connect(str(config["DATABASE"]))
+    try:
+        apply_migrations(connection)
+    finally:
+        connection.close()
+    application = create_app(config)
+    with application.app_context():
+        from .db import get_db
+        from .errors import ApiError
+
+        connection = get_db()
+        owner = get_user_by_email(connection, args.owner)
+        if owner is None:
+            print("Owner user not found")
+            return 1
+        archive = Path(args.archive).read_bytes()
+        try:
+            with transaction(connection):
+                result = import_app_archive(
+                    connection,
+                    archive,
+                    owner_id=owner["id"],
+                    data_dir=config["DATA_DIR"],
+                )
+        except ApiError as error:
+            print(f"Import failed: {error.message}")
+            return 1
+        print(f"Imported {result['app']['slug']}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -257,4 +302,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _trash(args)
     if args.command == "export":
         return _export(args)
+    if args.command == "import":
+        return _import(args)
     return 2

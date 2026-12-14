@@ -129,7 +129,7 @@ def test_export_archive_contents_exclusions_hooks_and_permissions(
     raw = archive.decode("latin-1", errors="ignore")
     for forbidden in ("audit-only", "notification-only", "invite-secret@example.com", "Trash only", "password_hash"):
         assert forbidden not in raw
-    assert data["visibility"] == [{"email": "other@example.com", "visible": 0}]
+    assert data["visibility"] == [{"email": "other@example.com", "visible": False}]
     registry.set_active_checker(lambda key: False)
     with app.app_context():
         without_hooks = export_app_archive(db, app_row["id"], data_dir=app.config["DATA_DIR"])

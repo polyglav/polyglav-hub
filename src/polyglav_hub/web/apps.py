@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from flask import Blueprint, flash, g, redirect, render_template, request
+from flask import Blueprint, current_app, flash, g, redirect, render_template, request
 
 from ..auth import client_ip, current_user, user_agent
 from ..db import get_db, transaction
 from ..domain.access_requests import list_user_access_requests, request_app_access
+from ..domain.portability import import_app_archive
 from ..domain.apps import (
     get_app,
     install_from_catalog,
@@ -20,6 +21,7 @@ from ..domain.permissions import app_access, require_permission
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
 from ..extensions.dependencies import catalog_definitions
+from ..errors import ApiError as WebApiError
 from . import web_login_required
 
 web_apps = Blueprint("web_apps", __name__)
@@ -263,3 +265,50 @@ def enable(app_id: str):
         )
     flash(f"Enabled {app_data['name']}.", "success")
     return redirect(f"/a/{app_data['slug']}")
+
+
+@web_apps.get("/apps/import")
+@web_login_required
+def import_page():
+    return render_template("apps/import.html")
+
+
+@web_apps.post("/apps/import")
+@web_login_required
+def import_submit():
+    user = current_user()
+    assert user is not None
+    upload = request.files.get("file")
+    if upload is None:
+        flash("Archive file is required.", "error")
+        return redirect("/apps/import")
+    payload = upload.stream.read(int(current_app.config.get("MAX_ARCHIVE_BYTES", 50 * 1024 * 1024)) + 1)
+    connection = get_db()
+    try:
+        with transaction(connection):
+            result = import_app_archive(
+                connection,
+                payload,
+                owner_id=user["id"],
+                data_dir=current_app.config["DATA_DIR"],
+            )
+            write_audit(
+                connection,
+                user["id"],
+                "app.imported",
+                "app",
+                result["app"]["id"],
+                app_id=result["app"]["id"],
+                details={
+                    "definition_key": result["app"]["definition_key"],
+                    "files": result["files"],
+                    "comments": result["comments"],
+                },
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    except WebApiError as error:
+        flash(error.message, "error")
+        return redirect("/apps/import")
+    flash(f"Imported {result['app']['name']}.", "success")
+    return redirect(f"/a/{result['app']['slug']}")
