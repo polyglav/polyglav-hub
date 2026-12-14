@@ -24,6 +24,7 @@ from .api.health import root_bp
 from .api.instance import instance_api
 from .api.invitations import invitations_api
 from .api.members import members_api
+from .api.notifications import notifications_api
 from .api.tokens import tokens_api
 from .auth import (
     current_app_instance,
@@ -114,6 +115,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(dashboard_api)
     app.register_blueprint(files_api)
     app.register_blueprint(comments_api)
+    app.register_blueprint(notifications_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)

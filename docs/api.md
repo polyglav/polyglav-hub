@@ -211,6 +211,19 @@ Comments use registered active target handlers with existence, access, anchor va
 
 Comment writes require `comments.write`; reads require `content.read`. The reusable `comments_panel` macro renders threaded comments, status badges, attachment chips, and a composer.
 
+## Notifications
+
+Notifications are user-scoped inbox rows with optional app context. Creation suppresses self-notifications, deduplicates by actor, type, app, entity, and window, and dispatches only active registered delivery channels in isolation.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/notifications` | List the current user's notifications with `app_id`, `unread`, `limit`, and `offset` filters plus totals |
+| GET | `/api/v1/notifications/unread-count` | Return unread count with optional `app_id` |
+| POST | `/api/v1/notifications/<notification_id>/read` | Mark one owned notification read |
+| POST | `/api/v1/notifications/read-all` | Mark all owned unread notifications read with optional `app_id` |
+
+All endpoints require authentication. A notification owned by another user is reported as `404 not_found`.
+
 ## API Tokens
 
 Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the `pgh_` marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is `*`. Expired or revoked tokens are rejected with `401 unauthorized`.
