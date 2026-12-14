@@ -39,6 +39,12 @@ def build_parser() -> argparse.ArgumentParser:
         "sync",
         help="Discover packages, sync the catalog, and apply package migrations",
     )
+
+    search = subparsers.add_parser("search", help="Manage search indexes")
+    search.add_argument("--config", default=None, help="Path to a TOML configuration file")
+    search_subparsers = search.add_subparsers(dest="search_command")
+    reindex = search_subparsers.add_parser("reindex", help="Rebuild search documents")
+    reindex.add_argument("--app", default=None, help="App id")
     return parser
 
 
@@ -132,6 +138,33 @@ def _packages(args: argparse.Namespace) -> int:
         connection.close()
 
 
+def _search(args: argparse.Namespace) -> int:
+    from .config import load_config
+    from .db import connect, transaction
+    from .migrations import apply_migrations
+    from .domain.search import reindex_app
+
+    config = load_config(args.config)
+    if args.search_command is None:
+        print("Usage: polyglav-hub search reindex [--app APP_ID]")
+        return 0
+    connection = connect(str(config["DATABASE"]))
+    try:
+        apply_migrations(connection)
+        rows = connection.execute(
+            "SELECT id, slug FROM apps WHERE disabled_at IS NULL ORDER BY id"
+        ).fetchall()
+        if args.app:
+            rows = [row for row in rows if row["id"] == args.app]
+        for row in rows:
+            with transaction(connection):
+                count = reindex_app(connection, row["id"])
+            print(f"{row['slug']}: {count} document(s)")
+        return 0
+    finally:
+        connection.close()
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -144,4 +177,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _db(args)
     if args.command == "packages":
         return _packages(args)
+    if args.command == "search":
+        return _search(args)
     return 2

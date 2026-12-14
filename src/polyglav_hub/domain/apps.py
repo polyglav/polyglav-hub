@@ -268,6 +268,9 @@ def install_app(
         app_id,
         dict(definition.get("depends_on") or {}),
     )
+    from .search import refresh_app_search_document
+
+    refresh_app_search_document(connection, app_id)
     return app_dict(row) or {}
 
 
@@ -574,6 +577,9 @@ def update_app(
             body="Description or join policy was updated.",
             url=f"/a/{row['slug']}",
         )
+    from .search import refresh_app_search_document
+
+    refresh_app_search_document(connection, app_id)
     return app_dict(get_app(connection, app_id)) or {}
 
 def disable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> dict[str, Any]:
@@ -592,6 +598,9 @@ def disable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> d
             body="An administrator disabled this app. Existing data is preserved.",
             url="/apps",
         )
+        from .search import refresh_app_search_document
+
+        refresh_app_search_document(connection, app_id)
     return app_dict(require_app(connection, app_id, include_disabled=True)) or {}
 
 
@@ -610,6 +619,9 @@ def enable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> di
             f"{row['name']} was enabled",
             url=f"/a/{row['slug']}",
         )
+        from .search import refresh_app_search_document
+
+        refresh_app_search_document(connection, app_id)
     updated = app_dict(require_app(connection, app_id)) or {}
     updated["disabled"] = False
     return updated

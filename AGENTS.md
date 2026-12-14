@@ -51,6 +51,7 @@ polyglav-hub db upgrade
 polyglav-hub db status
 polyglav-hub serve --host 127.0.0.1 --port 8080
 polyglav-hub packages sync
+polyglav-hub search reindex [--app APP_ID]
 
 pytest tests/path_to_feature
 pytest -q

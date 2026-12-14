@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0
 
+- Added search backend and indexer service.
 - Added notification event wiring.
 - Added notification inbox and header integration.
 - Added notification service and delivery interface.
