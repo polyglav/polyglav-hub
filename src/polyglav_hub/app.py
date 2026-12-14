@@ -30,6 +30,7 @@ from .api.revisions import revisions_api
 from .api.search import search_api
 from .api.tokens import tokens_api
 from .api.trash import trash_api
+from .api.uninstall import uninstall_api
 from .auth import (
     current_app_instance,
     current_membership,
@@ -125,6 +126,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(revisions_api)
     app.register_blueprint(trash_api)
     app.register_blueprint(portability_api)
+    app.register_blueprint(uninstall_api)
     app.register_blueprint(members_api)
     app.register_blueprint(extensions_api)
     app.register_blueprint(web_auth)

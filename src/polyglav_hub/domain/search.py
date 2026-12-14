@@ -381,3 +381,7 @@ def web_search(
             }
         )
     return results
+
+
+def delete_app_documents(connection: sqlite3.Connection, app_id: str) -> None:
+    _backend.delete_app(connection, app_id)

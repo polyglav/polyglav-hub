@@ -253,5 +253,11 @@
   "apps.import_hint": "Archives restore active app data. Secrets, sessions, tokens, notifications, invitations, audit logs, and trash are excluded. The definition version must match the installed package.",
   "apps.archive_file": "App archive",
   "apps.import_button": "Import archive",
-  "apps.cancel": "Cancel"
+  "apps.cancel": "Cancel",
+  "app_settings.uninstall_title": "Uninstall app",
+  "app_settings.uninstall_hint": "Export and download an archive first. Uninstall removes this app and its data from the hub; the packaged definition remains available for installation or archive import.",
+  "app_settings.uninstall_confirm": "Uninstall this app and remove its data?",
+  "app_settings.confirm_slug": "Type the app slug to confirm",
+  "app_settings.archive_confirmed": "I have exported and saved an archive of this app.",
+  "app_settings.uninstall": "Uninstall app"
 }

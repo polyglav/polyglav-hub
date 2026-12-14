@@ -69,5 +69,16 @@
       <input type="hidden" name="action" value="disable">
       <button class="button button-danger" type="submit">{{ t('app_settings.disable') }}</button>
     </form>
+    {% if can('app.delete') %}
+      <h3>{{ t('app_settings.uninstall_title') }}</h3>
+      <p class="muted">{{ t('app_settings.uninstall_hint') }}</p>
+      <form class="form" method="post" action="/a/{{ app['slug'] }}/settings" data-confirm="{{ t('app_settings.uninstall_confirm') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="uninstall">
+        <div class="field"><label for="confirm_slug">{{ t('app_settings.confirm_slug') }}</label><input class="input" id="confirm_slug" name="confirm_slug" type="text" required placeholder="{{ app['slug'] }}"></div>
+        <label class="row"><input name="archive_confirmed" type="checkbox" value="1" required><span>{{ t('app_settings.archive_confirmed') }}</span></label>
+        <button class="button button-danger" type="submit">{{ t('app_settings.uninstall') }}</button>
+      </form>
+    {% endif %}
   </section>
 {% endblock %}

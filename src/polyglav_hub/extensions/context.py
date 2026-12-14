@@ -17,6 +17,7 @@ CONTRIBUTION_KINDS = (
     "tools",
     "widgets",
     "settings_panels",
+    "uninstall_handlers",
 )
 
 
@@ -276,6 +277,9 @@ class ExtensionContext:
 
     def add_widget(self, widget: Any, *, key: str | None = None) -> None:
         self._add("widgets", widget, key)
+
+    def add_uninstall_handler(self, handler: Any, *, key: str | None = None) -> None:
+        self._add("uninstall_handlers", handler, key)
 
     def add_settings_panel(self, panel: Any, *, key: str | None = None) -> None:
         self._add("settings_panels", panel, key)

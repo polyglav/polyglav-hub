@@ -391,6 +391,16 @@ Archive import restores active app data when the packaged definition is availabl
 
 Import validates archive size, uncompressed limits, duplicate/path traversal entries, required sections, file metadata and SHA-256 hashes, and exact definition version. Files are written atomically and removed on failure. Memberships and user references map by email; missing users are reported in `unresolved_users`. Core comments, attachments, revisions, anchors, snapshot data, access requests, settings, visibility, and extension ID mappings are remapped to new UUIDs. Search is rebuilt and the import is audited. The web `/apps/import` screen and `polyglav-hub import ARCHIVE.zip --owner USER_EMAIL` use the same service.
 
+## Safe App Uninstall
+
+Uninstall is owner-only (`app.delete`) and separate from archive export. It requires both the exact app slug and an explicit `archive_confirmed: true` acknowledgement. Uninstall runs active registered cleanup hooks, removes kernel app rows including comments, revisions, trash, notifications, settings, access state, files metadata, and search documents, then deletes file blobs after the transaction commits. The package definition remains in the catalog for later install or archive import.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/apps/<app_id>/uninstall` | Validate slug and archive acknowledgement, run cleanup hooks, and remove the installed app |
+
+Missing or mismatched confirmation returns `422 validation_error`. Cleanup hook errors return `502 upstream_error` and roll back. The web General danger zone exposes the same form only to owners.
+
 ## Resource Conventions
 
 Planned resource endpoints follow these conventions:

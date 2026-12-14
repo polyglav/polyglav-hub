@@ -135,6 +135,7 @@ Enabled package entry points receive a context object with explicit registration
 - `add_component(name, provider)` registers reusable module UI primitives such as editor controls. Components use globally unique names, while slot providers use unique per-slot keys and render in registration order.
 - `add_widget(provider)` registers a home widget metadata mapping with `key`, `title`, `description`, `icon`, `default_span`, and optional `render`. Widgets are listed only while their owning package is active.
 - `add_settings_panel(panel)` registers an instance or app settings panel.
+- `add_uninstall_handler(handler)` registers an active handler mapping with `key` and `cleanup(connection, app_id)`. It runs inside the uninstall transaction before kernel app rows are removed.
 - `add_comment_target(target)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, `can_access(connection, app_id, target_id, user_id)`, `validate_anchor(connection, app_id, target_id, anchor)`, `title(connection, app_id, target_id)`, and `url(connection, app_id, target_id)`. Unknown or inactive targets are rejected.
 - `add_search_indexer(indexer)` registers an active search indexer callable or mapping with `collect(connection, app_id)` returning document mappings. Indexers are skipped when inactive.
 - `add_revision_handler(handler)` registers an active target handler with `key`, `exists(connection, app_id, target_id)`, optional `can_access(connection, app_id, target_id, user_id)`, and `restore(connection, revision)`.

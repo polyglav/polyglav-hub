@@ -7,6 +7,7 @@ from ..db import get_db, transaction
 from ..domain.app_settings import get_app_settings, set_app_settings
 from ..domain.apps import disable_app, update_app
 from ..domain.portability import export_app_archive
+from ..domain.uninstall import remove_file_blobs, uninstall_app
 from ..domain.audit import write_audit
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
@@ -71,11 +72,36 @@ def settings_submit(slug: str):
     user = current_user()
     assert user is not None
     connection = get_db()
-    app_data, _membership = load_web_app(connection, slug, "app.settings.manage")
+    action = str(request.form.get("action") or "save").strip()
+    app_data, _membership = load_web_app(
+        connection, slug, "app.delete" if action == "uninstall" else "app.settings.manage"
+    )
     definition = get_app_definition(connection, str(app_data["definition_key"]))
     _settings_values, declared = get_app_settings(connection, app_data["id"])
-    action = str(request.form.get("action") or "save").strip()
     try:
+        if action == "uninstall":
+            with transaction(connection):
+                result = uninstall_app(
+                    connection,
+                    app_data["id"],
+                    user["id"],
+                    confirm_slug=request.form.get("confirm_slug"),
+                    archive_confirmed=request.form.get("archive_confirmed") == "1",
+                )
+                write_audit(
+                    connection,
+                    user["id"],
+                    "app.uninstalled",
+                    "app",
+                    app_data["id"],
+                    app_id=app_data["id"],
+                    details={"slug": app_data["slug"]},
+                    ip_address=client_ip(),
+                    user_agent=user_agent(),
+                )
+            remove_file_blobs(current_app.config["DATA_DIR"], result["storage_paths"])
+            flash(f"Uninstalled {app_data['name']}.", "success")
+            return redirect("/apps")
         if action == "disable":
             with transaction(connection):
                 disable_app(connection, app_data["id"], user["id"])
