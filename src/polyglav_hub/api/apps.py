@@ -73,6 +73,7 @@ def update(app_id: str) -> tuple[Response, int]:
             app_id,
             description=payload.get("description") if "description" in payload else None,
             join_policy=payload.get("join_policy") if "join_policy" in payload else None,
+            actor_id=user["id"],
         )
         write_audit(
             connection,

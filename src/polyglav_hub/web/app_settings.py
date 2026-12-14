@@ -97,6 +97,7 @@ def settings_submit(slug: str):
                 app_data["id"],
                 description=request.form.get("description"),
                 join_policy=request.form.get("join_policy"),
+                actor_id=user["id"],
             )
             effective, _ = set_app_settings(
                 connection, app_data["id"], updates, actor_id=user["id"]

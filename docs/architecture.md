@@ -230,7 +230,7 @@ Comments are generic rows tied to a registered target type and id plus an opaque
 
 ### Notifications
 
-Notifications are an in-app inbox with unread counts, read and unread filters, app links, and optional delivery channels. The initial delivery implementation is in-app only. Email is a future module behind the delivery interface. Deduplication uses actor, entity, and type within a short window and never notifies the author about their own action.
+Notifications are an in-app inbox with unread counts, read and unread filters, app links, and optional delivery channels. The initial delivery implementation is in-app only. Email is a future module behind the delivery interface. Deduplication uses actor, app, entity, and type within a short window and never notifies the author about their own action. Invitation acceptance, access requests and decisions, membership changes, and app setting or lifecycle changes notify affected app users.
 
 ### Files
 

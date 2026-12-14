@@ -5,6 +5,8 @@ from typing import Any
 
 from ..errors import ApiError
 from .apps import get_membership, require_app
+from .notifications import create_notification
+from .users import get_user
 from .clock import new_id, now_iso
 
 
@@ -81,6 +83,24 @@ def request_app_access(
         """,
         (request_id, app_id, user_id, clean_message, now),
     )
+    requester = get_user(connection, user_id)
+    managers = connection.execute(
+        "SELECT user_id FROM memberships WHERE app_id = ? AND role IN ('owner', 'admin') ORDER BY user_id",
+        (app_id,),
+    ).fetchall()
+    for manager in managers:
+        create_notification(
+            connection,
+            manager["user_id"],
+            "access_request.created",
+            f"Access request for {app_row['name']}",
+            body=f"{requester['display_name']} ({requester['email']}) requested access.",
+            url=f"/a/{app_row['slug']}/access?tab=requests",
+            app_id=app_id,
+            actor_id=user_id,
+            entity_type="app_access_request",
+            entity_id=request_id,
+        )
     return access_request_dict(get_access_request_row(connection, request_id)) or {}
 
 
@@ -162,6 +182,19 @@ def approve_access_request(
         """,
         (now, actor_id, request_id),
     )
+    app_row = require_app(connection, app_id)
+    create_notification(
+        connection,
+        row["user_id"],
+        "access_request.approved",
+        f"Access approved for {app_row['name']}",
+        body="You are now a member of this app.",
+        url=f"/a/{app_row['slug']}",
+        app_id=app_id,
+        actor_id=actor_id,
+        entity_type="app_access_request",
+        entity_id=request_id,
+    )
     return access_request_dict(get_access_request_row(connection, request_id)) or {}
 
 
@@ -171,7 +204,7 @@ def deny_access_request(
     request_id: str,
     actor_id: str,
 ) -> dict[str, Any]:
-    _require_pending_request(connection, app_id, request_id)
+    row = _require_pending_request(connection, app_id, request_id)
     now = now_iso()
     connection.execute(
         """
@@ -180,6 +213,18 @@ def deny_access_request(
         WHERE id = ?
         """,
         (now, actor_id, request_id),
+    )
+    app_row = require_app(connection, app_id)
+    create_notification(
+        connection,
+        row["user_id"],
+        "access_request.denied",
+        f"Access request denied for {app_row['name']}",
+        url="/apps",
+        app_id=app_id,
+        actor_id=actor_id,
+        entity_type="app_access_request",
+        entity_id=request_id,
     )
     return access_request_dict(get_access_request_row(connection, request_id)) or {}
 

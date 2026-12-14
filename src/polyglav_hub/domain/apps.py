@@ -450,18 +450,112 @@ def join_open_app(connection: sqlite3.Connection, app_id: str, user_id: str) -> 
     return app_dict(row) or {}
 
 
+def _notify(
+    connection: sqlite3.Connection,
+    user_id: str,
+    notification_type: str,
+    title: str,
+    *,
+    app_id: str,
+    actor_id: str,
+    body: str = "",
+    url: str = "",
+    entity_type: str = "app",
+    entity_id: str | None = None,
+) -> None:
+    from .notifications import create_notification
+
+    create_notification(
+        connection,
+        user_id,
+        notification_type,
+        title,
+        body=body,
+        url=url,
+        app_id=app_id,
+        actor_id=actor_id,
+        entity_type=entity_type,
+        entity_id=entity_id or app_id,
+    )
+
+
+def _notify_managers(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    notification_type: str,
+    title: str,
+    *,
+    body: str = "",
+    url: str = "",
+    entity_type: str = "app",
+    entity_id: str | None = None,
+) -> None:
+    rows = connection.execute(
+        "SELECT user_id FROM memberships WHERE app_id = ? AND role IN ('owner', 'admin') ORDER BY user_id",
+        (app_id,),
+    ).fetchall()
+    for row in rows:
+        _notify(
+            connection,
+            row["user_id"],
+            notification_type,
+            title,
+            app_id=app_id,
+            actor_id=actor_id,
+            body=body,
+            url=url,
+            entity_type=entity_type,
+            entity_id=entity_id,
+        )
+
+
+def _notify_members(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    notification_type: str,
+    title: str,
+    *,
+    body: str = "",
+    url: str = "",
+    entity_type: str = "app",
+    entity_id: str | None = None,
+) -> None:
+    rows = connection.execute(
+        "SELECT user_id FROM memberships WHERE app_id = ? ORDER BY user_id", (app_id,)
+    ).fetchall()
+    for row in rows:
+        _notify(
+            connection,
+            row["user_id"],
+            notification_type,
+            title,
+            app_id=app_id,
+            actor_id=actor_id,
+            body=body,
+            url=url,
+            entity_type=entity_type,
+            entity_id=entity_id,
+        )
+
+
 def update_app(
     connection: sqlite3.Connection,
     app_id: str,
     *,
     description: Any = None,
     join_policy: Any = None,
+    actor_id: str | None = None,
 ) -> dict[str, Any]:
     row = require_app(connection, app_id)
     clean_description = (
         row["description"] if description is None else validate_description(description)
     )
     clean_policy = row["join_policy"] if join_policy is None else validate_join_policy(join_policy)
+    changed = (
+        clean_description != row["description"] or clean_policy != row["join_policy"]
+    )
     connection.execute(
         """
         UPDATE apps
@@ -470,6 +564,16 @@ def update_app(
         """,
         (clean_description, clean_policy, now_iso(), app_id),
     )
+    if changed:
+        _notify_members(
+            connection,
+            app_id,
+            actor_id or str(row["owner_id"]),
+            "app.updated",
+            f"App settings changed for {row['name']}",
+            body="Description or join policy was updated.",
+            url=f"/a/{row['slug']}",
+        )
     return app_dict(get_app(connection, app_id)) or {}
 
 def disable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> dict[str, Any]:
@@ -478,6 +582,15 @@ def disable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> d
         connection.execute(
             "UPDATE apps SET disabled_at = ?, disabled_by = ?, updated_at = ? WHERE id = ?",
             (now_iso(), actor_id, now_iso(), app_id),
+        )
+        _notify_members(
+            connection,
+            app_id,
+            actor_id,
+            "app.disabled",
+            f"{row['name']} was disabled",
+            body="An administrator disabled this app. Existing data is preserved.",
+            url="/apps",
         )
     return app_dict(require_app(connection, app_id, include_disabled=True)) or {}
 
@@ -488,6 +601,14 @@ def enable_app(connection: sqlite3.Connection, app_id: str, actor_id: str) -> di
         connection.execute(
             "UPDATE apps SET disabled_at = NULL, disabled_by = NULL, updated_at = ? WHERE id = ?",
             (now_iso(), app_id),
+        )
+        _notify_members(
+            connection,
+            app_id,
+            actor_id,
+            "app.enabled",
+            f"{row['name']} was enabled",
+            url=f"/a/{row['slug']}",
         )
     updated = app_dict(require_app(connection, app_id)) or {}
     updated["disabled"] = False
@@ -577,6 +698,19 @@ def update_member_role(
         "UPDATE memberships SET role = ?, updated_at = ? WHERE app_id = ? AND user_id = ?",
         (clean_role, now_iso(), app_id, user_id),
     )
+    app_row = require_app(connection, app_id)
+    _notify(
+        connection,
+        user_id,
+        "membership.role_updated",
+        f"Your role in {app_row['name']} changed",
+        app_id=app_id,
+        actor_id=actor_id,
+        body=f"Your role is now {clean_role}.",
+        url=f"/a/{app_row['slug']}",
+        entity_type="membership",
+        entity_id=user_id,
+    )
     return member_dict(_member_row(connection, app_id, user_id)) or {}
 
 
@@ -603,6 +737,18 @@ def remove_member(
         "DELETE FROM memberships WHERE app_id = ? AND user_id = ?",
         (app_id, user_id),
     )
+    app_row = require_app(connection, app_id)
+    _notify(
+        connection,
+        user_id,
+        "membership.removed",
+        f"You were removed from {app_row['name']}",
+        app_id=app_id,
+        actor_id=actor_id,
+        url="/apps",
+        entity_type="membership",
+        entity_id=user_id,
+    )
     return member_dict(target) or {}
 
 
@@ -616,5 +762,16 @@ def leave_app(connection: sqlite3.Connection, app_id: str, user_id: str) -> dict
     connection.execute(
         "DELETE FROM memberships WHERE app_id = ? AND user_id = ?",
         (app_id, user_id),
+    )
+    app_row = require_app(connection, app_id)
+    _notify_managers(
+        connection,
+        app_id,
+        user_id,
+        "membership.left",
+        f"A member left {app_row['name']}",
+        url=f"/a/{app_row['slug']}/access?tab=people",
+        entity_type="membership",
+        entity_id=user_id,
     )
     return {"ok": True, "app_id": app_id}

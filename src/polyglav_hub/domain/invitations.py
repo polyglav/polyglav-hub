@@ -278,6 +278,21 @@ def accept_invitation(
     membership = get_membership(connection, row["app_id"], user_id)
     app_data = app_dict(app_row) or {}
     app_data["role"] = row["role"]
+    if row["invited_by"] and row["invited_by"] != user_id:
+        from .notifications import create_notification
+
+        create_notification(
+            connection,
+            row["invited_by"],
+            "invitation.accepted",
+            f"Invitation accepted for {app_row['name']}",
+            body=f"{user['display_name']} ({user['email']}) accepted the invitation.",
+            url=f"/a/{app_row['slug']}/access?tab=people",
+            app_id=row["app_id"],
+            actor_id=user_id,
+            entity_type="invitation",
+            entity_id=row["id"],
+        )
     return {
         "app": app_data,
         "membership": membership_dict(membership) or {},
