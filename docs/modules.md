@@ -1,6 +1,6 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces. v0.5.0 adds active contracts for comment targets, notification channels, search indexers, revision handlers, trash handlers, portability hooks, and uninstall cleanup handlers.
 
 ## Concepts
 

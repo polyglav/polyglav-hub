@@ -138,6 +138,54 @@ def form_csrf(html: str) -> str:
     return match.group(1)
 
 
+def multipart_json(
+    client: Client,
+    path: str,
+    fields: dict[str, str],
+    filename: str,
+    content: bytes,
+    csrf: str,
+) -> tuple[int, dict[str, Any]]:
+    boundary = "----polyglav-smoke-boundary"
+    chunks: list[bytes] = []
+    for name, value in fields.items():
+        chunks.append(
+            f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+        )
+    chunks.append(
+        (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
+            f'filename="{filename}"\r\nContent-Type: application/zip\r\n\r\n'
+        ).encode()
+    )
+    chunks.append(content)
+    chunks.append(f"\r\n--{boundary}--\r\n".encode())
+    request = urllib.request.Request(
+        f"{client.base_url}{path}",
+        data=b"".join(chunks),
+        headers={
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+            "X-CSRF-Token": csrf,
+        },
+        method="POST",
+    )
+    try:
+        with client.opener.open(request, timeout=10.0) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        return error.code, json.loads(error.read().decode("utf-8", errors="replace"))
+
+
+def request_bytes(client: Client, method: str, path: str, csrf: str | None = None) -> tuple[int, bytes, dict[str, str]]:
+    headers = {"X-CSRF-Token": csrf} if csrf else {}
+    request = urllib.request.Request(f"{client.base_url}{path}", headers=headers, method=method)
+    try:
+        with client.opener.open(request, timeout=10.0) as response:
+            return response.status, response.read(), dict(response.headers)
+    except urllib.error.HTTPError as error:
+        return error.code, error.read(), dict(error.headers)
+
+
 def write_smoke_packages(root: Path) -> Path:
     packages = root / "packages"
     module = packages / "smoke-module"
@@ -200,7 +248,32 @@ def write_smoke_packages(root: Path) -> Path:
         encoding="utf-8",
     )
     (app / "entry.py").write_text(
-        "def register(context):\n    context.add_tool({'key': 'smoke.app_tool'})\n",
+        "def register(context):\n"
+        "    context.add_tool({'key': 'smoke.app_tool'})\n"
+        "    context.add_comment_target({\n"
+        "        'key': 'smoke.comment',\n"
+        "        'exists': lambda connection, app_id, target_id: target_id == 'doc-1',\n"
+        "        'can_access': lambda connection, app_id, target_id, user_id: True,\n"
+        "        'validate_anchor': lambda connection, app_id, target_id, anchor: anchor,\n"
+        "        'title': lambda connection, app_id, target_id: 'Smoke target',\n"
+        "        'url': lambda connection, app_id, target_id: '/a/smoke-app',\n"
+        "    })\n"
+        "    context.add_revision_handler({\n"
+        "        'key': 'smoke.doc',\n"
+        "        'exists': lambda connection, app_id, target_id: target_id == 'doc-1',\n"
+        "        'restore': lambda connection, revision: {'restored': True},\n"
+        "    })\n"
+        "    context.add_trash_handler({\n"
+        "        'key': 'smoke.doc',\n"
+        "        'restore': lambda connection, entry: None,\n"
+        "        'purge': lambda connection, entry: None,\n"
+        "    })\n"
+        "    context.add_export_handler({\n"
+        "        'key': 'smoke.data',\n"
+        "        'export': lambda connection, app_id: {'items': [1]},\n"
+        "        'import_': lambda connection, app_id, payload, file_ids: {},\n"
+        "    })\n"
+        "    context.add_uninstall_handler({'key': 'smoke.cleanup', 'cleanup': lambda connection, app_id: None})\n",
         encoding="utf-8",
     )
     return packages
@@ -526,6 +599,110 @@ def run_smoke() -> int:
             if code != 200 or "Sign in" not in denied_html:
                 raise RuntimeError("Web logout did not end the browser session")
             print("PASS web shell, apps, settings, access, packages, profile, and logout")
+
+            requested = second.post(
+                f"/api/v1/apps/{app_id}/access-requests",
+                {"message": "Smoke access"},
+                csrf=second_csrf,
+            )
+            if requested[0] != 201:
+                raise RuntimeError(f"Access request failed: {requested}")
+            request_id = requested[1]["data"]["access_request"]["id"]
+            approved = client.post(
+                f"/api/v1/apps/{app_id}/access-requests/{request_id}/approve",
+                {},
+                csrf=csrf,
+            )
+            if approved[0] != 200:
+                raise RuntimeError(f"Access approval failed: {approved}")
+            uploaded = multipart_json(
+                client,
+                f"/api/v1/apps/{app_id}/files",
+                {},
+                "smoke.txt",
+                b"smoke attachment",
+                csrf,
+            )
+            if uploaded[0] != 201 or not uploaded[1].get("data", {}).get("file", {}).get("id"):
+                raise RuntimeError(f"File upload failed: {uploaded}")
+            file_id = uploaded[1]["data"]["file"]["id"]
+            comment = client.post(
+                f"/api/v1/apps/{app_id}/comments",
+                {
+                    "target_type": "smoke.comment",
+                    "target_id": "doc-1",
+                    "body": "Mention @second@example.com",
+                    "attachment_ids": [file_id],
+                },
+                csrf=csrf,
+            )
+            if comment[0] != 201:
+                raise RuntimeError(f"Comment creation failed: {comment}")
+            inbox = second.get("/api/v1/notifications")
+            if inbox[0] != 200 or inbox[1].get("data", {}).get("unread_count", 0) < 1:
+                raise RuntimeError(f"Notification delivery failed: {inbox}")
+            notice_id = inbox[1]["data"]["notifications"][0]["id"]
+            marked = second.post(f"/api/v1/notifications/{notice_id}/read", {}, csrf=second_csrf)
+            if marked[0] != 200:
+                raise RuntimeError(f"Notification read failed: {marked}")
+            revision = client.post(
+                f"/api/v1/apps/{app_id}/revisions",
+                {
+                    "target_type": "smoke.doc",
+                    "target_id": "doc-1",
+                    "data": {"title": "Smoke"},
+                    "reason": "smoke",
+                },
+                csrf=csrf,
+            )
+            if revision[0] != 201:
+                raise RuntimeError(f"Revision creation failed: {revision}")
+            search = client.get("/api/v1/search?q=Smoke&scope=global")
+            if search[0] != 200 or not search[1].get("data", {}).get("results"):
+                raise RuntimeError(f"Search failed: {search}")
+            trash = client.get(f"/api/v1/apps/{app_id}/trash")
+            if trash[0] != 200:
+                raise RuntimeError(f"Trash listing failed: {trash}")
+            code, archive_bytes, archive_headers = request_bytes(
+                client, "GET", f"/api/v1/apps/{app_id}/export"
+            )
+            if code != 200 or not archive_bytes.startswith(b"PK"):
+                raise RuntimeError(f"Archive export failed: {code} {archive_headers}")
+            uninstalled = client.post(
+                f"/api/v1/apps/{app_id}/uninstall",
+                {"confirm_slug": "smoke-app", "archive_confirmed": True},
+                csrf=csrf,
+            )
+            if uninstalled[0] != 200:
+                raise RuntimeError(f"Uninstall failed: {uninstalled}")
+            if client.get(f"/api/v1/apps/{app_id}")[0] != 404:
+                raise RuntimeError("Uninstalled app remained accessible")
+            imported = multipart_json(
+                client,
+                "/api/v1/apps/import",
+                {},
+                "smoke-export.zip",
+                archive_bytes,
+                csrf,
+            )
+            if imported[0] != 201 or imported[1].get("data", {}).get("app", {}).get("slug") != "smoke-app":
+                raise RuntimeError(f"Archive import failed: {imported}")
+            new_app_id = imported[1]["data"]["app"]["id"]
+            if new_app_id == app_id:
+                raise RuntimeError("Archive import reused the old app identifier")
+            imported_files = client.get(f"/api/v1/apps/{new_app_id}/files")
+            if imported_files[0] != 200 or len(imported_files[1].get("data", {}).get("files", [])) != 1:
+                raise RuntimeError(f"Imported files missing: {imported_files}")
+            new_file_id = imported_files[1]["data"]["files"][0]["id"]
+            code, file_bytes, _headers = request_bytes(
+                client, "GET", f"/api/v1/apps/{new_app_id}/files/{new_file_id}"
+            )
+            if code != 200 or file_bytes != b"smoke attachment":
+                raise RuntimeError(f"Imported file download failed: {code}")
+            post_search = client.get("/api/v1/search?q=Smoke&scope=global")
+            if post_search[0] != 200 or not post_search[1].get("data", {}).get("results"):
+                raise RuntimeError(f"Search after import failed: {post_search}")
+            print("PASS files, comments, notifications, revisions, search, trash, export, uninstall, and import")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:

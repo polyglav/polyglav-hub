@@ -1,6 +1,6 @@
 # API
 
-Status: API envelopes plus identity, installed apps, access, extension packages and modules, app definitions and installation, declared app settings, app visibility and enablement, app package diagnostics, dashboard layouts, and invitation preview are implemented. v0.4.0 adds the browser shell and web form flows on these services. Core service and product module endpoints arrive with their work packages.
+Status: v0.5.0 implements API envelopes, identity, installed apps, access, extension runtime and catalog, settings, visibility, package diagnostics, dashboard layouts, invitation preview, files, comments, notifications, search, revisions, trash, archive export/import, and safe app uninstall. Product module and app endpoints arrive with their work packages.
 
 ## Base Path
 

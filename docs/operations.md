@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.4.0. API services and browser shells for identity, app catalog installation, app settings and access, dashboard layouts, package diagnostics, profile, and hub settings are available. Later work packages add core module services, notifications, search, trash, portability, agent features, and the product demo.
+Status: operational guidance for v0.5.0. Identity, app catalog and shell, core service modules, notifications, access-filtered search, revisions, trash, archive export/import, safe uninstall, and the browser workflows are available. Later work packages add Blocks, Pages, Databases, Chat, the Polyglav app, and the product demo.
 
 ## Configuration
 

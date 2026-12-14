@@ -2,8 +2,9 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.5.0
+## v0.5.0 - 2026-12-14
 
+- Added core service smoke coverage.
 - Added core service integration coverage.
 - Added safe app uninstall.
 - Added archive import and ID remapping.

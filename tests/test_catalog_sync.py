@@ -27,7 +27,7 @@ def _manifest(key: str, kind: str, component: str, version: str = "1.0.0", **ext
         "name": key.title(),
         "version": version,
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.5.0",
+        "kernel_version": ">=0.3.0,<0.6.0",
         "entry": "entry.py:register",
         **extra,
     }

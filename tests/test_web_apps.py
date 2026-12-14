@@ -103,7 +103,7 @@ def test_apps_index_catalog_install_and_no_create_routes(
     assert 'href="/apps/catalog"' in html
     assert "Not available to you" in html
     assert 'href="/apps/new"' not in html
-    for path in ("/apps/new", "/apps/browse", "/apps/import"):
+    for path in ("/apps/new", "/apps/browse"):
         assert client.get(path).status_code == 404
     catalog = client.get("/apps/catalog").get_data(as_text=True)
     assert "Pages" in catalog

@@ -69,7 +69,7 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-v0.4.0 includes the API services from v0.3.0 plus web sign-in and registration, invitation acceptance, the hub Home dashboard, app catalog installation, app shell navigation and slots, declared app settings, access management and access requests, read-only package diagnostics, profile, and hub administration. Notifications, search, trash, and archive import/export screens arrive with the core service modules. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
+v0.5.0 includes the v0.4.0 API and browser shell plus files, threaded comments with attachments, notifications and inbox, access-filtered search, revisions, trash, archive export/import, and safe app uninstall. Product module packages and the Polyglav app arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 

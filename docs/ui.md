@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. Core services add the notification inbox and header integration; search, trash, and archive screens arrive with their services.
+Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. Assistant surfaces arrive with the chat module.
 
 ## Visual Language
 

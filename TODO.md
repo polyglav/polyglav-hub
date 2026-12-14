@@ -2,19 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Core Service Modules
-
-- [ ] Add generic comments with target validation, threads, replies, mentions, resolution, and file attachments.
-- [ ] Add files with validated storage and metadata.
-- [ ] Add notifications with an inbox and delivery interface.
-- [ ] Add local and global search with indexers and optional web search.
-- [ ] Add revisions and trash handlers.
-- [ ] Add app archive export and import with ID remapping, file verification, and installed-definition conflict checks.
-- [ ] Add notifications inbox, recent popover, and unread filters wired to the notification service.
-- [ ] Add hub and app-scoped search screens with safe result highlighting and configured web scope.
-- [ ] Add app trash screen with restore and purge actions from registered handlers.
-- [ ] Add archive import screen and app General archive/import or safe uninstall controls with portability checks.
-
 ## Blocks And Pages Modules And Pages App
 
 - [ ] Add the separate Blocks package with generic block tables, block types, ordering, services, and drag-and-drop editor UI primitives reusable by any app.
