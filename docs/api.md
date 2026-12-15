@@ -488,3 +488,6 @@ Apps depending on Pages can manage tree pages and per-app page kinds. Reads requ
 
 
 `POST /api/v1/apps/<app_id>/pages/<page_id>/snapshot` records a coalesced page snapshot by default; pass `coalesce: false` for a distinct entry. `GET /api/v1/apps/<app_id>/pages/<page_id>/history` lists page revisions. Core revision restore endpoints apply the registered page handler.
+
+
+`DELETE /api/v1/apps/<app_id>/pages/<page_id>` soft-deletes the page subtree into app Trash. Restore and purge use the core trash endpoints with the registered `pages.page` handler.

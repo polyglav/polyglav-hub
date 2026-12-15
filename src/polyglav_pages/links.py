@@ -131,3 +131,17 @@ def page_container_handler() -> dict[str, Any]:
         "can_access": can_access,
         "on_blocks_changed": changed,
     }
+
+
+def rebuild_all_page_links(connection: sqlite3.Connection, app_id: str) -> None:
+    connection.execute("DELETE FROM page_links WHERE app_id = ?", (app_id,))
+    rows = connection.execute(
+        """
+        SELECT DISTINCT container_id FROM blocks
+        WHERE app_id = ? AND container_type = 'pages.page' AND type = 'page_link'
+          AND deleted_at IS NULL
+        """,
+        (app_id,),
+    ).fetchall()
+    for row in rows:
+        sync_page_links(connection, app_id, str(row["container_id"]))

@@ -277,3 +277,6 @@ Pages registers comment targets `pages.page` and `pages.block` with existence, m
 
 
 Pages registers the `pages.page` revision handler. Snapshots contain page metadata, ordered blocks, and derived page links. Autosave snapshots coalesce for the same actor and reason within a short window; explicit snapshots create numbered history entries. Restoring saves a recoverable pre-restore snapshot, replaces active blocks, and rebuilds links.
+
+
+Pages registers the `pages.page` trash handler. Deleting a page soft-deletes its recursive subtree, its active blocks, and affected page links in one trash entry. Restoring recovers subtree pages, the blocks removed with that action, and rebuilt links. Admin purge permanently removes only entries in the trashed subtree and leaves other apps untouched.

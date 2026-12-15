@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added page trash integration.
 - Added page revisions and restore.
 - Added page and block comment targets.
 - Added page links and backlinks.

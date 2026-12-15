@@ -4,12 +4,14 @@ from polyglav_pages.api import pages_api
 from polyglav_pages.links import page_container_handler, validate_page_link
 from polyglav_pages.targets import block_target_handler, page_target_handler
 from polyglav_pages.revisions import page_revision_handler
+from polyglav_pages.trash import page_trash_handler
 
 
 def register(context) -> None:
     context.add_blueprint(pages_api)
     context.add_block_container(page_container_handler(), key="pages.page")
     context.add_revision_handler(page_revision_handler(), key="pages.page")
+    context.add_trash_handler(page_trash_handler(), key="pages.page")
     context.add_comment_target(page_target_handler(), key="pages.page")
     context.add_comment_target(block_target_handler(), key="pages.block")
     context.add_block_type(
