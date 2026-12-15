@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added Blocks module database migrations and services.
 - Added module template namespace loading.
 - Added bundled Blocks and Pages module distribution.
 Newest first. Each version groups code and behavior changes.

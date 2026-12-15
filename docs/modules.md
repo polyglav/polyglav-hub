@@ -258,3 +258,8 @@ Fixture packages live under tests fixtures as separate module and app packages t
 ## Package Template Namespaces
 
 Package entries call `add_template_namespace(namespace, directory)` to expose reusable templates under `<namespace>/...`. The loader includes only templates belonging to packages active in the current hub state and rejects traversal outside the registered directory.
+
+
+## Blocks Module
+
+The Blocks module owns generic block rows keyed by app, container type, container id, ordered position, JSON properties, and soft deletion. `add_block_type` registers available types and optional validators; `add_block_container` registers existence, access, and change hooks. Built-in types cover headings, paragraphs, lists, todos, quotes, code, callouts, dividers, files, and images. File and image blocks validate app-scoped file references.

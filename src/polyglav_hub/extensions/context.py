@@ -19,6 +19,8 @@ CONTRIBUTION_KINDS = (
     "widgets",
     "settings_panels",
     "uninstall_handlers",
+    "block_types",
+    "block_containers",
 )
 
 
@@ -324,6 +326,12 @@ class ExtensionContext:
 
     def add_widget(self, widget: Any, *, key: str | None = None) -> None:
         self._add("widgets", widget, key)
+
+    def add_block_type(self, block_type: Any, *, key: str | None = None) -> None:
+        self._add("block_types", block_type, key)
+
+    def add_block_container(self, handler: Any, *, key: str | None = None) -> None:
+        self._add("block_containers", handler, key)
 
     def add_uninstall_handler(self, handler: Any, *, key: str | None = None) -> None:
         self._add("uninstall_handlers", handler, key)
