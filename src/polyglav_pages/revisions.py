@@ -230,6 +230,9 @@ def restore_page_revision(
     if isinstance(blocks, list):
         _restore_blocks(connection, app_id, page_id, actor_id, blocks)
     sync_page_links(connection, app_id, page_id)
+    from .indexing import index_page
+
+    index_page(connection, app_id, page_id)
     return {
         "page": page_dict(require_page(connection, app_id, page_id)) or {},
         "blocks": _page_blocks(connection, app_id, page_id),

@@ -259,3 +259,6 @@ Audit rows record security and admin actions with actor, action, entity, entity 
 ## Future Apps
 
 Future apps are documented in `VISION.md`. They must use the extension contract without kernel edits. They own explicit tables or JSON documents with schema metadata, reuse module tables and UI through versioned dependencies, use registered comment targets, search indexers, revision and trash handlers, and agent tools.
+
+
+Pages module tools (`pages.search`, `pages.get`, `pages.create`, `pages.update`, `pages.create_block`, `pages.update_block`) receive connection, app id, user id, and request id from the kernel. Arguments are bounded and validated, and permissions are checked before service calls.

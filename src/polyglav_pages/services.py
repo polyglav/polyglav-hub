@@ -382,6 +382,9 @@ def create_page(
             now,
         ),
     )
+    from .indexing import index_page
+
+    index_page(connection, app_id, page_id)
     return page_dict(require_page(connection, app_id, page_id)) or {}
 
 
@@ -429,6 +432,9 @@ def update_page(
             app_id,
         ),
     )
+    from .indexing import index_page
+
+    index_page(connection, app_id, page_id)
     return page_dict(require_page(connection, app_id, page_id)) or {}
 
 

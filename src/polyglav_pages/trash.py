@@ -38,6 +38,9 @@ def delete_page(
         (now, actor_id, now, app_id, *page_ids),
     )
     rebuild_all_page_links(connection, app_id)
+    from .indexing import reindex_pages
+
+    reindex_pages(connection, app_id)
     entry = add_trash_entry(
         connection,
         app_id,
@@ -75,6 +78,9 @@ def restore_page_trash(connection: sqlite3.Connection, entry: dict[str, Any]) ->
             (now_iso(), app_id, *page_ids, deleted_at),
         )
     rebuild_all_page_links(connection, app_id)
+    from .indexing import reindex_pages
+
+    reindex_pages(connection, app_id)
 
 
 def purge_page_trash(connection: sqlite3.Connection, entry: dict[str, Any]) -> None:
@@ -103,6 +109,9 @@ def purge_page_trash(connection: sqlite3.Connection, entry: dict[str, Any]) -> N
         (app_id, *page_ids),
     )
     rebuild_all_page_links(connection, app_id)
+    from .indexing import reindex_pages
+
+    reindex_pages(connection, app_id)
 
 
 def page_trash_handler() -> dict[str, Any]:

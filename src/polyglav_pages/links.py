@@ -123,6 +123,9 @@ def page_container_handler() -> dict[str, Any]:
 
     def changed(connection: sqlite3.Connection, app_id: str, page_id: str) -> None:
         sync_page_links(connection, app_id, page_id)
+        from .indexing import index_page
+
+        index_page(connection, app_id, page_id)
 
     return {
         "key": "pages.page",
