@@ -263,3 +263,8 @@ Package entries call `add_template_namespace(namespace, directory)` to expose re
 ## Blocks Module
 
 The Blocks module owns generic block rows keyed by app, container type, container id, ordered position, JSON properties, and soft deletion. `add_block_type` registers available types and optional validators; `add_block_container` registers existence, access, and change hooks. Built-in types cover headings, paragraphs, lists, todos, quotes, code, callouts, dividers, files, and images. File and image blocks validate app-scoped file references.
+
+
+## Pages Module
+
+Pages owns page-kind schemas, nested page trees, and page links. Page metadata is validated against each app's page kind fields. Moves reject self-parenting and cycles, and subtree helpers list descendants for recursive operations. The module's default page kind is the structural `document` kind, created on demand without seeded content.
