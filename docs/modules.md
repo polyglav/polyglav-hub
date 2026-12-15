@@ -271,3 +271,6 @@ Pages owns page-kind schemas, nested page trees, and page links. Page metadata i
 
 
 Pages registers the `pages.page` block container and the `page_link` block type. Active page_link blocks rebuild derived page links on every create, update, delete, or reorder. Backlink queries join only active source and target pages in the same app, while soft-deleted blocks remove their links and remain recoverable as block history.
+
+
+Pages registers comment targets `pages.page` and `pages.block` with existence, membership access, anchor validation, title, and route hooks. Page anchors may reference an active block on that page; block anchors are empty. Threads, attachments, mentions, and notifications use the core comments service.

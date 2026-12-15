@@ -2,11 +2,14 @@ from __future__ import annotations
 
 from polyglav_pages.api import pages_api
 from polyglav_pages.links import page_container_handler, validate_page_link
+from polyglav_pages.targets import block_target_handler, page_target_handler
 
 
 def register(context) -> None:
     context.add_blueprint(pages_api)
     context.add_block_container(page_container_handler(), key="pages.page")
+    context.add_comment_target(page_target_handler(), key="pages.page")
+    context.add_comment_target(block_target_handler(), key="pages.block")
     context.add_block_type(
         {
             "key": "page_link",

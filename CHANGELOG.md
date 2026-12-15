@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added page and block comment targets.
 - Added page links and backlinks.
 - Added Blocks module editor UI primitives.
 - Added Pages module API and page kinds endpoints.
