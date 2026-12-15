@@ -465,3 +465,20 @@ Any app depending on the Blocks module can list active block types and read or m
 | PATCH | `/api/v1/apps/<app_id>/blocks/item/<block_id>` | Update block type, text, or properties |
 | DELETE | `/api/v1/apps/<app_id>/blocks/item/<block_id>` | Soft-delete a block |
 | POST | `/api/v1/apps/<app_id>/blocks/<container_type>/<container_id>/reorder` | Atomically reorder all active blocks |
+
+
+## Pages and Page Kinds
+
+Apps depending on Pages can manage tree pages and per-app page kinds. Reads require `content.read`; tree mutations require `content.write`; kind management requires `app.settings.manage`. Page metadata is validated against the selected kind schema. Invalid moves and cycles return `409 conflict`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/pages` | List active pages |
+| POST | `/api/v1/apps/<app_id>/pages` | Create a page |
+| GET | `/api/v1/apps/<app_id>/pages/<page_id>` | Read a page |
+| PATCH | `/api/v1/apps/<app_id>/pages/<page_id>` | Update title, icon, kind, metadata, or parent |
+| POST | `/api/v1/apps/<app_id>/pages/<page_id>/move` | Move a page in the tree |
+| POST | `/api/v1/apps/<app_id>/pages/reorder` | Reorder sibling pages |
+| GET | `/api/v1/apps/<app_id>/page-kinds` | List page kinds |
+| POST | `/api/v1/apps/<app_id>/page-kinds` | Create a page kind |
+| PATCH | `/api/v1/apps/<app_id>/page-kinds/<kind_key>` | Update a page kind schema |
