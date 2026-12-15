@@ -1,0 +1,26 @@
+{
+  "key": "pages",
+  "name": "Pages",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.6.0,<1.0",
+  "description": "Nested pages, page kinds, links, backlinks, comments, history, trash, search, and portability on Blocks.",
+  "icon": "note",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "modules": [
+    {
+      "key": "pages",
+      "name": "Pages",
+      "version": "0.1.0",
+      "description": "Page tree and page semantics module.",
+      "capabilities": [
+        "pages",
+        "backlinks"
+      ],
+      "depends_on": {
+        "blocks": ">=0.1.0"
+      }
+    }
+  ]
+}

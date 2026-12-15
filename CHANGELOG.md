@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.6.0
+
+- Added bundled Blocks and Pages module distribution.
 Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0 - 2026-12-14

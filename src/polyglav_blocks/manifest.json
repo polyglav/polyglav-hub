@@ -1,0 +1,24 @@
+{
+  "key": "blocks",
+  "name": "Blocks",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.6.0,<1.0",
+  "description": "Shared block content module with generic tables, block types, services, and reusable editor UI.",
+  "icon": "layers",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "modules": [
+    {
+      "key": "blocks",
+      "name": "Blocks",
+      "version": "0.1.0",
+      "description": "Generic block content storage and editor primitives.",
+      "capabilities": [
+        "blocks",
+        "editor"
+      ],
+      "depends_on": {}
+    }
+  ]
+}

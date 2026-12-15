@@ -197,7 +197,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.6.0",
+                "kernel_version": ">=0.3.0,<0.7.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -228,7 +228,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.6.0",
+                "kernel_version": ">=0.3.0,<0.7.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
