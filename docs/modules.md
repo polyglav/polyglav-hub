@@ -274,3 +274,6 @@ Pages registers the `pages.page` block container and the `page_link` block type.
 
 
 Pages registers comment targets `pages.page` and `pages.block` with existence, membership access, anchor validation, title, and route hooks. Page anchors may reference an active block on that page; block anchors are empty. Threads, attachments, mentions, and notifications use the core comments service.
+
+
+Pages registers the `pages.page` revision handler. Snapshots contain page metadata, ordered blocks, and derived page links. Autosave snapshots coalesce for the same actor and reason within a short window; explicit snapshots create numbered history entries. Restoring saves a recoverable pre-restore snapshot, replaces active blocks, and rebuilds links.

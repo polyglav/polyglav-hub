@@ -485,3 +485,6 @@ Apps depending on Pages can manage tree pages and per-app page kinds. Reads requ
 
 
 `GET /api/v1/apps/<app_id>/pages/<page_id>/backlinks` lists active source pages and block ids linking to the target page.
+
+
+`POST /api/v1/apps/<app_id>/pages/<page_id>/snapshot` records a coalesced page snapshot by default; pass `coalesce: false` for a distinct entry. `GET /api/v1/apps/<app_id>/pages/<page_id>/history` lists page revisions. Core revision restore endpoints apply the registered page handler.
