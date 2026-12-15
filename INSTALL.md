@@ -69,7 +69,7 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-v0.5.0 includes the v0.4.0 API and browser shell plus files, threaded comments with attachments, notifications and inbox, access-filtered search, revisions, trash, archive export/import, and safe app uninstall. Product module packages and the Polyglav app arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
+v0.6.0 includes the v0.5.0 services plus bundled Blocks and Pages module packages with reusable block storage, editor primitives, page trees and kinds, links, comments, history, trash, search, tools, portability, and uninstall cleanup. The Pages app and other product packages arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 

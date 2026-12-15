@@ -4,6 +4,7 @@ import http.cookiejar
 import json
 import os
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -237,7 +238,11 @@ def write_smoke_packages(root: Path) -> Path:
                         "name": "Smoke App",
                         "version": "2.0.0",
                         "join_policy": "open",
-                        "depends_on": {"smoke-module": ">=1.0.0,<2.0.0"},
+                        "depends_on": {
+                            "smoke-module": ">=1.0.0,<2.0.0",
+                            "blocks": ">=0.1.0",
+                            "pages": ">=0.1.0",
+                        },
                         "settings": {
                             "show_header": {"type": "boolean", "default": True}
                         },
@@ -317,8 +322,11 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
             env,
         )
-        if "Synced 2 package(s)" not in sync.stdout:
-            raise RuntimeError("Package catalog sync did not report both packages")
+        if "Synced 4 package(s)" not in sync.stdout:
+            raise RuntimeError("Package catalog sync did not report smoke and bundled module packages")
+        for bundle in ("blocks", "pages"):
+            if f"  {bundle}\n" not in sync.stdout:
+                raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
         print("PASS package catalog sync")
 
         port = free_port()
@@ -626,6 +634,131 @@ def run_smoke() -> int:
             if uploaded[0] != 201 or not uploaded[1].get("data", {}).get("file", {}).get("id"):
                 raise RuntimeError(f"File upload failed: {uploaded}")
             file_id = uploaded[1]["data"]["file"]["id"]
+            base_app = f"/api/v1/apps/{app_id}"
+            block_types = client.get(base_app + "/block-types")
+            if block_types[0] != 200 or not any(
+                item["key"] == "page_link" for item in block_types[1]["data"]["block_types"]
+            ):
+                raise RuntimeError(f"Bundled Blocks/Pages block types missing: {block_types}")
+            kind = client.post(
+                base_app + "/page-kinds",
+                {
+                    "key": "spec",
+                    "name": "Spec",
+                    "schema": {
+                        "fields": [
+                            {"key": "status", "type": "string", "required": True}
+                        ]
+                    },
+                },
+                csrf=csrf,
+            )
+            if kind[0] != 201:
+                raise RuntimeError(f"Page kind creation failed: {kind}")
+            root_page = client.post(
+                base_app + "/pages",
+                {"title": "Smoke page", "kind": "spec", "metadata": {"status": "draft"}},
+                csrf=csrf,
+            )
+            if root_page[0] != 201:
+                raise RuntimeError(f"Root page creation failed: {root_page}")
+            root_page_id = root_page[1]["data"]["page"]["id"]
+            child_page = client.post(
+                base_app + "/pages",
+                {"title": "Smoke child", "parent_id": root_page_id},
+                csrf=csrf,
+            )
+            if child_page[0] != 201:
+                raise RuntimeError(f"Child page creation failed: {child_page}")
+            child_page_id = child_page[1]["data"]["page"]["id"]
+            blocks_path = base_app + f"/blocks/pages.page/{root_page_id}"
+            created_blocks = []
+            for payload in (
+                {"type": "heading", "text": "Smoke heading", "properties": {"level": 1}},
+                {"type": "task", "text": "Smoke task", "properties": {"checked": False}},
+                {"type": "image", "text": "", "properties": {"file_id": file_id}},
+                {"type": "page_link", "text": "", "properties": {"page_id": child_page_id}},
+            ):
+                created = client.post(blocks_path, payload, csrf=csrf)
+                if created[0] != 201:
+                    raise RuntimeError(f"Block creation failed: {created}")
+                created_blocks.append(created[1]["data"]["block"])
+            reordered = client.post(
+                blocks_path + "/reorder",
+                {"block_ids": list(reversed([item["id"] for item in created_blocks]))},
+                csrf=csrf,
+            )
+            if reordered[0] != 200:
+                raise RuntimeError(f"Block reorder failed: {reordered}")
+            task_block = next(item for item in created_blocks if item["type"] == "task")
+            checked = client.request(
+                "PATCH",
+                base_app + f"/blocks/item/{task_block['id']}",
+                {"properties": {"checked": True}},
+                csrf=csrf,
+            )
+            if checked[0] != 200 or checked[1]["data"]["block"]["properties"]["checked"] is not True:
+                raise RuntimeError(f"Task toggle failed: {checked}")
+            backlinks = client.get(base_app + f"/pages/{child_page_id}/backlinks")
+            if backlinks[0] != 200 or not backlinks[1]["data"]["backlinks"]:
+                raise RuntimeError(f"Backlinks failed: {backlinks}")
+            snapshot = client.post(
+                base_app + f"/pages/{root_page_id}/snapshot",
+                {"coalesce": False, "reason": "smoke"},
+                csrf=csrf,
+            )
+            if snapshot[0] != 201:
+                raise RuntimeError(f"Page snapshot failed: {snapshot}")
+            snapshot_id = snapshot[1]["data"]["revision"]["id"]
+            renamed = client.request(
+                "PATCH",
+                base_app + f"/pages/{root_page_id}",
+                {"title": "Smoke page renamed"},
+                csrf=csrf,
+            )
+            if renamed[0] != 200:
+                raise RuntimeError(f"Page rename failed: {renamed}")
+            restored_revision = client.post(
+                base_app + f"/revisions/{snapshot_id}/restore", {}, csrf=csrf
+            )
+            if restored_revision[0] != 200:
+                raise RuntimeError(f"Page restore failed: {restored_revision}")
+            restored_page = client.get(base_app + f"/pages/{root_page_id}")
+            history = client.get(base_app + f"/pages/{root_page_id}/history")
+            if (
+                restored_page[0] != 200
+                or restored_page[1]["data"]["page"]["title"] != "Smoke page"
+                or history[0] != 200
+                or len(history[1]["data"]["revisions"]) < 2
+            ):
+                raise RuntimeError(f"Page history restore failed: {restored_page} {history}")
+            current_blocks = client.get(blocks_path)
+            if current_blocks[0] != 200 or not current_blocks[1]["data"]["blocks"]:
+                raise RuntimeError(f"Restored page blocks missing: {current_blocks}")
+            current_block_id = current_blocks[1]["data"]["blocks"][0]["id"]
+            removed_page = client.request(
+                "DELETE", base_app + f"/pages/{child_page_id}", csrf=csrf
+            )
+            if removed_page[0] != 200:
+                raise RuntimeError(f"Page trash delete failed: {removed_page}")
+            page_trash_id = removed_page[1]["data"]["trash_entry"]["id"]
+            restored_trash = client.post(
+                base_app + f"/trash/{page_trash_id}/restore", {}, csrf=csrf
+            )
+            if restored_trash[0] != 200:
+                raise RuntimeError(f"Page trash restore failed: {restored_trash}")
+            page_comment = client.post(
+                base_app + "/comments",
+                {
+                    "target_type": "pages.page",
+                    "target_id": root_page_id,
+                    "anchor": {"block_id": current_block_id},
+                    "body": "Page mention @second@example.com",
+                },
+                csrf=csrf,
+            )
+            if page_comment[0] != 201:
+                raise RuntimeError(f"Page comment failed: {page_comment}")
             comment = client.post(
                 f"/api/v1/apps/{app_id}/comments",
                 {
@@ -677,6 +810,16 @@ def run_smoke() -> int:
                 raise RuntimeError(f"Uninstall failed: {uninstalled}")
             if client.get(f"/api/v1/apps/{app_id}")[0] != 404:
                 raise RuntimeError("Uninstalled app remained accessible")
+            check_db = sqlite3.connect(database)
+            try:
+                for table in ("blocks", "pages", "page_kinds", "page_links"):
+                    remaining = check_db.execute(
+                        f"SELECT COUNT(*) FROM {table} WHERE app_id = ?", (app_id,)
+                    ).fetchone()[0]
+                    if remaining:
+                        raise RuntimeError(f"Uninstall left {table} rows")
+            finally:
+                check_db.close()
             imported = multipart_json(
                 client,
                 "/api/v1/apps/import",
@@ -702,7 +845,47 @@ def run_smoke() -> int:
             post_search = client.get("/api/v1/search?q=Smoke&scope=global")
             if post_search[0] != 200 or not post_search[1].get("data", {}).get("results"):
                 raise RuntimeError(f"Search after import failed: {post_search}")
-            print("PASS files, comments, notifications, revisions, search, trash, export, uninstall, and import")
+            imported_pages = client.get(f"/api/v1/apps/{new_app_id}/pages")
+            if imported_pages[0] != 200 or len(imported_pages[1]["data"]["pages"]) != 2:
+                raise RuntimeError(f"Imported pages missing: {imported_pages}")
+            imported_root = next(
+                item for item in imported_pages[1]["data"]["pages"]
+                if item["title"] == "Smoke page"
+            )
+            imported_child = next(
+                item for item in imported_pages[1]["data"]["pages"]
+                if item["title"] == "Smoke child"
+            )
+            if imported_root["id"] == root_page_id or imported_child["parent_id"] != imported_root["id"]:
+                raise RuntimeError(f"Imported page ids were not remapped: {imported_pages}")
+            imported_blocks = client.get(
+                f"/api/v1/apps/{new_app_id}/blocks/pages.page/{imported_root['id']}"
+            )
+            if imported_blocks[0] != 200 or len(imported_blocks[1]["data"]["blocks"]) != 4:
+                raise RuntimeError(f"Imported page blocks missing: {imported_blocks}")
+            imported_image = next(
+                item for item in imported_blocks[1]["data"]["blocks"] if item["type"] == "image"
+            )
+            imported_link = next(
+                item for item in imported_blocks[1]["data"]["blocks"] if item["type"] == "page_link"
+            )
+            if (
+                imported_image["properties"]["file_id"] == file_id
+                or imported_image["properties"]["file_id"] != new_file_id
+                or imported_link["properties"]["page_id"] != imported_child["id"]
+            ):
+                raise RuntimeError(f"Imported block references were not remapped: {imported_blocks}")
+            imported_backlinks = client.get(
+                f"/api/v1/apps/{new_app_id}/pages/{imported_child['id']}/backlinks"
+            )
+            if imported_backlinks[0] != 200 or not imported_backlinks[1]["data"]["backlinks"]:
+                raise RuntimeError(f"Imported backlinks missing: {imported_backlinks}")
+            imported_history = client.get(
+                f"/api/v1/apps/{new_app_id}/pages/{imported_root['id']}/history"
+            )
+            if imported_history[0] != 200 or not imported_history[1]["data"]["revisions"]:
+                raise RuntimeError(f"Imported page history missing: {imported_history}")
+            print("PASS files, comments, notifications, revisions, search, trash, export, uninstall, import, and pages modules")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:

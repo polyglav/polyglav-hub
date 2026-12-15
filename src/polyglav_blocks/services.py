@@ -51,13 +51,21 @@ def _registry():
 
 def block_types() -> list[dict[str, Any]]:
     registry = _registry()
-    return [
-        dict(item["value"])
-        for item in sorted(
-            registry.active_contributions("block_types"),
-            key=lambda entry: str(entry["value"].get("position", 999)),
+    result = []
+    for item in sorted(
+        registry.active_contributions("block_types"),
+        key=lambda entry: int(entry["value"].get("position", 999)),
+    ):
+        value = item["value"]
+        result.append(
+            {
+                "key": str(value.get("key") or item["key"]),
+                "label": str(value.get("label") or item["key"]),
+                "position": int(value.get("position", 999)),
+                "builtin": bool(value.get("builtin", False)),
+            }
         )
-    ]
+    return result
 
 
 def _type_definition(block_type: str) -> dict[str, Any]:

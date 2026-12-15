@@ -1,6 +1,6 @@
 # API
 
-Status: v0.5.0 implements API envelopes, identity, installed apps, access, extension runtime and catalog, settings, visibility, package diagnostics, dashboard layouts, invitation preview, files, comments, notifications, search, revisions, trash, archive export/import, and safe app uninstall. Product module and app endpoints arrive with their work packages.
+Status: v0.6.0 implements the v0.5.0 API plus active Blocks and Pages module endpoints for block types, blocks, pages, page kinds, backlinks, page snapshots, and history. The Pages app package and its browser routes arrive with v0.7.0.
 
 ## Base Path
 

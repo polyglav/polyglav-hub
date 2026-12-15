@@ -1,7 +1,8 @@
 # Changelog
 
-## v0.6.0
+## v0.6.0 - 2026-12-16
 
+- Added Blocks and Pages module smoke coverage.
 - Updated comment panel for replies and editing.
 - Added page portability and uninstall hooks.
 - Added page search indexing and tools.

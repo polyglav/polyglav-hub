@@ -2,11 +2,8 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Blocks And Pages Modules And Pages App
+## Pages App
 
-- [ ] Add the separate Blocks package with generic block tables, block types, ordering, services, and drag-and-drop editor UI primitives reusable by any app.
-- [ ] Add the separate Pages package depending on Blocks with page trees, page kinds, metadata schemas, page links, and backlinks.
-- [ ] Add page and block comments, revisions, trash, search, and portability through module contracts.
 - [ ] Add the separate Pages app package with navigation and complete page tree, editor, settings, history, comments, backlinks, trash, and archive screens.
 
 ## Databases Module And Databases App

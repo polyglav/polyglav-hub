@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. Assistant surfaces arrive with the chat module.
+Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. The Pages app screens arrive with v0.7.0 and assistant surfaces with the chat module.
 
 ## Visual Language
 
