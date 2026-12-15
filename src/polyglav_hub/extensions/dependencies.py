@@ -16,6 +16,50 @@ from .catalog import (
 from .manifest import ManifestError, satisfies
 
 
+def app_module_dependencies(
+    connection: sqlite3.Connection,
+    app_id: str,
+) -> set[str]:
+    """Return direct and transitive module dependencies declared by an app."""
+    pending = list(dependency_map(connection, "app", app_id))
+    seen: set[str] = set()
+    while pending:
+        module_key = str(pending.pop())
+        if module_key in seen:
+            continue
+        seen.add(module_key)
+        pending.extend(dependency_map(connection, "module", module_key))
+    return seen
+
+
+def app_declares_module(
+    connection: sqlite3.Connection,
+    app_id: str,
+    module_key: str,
+) -> bool:
+    return module_key in dependency_map(connection, "app", app_id)
+
+
+def app_package_keys(
+    connection: sqlite3.Connection,
+    app_id: str,
+) -> set[str]:
+    """Return package keys contributing to an installed app instance."""
+    allowed: set[str] = set()
+    row = connection.execute(
+        "SELECT definition_key FROM apps WHERE id = ?", (app_id,)
+    ).fetchone()
+    if row is not None:
+        definition = get_app_definition(connection, str(row["definition_key"]))
+        if definition is not None:
+            allowed.add(str(definition["package_key"]))
+    for module_key in app_module_dependencies(connection, app_id):
+        module = get_module(connection, module_key)
+        if module is not None:
+            allowed.add(str(module["package_key"]))
+    return allowed
+
+
 def diagnostic(
     code: str,
     message: str,

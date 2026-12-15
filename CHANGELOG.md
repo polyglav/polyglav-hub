@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added Blocks module API and validation.
 - Added Blocks module database migrations and services.
 - Added module template namespace loading.
 - Added bundled Blocks and Pages module distribution.

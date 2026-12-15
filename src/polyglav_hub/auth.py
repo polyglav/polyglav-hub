@@ -226,6 +226,44 @@ def app_required(permission: str = "app.read") -> Callable[[F], F]:
     return decorator
 
 
+def app_module_required(
+    module_key: str,
+    permission: str = "app.read",
+) -> Callable[[F], F]:
+    """Require app access plus a declared dependency on a module."""
+
+    def decorator(view: F) -> F:
+        @wraps(view)
+        def wrapped(*args: Any, **kwargs: Any) -> Any:
+            user = current_user()
+            if user is None:
+                raise ApiError("unauthorized", "Authentication required", 401)
+            app_id = kwargs.get("app_id")
+            if not app_id:
+                raise ApiError("not_found", "App not found", 404)
+            connection = get_db()
+            app_data, membership = app_access(
+                connection, str(app_id), user["id"], permission
+            )
+            from .extensions.dependencies import app_declares_module
+
+            if not app_declares_module(connection, str(app_id), module_key):
+                raise ApiError(
+                    "not_found",
+                    "Module is not available for this app",
+                    404,
+                    {"module": module_key},
+                )
+            g.app = app_data
+            g.membership = membership
+            g.role = membership["role"]
+            return view(*args, **kwargs)
+
+        return wrapped  # type: ignore[return-value]
+
+    return decorator
+
+
 def current_app_instance() -> dict[str, Any] | None:
     app_data = g.get("app")
     return dict(app_data) if app_data is not None else None

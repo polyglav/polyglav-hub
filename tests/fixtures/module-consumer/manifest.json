@@ -1,0 +1,28 @@
+{
+  "key": "module-consumer-app-pkg",
+  "name": "Module Consumer App Package",
+  "version": "1.0.0",
+  "api_version": 1,
+  "kernel_version": ">=0.6.0,<0.8.0",
+  "description": "Fixture app depending on bundled Blocks and Pages modules",
+  "icon": "layers",
+  "entry": "entry.py:register",
+  "apps": [
+    {
+      "key": "module-consumer-app",
+      "slug": "module-consumer-app",
+      "name": "Module Consumer App",
+      "version": "1.0.0",
+      "description": "App using Blocks and Pages modules",
+      "icon": "layers",
+      "join_policy": "open",
+      "depends_on": {
+        "blocks": ">=0.1.0",
+        "pages": ">=0.1.0"
+      },
+      "permissions": ["content.read", "content.write"],
+      "settings": {},
+      "nav": []
+    }
+  ]
+}

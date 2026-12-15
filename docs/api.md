@@ -451,3 +451,17 @@ Chat turn streams use server-sent events on an app-scoped `/api/v1` path. Events
 - Every tenant table query filters by `app_id`.
 - New resources add tests for success envelopes, error envelopes, validation, permissions, and cross-app isolation.
 - Document changed endpoints and behaviors in this file in the same commit as code changes.
+
+
+## Block Types and Blocks
+
+Any app depending on the Blocks module can list active block types and read or mutate blocks through app-scoped endpoints. Container handlers enforce container existence and access. Mutations and atomic reorders require `content.write`; reads require `content.read`. Unknown or inactive types and containers return `422 validation_error`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/block-types` | List active block types |
+| GET | `/api/v1/apps/<app_id>/blocks/<container_type>/<container_id>` | List active blocks in a container |
+| POST | `/api/v1/apps/<app_id>/blocks/<container_type>/<container_id>` | Create a block |
+| PATCH | `/api/v1/apps/<app_id>/blocks/item/<block_id>` | Update block type, text, or properties |
+| DELETE | `/api/v1/apps/<app_id>/blocks/item/<block_id>` | Soft-delete a block |
+| POST | `/api/v1/apps/<app_id>/blocks/<container_type>/<container_id>/reorder` | Atomically reorder all active blocks |
