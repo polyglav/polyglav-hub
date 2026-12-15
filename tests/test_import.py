@@ -81,7 +81,7 @@ def _setup(app: Flask, client: FlaskClient, csrf: str, db, monkeypatch):
         request = request_app_access(db, app_row["id"], other["id"], "Restore my access")
     registry = app.extensions["extensions"]
     registry.set_active_checker(None)
-    context = ExtensionContext(registry, "test-package")
+    context = ExtensionContext(registry, "sample-app-pkg")
     context.add_comment_target(
         {
             "key": "sample.comment",

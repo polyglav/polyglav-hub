@@ -491,3 +491,6 @@ Apps depending on Pages can manage tree pages and per-app page kinds. Reads requ
 
 
 `DELETE /api/v1/apps/<app_id>/pages/<page_id>` soft-deletes the page subtree into app Trash. Restore and purge use the core trash endpoints with the registered `pages.page` handler.
+
+
+App archives owned by apps using Pages include the active `pages.data` extension payload. Import requires an active matching hook and remaps page and block identifiers in comments, revisions, and file/image block properties. Trash entries remain excluded.

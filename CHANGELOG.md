@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added page portability and uninstall hooks.
 - Added page search indexing and tools.
 - Added page trash integration.
 - Added page revisions and restore.

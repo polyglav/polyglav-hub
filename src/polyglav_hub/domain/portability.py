@@ -31,14 +31,22 @@ def _rows(connection: sqlite3.Connection, query: str, params: tuple[Any, ...]) -
     return [dict(row) for row in connection.execute(query, params).fetchall()]
 
 
-def active_export_hooks() -> list[tuple[str, dict[str, Any]]]:
+def active_export_hooks(
+    connection: sqlite3.Connection,
+    app_id: str,
+) -> list[tuple[str, dict[str, Any]]]:
     if not has_app_context():
         return []
     registry = current_app.extensions.get("extensions")
     if registry is None:
         return []
+    from ..extensions.dependencies import app_package_keys
+
+    allowed = app_package_keys(connection, app_id)
     hooks: list[tuple[str, dict[str, Any]]] = []
     for item in registry.active_contributions("export_handlers"):
+        if str(item.get("package_key") or "") not in allowed:
+            continue
         handler = item["value"]
         if isinstance(handler, dict) and callable(handler.get("export")):
             hooks.append((str(item["key"]), handler))
@@ -202,7 +210,7 @@ def export_app_archive(
         )
         file_blobs[row["id"]] = content
     extensions: dict[str, Any] = {}
-    for hook_key, handler in active_export_hooks():
+    for hook_key, handler in active_export_hooks(connection, app_id):
         try:
             extensions[hook_key] = handler["export"](connection, app_id)
         except ApiError:
@@ -552,7 +560,7 @@ def import_app_archive(
 
         maps: dict[str, dict[str, str]] = {"files": file_maps}
         flat: dict[str, str] = dict(file_maps)
-        active_hooks = {key: handler for key, handler in active_export_hooks()}
+        active_hooks = {key: handler for key, handler in active_export_hooks(connection, new_app_id)}
         for hook_key, payload in extensions.items():
             handler = active_hooks.get(str(hook_key))
             if handler is None or not callable(handler.get("import_")):

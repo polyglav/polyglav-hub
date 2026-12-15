@@ -280,3 +280,6 @@ Pages registers the `pages.page` revision handler. Snapshots contain page metada
 
 
 Pages registers the `pages.page` trash handler. Deleting a page soft-deletes its recursive subtree, its active blocks, and affected page links in one trash entry. Restoring recovers subtree pages, the blocks removed with that action, and rebuilt links. Admin purge permanently removes only entries in the trashed subtree and leaves other apps untouched.
+
+
+Pages registers the `pages.data` export and import hook for page kinds, active page trees, ordered blocks, and page links. Import creates new page, block, and kind identifiers; remaps parent references, page links, file/image properties, comment targets and anchors, and revision targets and snapshot data. Blocks and Pages each register uninstall cleanup handlers for their own tables.

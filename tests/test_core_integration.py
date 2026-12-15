@@ -35,7 +35,7 @@ def _seed(app: Flask, client: FlaskClient, csrf: str, db, monkeypatch):
         )
     registry = app.extensions["extensions"]
     registry.set_active_checker(None)
-    context = ExtensionContext(registry, "test-package")
+    context = ExtensionContext(registry, "sample-app-pkg")
     context.add_comment_target(
         {
             "key": "integration.target",

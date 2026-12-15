@@ -7,6 +7,7 @@ from polyglav_pages.revisions import page_revision_handler
 from polyglav_pages.trash import page_trash_handler
 from polyglav_pages.indexing import collect_documents
 from polyglav_pages.tools import page_tools
+from polyglav_pages.portability import export_handler, uninstall_handler
 
 
 def register(context) -> None:
@@ -17,6 +18,8 @@ def register(context) -> None:
     context.add_search_indexer(
         {"key": "pages.pages", "collect": collect_documents}, key="pages.pages"
     )
+    context.add_export_handler(export_handler(), key="pages.data")
+    context.add_uninstall_handler(uninstall_handler(), key="pages.cleanup")
     for tool in page_tools():
         context.add_tool(tool, key=tool["key"])
     context.add_comment_target(page_target_handler(), key="pages.page")

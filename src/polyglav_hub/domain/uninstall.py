@@ -12,14 +12,22 @@ from .files import resolve_storage_path
 from .permissions import require_permission
 
 
-def _active_uninstall_hooks() -> list[dict[str, Any]]:
+def _active_uninstall_hooks(
+    connection: sqlite3.Connection,
+    app_id: str,
+) -> list[dict[str, Any]]:
     if not has_app_context():
         return []
     registry = current_app.extensions.get("extensions")
     if registry is None:
         return []
+    from ..extensions.dependencies import app_package_keys
+
+    allowed = app_package_keys(connection, app_id)
     hooks = []
     for item in registry.active_contributions("uninstall_handlers"):
+        if str(item.get("package_key") or "") not in allowed:
+            continue
         handler = item["value"]
         if not isinstance(handler, dict) or not callable(handler.get("cleanup")):
             raise ApiError(
@@ -68,7 +76,7 @@ def uninstall_app(
             {"field": "archive_confirmed"},
         )
     result_app = app_dict(app_row) or {}
-    for hook in _active_uninstall_hooks():
+    for hook in _active_uninstall_hooks(connection, app_id):
         try:
             hook["cleanup"](connection, app_id)
         except ApiError:

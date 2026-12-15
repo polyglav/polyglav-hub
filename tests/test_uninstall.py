@@ -50,7 +50,7 @@ def _setup(app: Flask, client: FlaskClient, csrf: str, db, monkeypatch):
         )
     registry = app.extensions["extensions"]
     registry.set_active_checker(None)
-    context = ExtensionContext(registry, "test-package")
+    context = ExtensionContext(registry, "sample-app-pkg")
     context.add_comment_target(
         {
             "key": "sample.comment",
@@ -135,7 +135,7 @@ def test_uninstall_rolls_back_when_hook_fails_and_web_controls(
     def fail(connection, app_id):
         raise RuntimeError("cleanup failed")
 
-    ExtensionContext(registry, "failing").add_uninstall_handler({"key": "fail.cleanup", "cleanup": fail})
+    ExtensionContext(registry, "sample-app-pkg").add_uninstall_handler({"key": "fail.cleanup", "cleanup": fail})
     with app.app_context(), transaction(db):
         with pytest.raises(ApiError) as error:
             uninstall_app(
