@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Updated comment panel for replies and editing.
 - Added page portability and uninstall hooks.
 - Added page search indexing and tools.
 - Added page trash integration.

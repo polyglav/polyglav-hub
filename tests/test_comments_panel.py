@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
+
+ROOT = Path(__file__).parents[1] / "src" / "polyglav_hub"
+
+
+def test_comments_panel_renders_reply_edit_moderation_and_attachment_controls() -> None:
+    env = Environment(
+        loader=FileSystemLoader(str(ROOT / "templates")),
+        autoescape=True,
+    )
+    env.globals.update(
+        t=lambda key, **kwargs: key,
+        csrf_token=lambda: "token",
+        current_user=lambda: {"id": "u1"},
+    )
+    template = env.get_template("components/comments_panel.html")
+    comments = [
+        {
+            "id": "c1",
+            "parent_id": None,
+            "author": {"display_name": "Owner <x>"},
+            "author_id": "u1",
+            "status": "open",
+            "body": "<script>alert(1)</script>",
+            "created_at": "2026-12-16T00:00:00+00:00",
+            "attachments": [{"id": "f1", "filename": "<file.txt>"}],
+        }
+    ]
+    html = template.module.comments_panel(
+        "app1",
+        comments,
+        "pages.page",
+        "p1",
+        True,
+        False,
+        [{"email": "member@example.com", "display_name": "Member <script>"}],
+        [{"title": "Page <title>"}],
+    )
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html
+    assert "<script>alert(1)</script>" not in html
+    assert "&lt;file.txt&gt;" in html
+    assert "comment-composer-rich" in html
+    assert "data-comment-input" in html
+    assert "data-comment-input" in html and "placeholder" in html
+    assert "data-comment-attach" in html
+    assert "data-comment-file" in html and "multiple" in html
+    assert "data-comment-chips" in html
+    assert "data-comment-send" in html and "disabled" in html
+    assert "data-comment-edit-toggle" in html
+    assert "data-comment-edit-form hidden" in html
+    assert "data-comment-reply-box" not in html and "comment-reply-box" in html
+    assert "data-comment-detach" in html
+    assert "data-mention-value=\"@member@example.com\"" in html
+    assert "Member &lt;script&gt;" in html
+    assert "Page &lt;title&gt;" in html
+    assert 'role="status"' in html
+    js = (ROOT / "static" / "js" / "comments.js").read_text(encoding="utf-8")
+    for marker in (
+        "data-comment-edit-form",
+        "parentId",
+        "PATCH",
+        "attachments/",
+        "data-comments-status",
+        "aria-expanded",
+        "draftFiles",
+        "data-comment-attach",
+        "data-comment-file",
+        "data-comment-send",
+        "FormData",
+        "data-mention-value",
+    ):
+        assert marker in js

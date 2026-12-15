@@ -1,10 +1,9 @@
+const draftFiles = new WeakMap();
+
 async function request(panel, method, path, body, csrf) {
   const response = await fetch(`/api/v1/apps/${panel.dataset.appId}${path}`, {
     method,
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRF-Token": csrf,
-    },
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) {
@@ -14,42 +13,166 @@ async function request(panel, method, path, body, csrf) {
   return response.json();
 }
 
-document.addEventListener("submit", async (event) => {
-  const form = event.target.closest("[data-comment-form]");
-  if (!form) return;
+function status(panel, message) {
+  const node = panel.querySelector("[data-comments-status]");
+  if (node) node.textContent = message;
+}
+
+function resize(textarea) {
+  if (!textarea) return;
+  textarea.style.height = "auto";
+  textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+}
+
+function filesFor(form) {
+  return draftFiles.get(form) || [];
+}
+
+function syncComposer(form) {
+  const textarea = form.querySelector("[data-comment-input]");
+  const send = form.querySelector("[data-comment-send]");
+  const chips = form.querySelector("[data-comment-chips]");
+  const files = filesFor(form);
+  const hasContent = Boolean(textarea?.value.trim()) || files.length > 0;
+  form.classList.toggle("has-content", hasContent);
+  if (send) send.disabled = !hasContent;
+  if (chips) {
+    chips.hidden = files.length === 0;
+    chips.replaceChildren();
+    files.forEach((file, index) => {
+      const chip = document.createElement("span");
+      chip.className = "comment-chip";
+      const name = document.createElement("span");
+      name.textContent = file.name;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "comment-chip-remove";
+      remove.dataset.removeCommentFile = String(index);
+      remove.setAttribute("aria-label", `Remove ${file.name}`);
+      remove.textContent = "×";
+      chip.append(name, remove);
+      chips.append(chip);
+    });
+  }
+  resize(textarea);
+}
+
+async function uploadAttachments(panel, form, csrf) {
+  const ids = [];
+  for (const file of filesFor(form)) {
+    const data = new FormData();
+    data.append("file", file);
+    const upload = await fetch(`/api/v1/apps/${panel.dataset.appId}/files`, {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrf },
+      body: data,
+    });
+    const payload = await upload.json().catch(() => ({}));
+    if (!upload.ok) throw new Error(payload?.error?.message || "Attachment upload failed");
+    ids.push(payload.data.file.id);
+  }
+  return ids;
+}
+
+document.addEventListener("input", (event) => {
+  const textarea = event.target.closest?.("[data-comment-input]");
+  if (!textarea) return;
+  resize(textarea);
+  const form = textarea.closest("[data-comment-form]");
+  if (form) syncComposer(form);
+});
+
+document.addEventListener("keydown", (event) => {
+  const textarea = event.target.closest?.("[data-comment-input]");
+  if (!textarea || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
-  const panel = form.closest("[data-comments-panel]");
-  const csrf = form.querySelector('input[name="_csrf"]')?.value || "";
-  try {
-    let attachmentIds = [];
-    const fileInput = form.querySelector('input[type="file"]');
-    if (fileInput?.files?.[0]) {
-      const data = new FormData();
-      data.append("file", fileInput.files[0]);
-      const upload = await fetch(`/api/v1/apps/${panel.dataset.appId}/files`, {
-        method: "POST",
-        headers: { "X-CSRF-Token": csrf },
-        body: data,
-      });
-      if (!upload.ok) throw new Error("Attachment upload failed");
-      const payload = await upload.json();
-      attachmentIds = [payload.data.file.id];
+  textarea.closest("form")?.requestSubmit();
+});
+
+document.addEventListener("click", async (event) => {
+  const form = event.target.closest("[data-comment-form]");
+  if (form) {
+    const attach = event.target.closest("[data-comment-attach]");
+    if (attach) {
+      form.querySelector("[data-comment-file]")?.click();
+      return;
     }
-    await request(
-      panel,
-      "POST",
-      "/comments",
-      {
-        target_type: panel.dataset.targetType,
-        target_id: panel.dataset.targetId,
-        body: form.querySelector('textarea[name="body"]').value,
-        attachment_ids: attachmentIds,
-      },
-      csrf,
-    );
+    const removeFile = event.target.closest("[data-remove-comment-file]");
+    if (removeFile) {
+      const files = filesFor(form).slice();
+      files.splice(Number(removeFile.dataset.removeCommentFile), 1);
+      draftFiles.set(form, files);
+      syncComposer(form);
+      return;
+    }
+    const mention = event.target.closest("[data-mention-value]");
+    if (mention) {
+      event.preventDefault();
+      const textarea = form.querySelector("[data-comment-input]");
+      if (!textarea) return;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const before = textarea.value.slice(0, start);
+      const after = textarea.value.slice(end);
+      const spacer = before && !/\s$/.test(before) ? " " : "";
+      const value = mention.dataset.mentionValue || "";
+      textarea.value = `${before}${spacer}${value} ${after}`;
+      const caret = (before + spacer + value + " ").length;
+      textarea.setSelectionRange(caret, caret);
+      const popover = mention.closest("details[data-popover]");
+      if (popover) popover.open = false;
+      syncComposer(form);
+      textarea.focus();
+      return;
+    }
+  }
+});
+
+document.addEventListener("change", (event) => {
+  const input = event.target.closest?.("[data-comment-file]");
+  if (!input) return;
+  const form = input.closest("[data-comment-form]");
+  if (!form) return;
+  draftFiles.set(form, filesFor(form).concat(Array.from(input.files || [])));
+  input.value = "";
+  syncComposer(form);
+  form.querySelector("[data-comment-input]")?.focus();
+});
+
+document.addEventListener("submit", async (event) => {
+  const editForm = event.target.closest("[data-comment-edit-form]");
+  const form = event.target.closest("[data-comment-form]");
+  if (!editForm && !form) return;
+  event.preventDefault();
+  const panel = (editForm || form).closest("[data-comments-panel]");
+  const csrf = (editForm || form).querySelector('input[name="_csrf"]')?.value || "";
+  try {
+    if (editForm) {
+      const article = editForm.closest("[data-comment-id]");
+      await request(
+        panel,
+        "PATCH",
+        `/comments/${article.dataset.commentId}`,
+        { body: editForm.querySelector('textarea[name="body"]').value },
+        csrf,
+      );
+      status(panel, "Comment updated");
+      window.location.reload();
+      return;
+    }
+    const attachmentIds = await uploadAttachments(panel, form, csrf);
+    const body = {
+      target_type: panel.dataset.targetType,
+      target_id: panel.dataset.targetId,
+      body: form.querySelector("[data-comment-input]").value,
+      attachment_ids: attachmentIds,
+    };
+    if (form.dataset.parentId) body.parent_id = form.dataset.parentId;
+    await request(panel, "POST", "/comments", body, csrf);
+    status(panel, form.dataset.parentId ? "Reply added" : "Comment added");
     window.location.reload();
   } catch (error) {
-    window.alert(error.message);
+    status(panel, error.message);
   }
 });
 
@@ -60,7 +183,21 @@ document.addEventListener("click", async (event) => {
   if (!article) return;
   const commentId = article.dataset.commentId;
   const csrf = panel.querySelector('input[name="_csrf"]')?.value || "";
+  const editForm = article.querySelector(":scope > [data-comment-edit-form]");
   try {
+    const editToggle = event.target.closest("[data-comment-edit-toggle]");
+    if (editToggle && editForm) {
+      editForm.hidden = !editForm.hidden;
+      editToggle.setAttribute("aria-expanded", String(!editForm.hidden));
+      if (!editForm.hidden) editForm.querySelector("textarea")?.focus();
+      return;
+    }
+    if (event.target.closest("[data-comment-edit-cancel]") && editForm) {
+      editForm.hidden = true;
+      article.querySelector("[data-comment-edit-toggle]")?.setAttribute("aria-expanded", "false");
+      article.querySelector("[data-comment-edit-toggle]")?.focus();
+      return;
+    }
     if (event.target.closest("[data-comment-resolve]")) {
       const button = event.target.closest("[data-comment-resolve]");
       await request(
@@ -70,12 +207,19 @@ document.addEventListener("click", async (event) => {
         { resolved: button.dataset.resolved === "true" },
         csrf,
       );
+      status(panel, "Comment state updated");
       window.location.reload();
     } else if (event.target.closest("[data-comment-delete]")) {
       await request(panel, "DELETE", `/comments/${commentId}`, undefined, csrf);
+      status(panel, "Comment deleted");
+      window.location.reload();
+    } else if (event.target.closest("[data-comment-detach]")) {
+      const fileId = event.target.closest("[data-comment-detach]").dataset.commentDetach;
+      await request(panel, "DELETE", `/comments/${commentId}/attachments/${fileId}`, undefined, csrf);
+      status(panel, "Attachment removed");
       window.location.reload();
     }
   } catch (error) {
-    window.alert(error.message);
+    status(panel, error.message);
   }
 });

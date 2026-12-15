@@ -1,33 +1,99 @@
-{% macro comments_panel(app_id, comments, target_type, target_id, can_write=False, can_moderate=False) -%}
+{% from "components/icons.html" import icon %}
+{% macro comments_panel(app_id, comments, target_type, target_id, can_write=False, can_moderate=False, mention_users=None, mention_pages=None) -%}
+{% macro composer(prefix, parent_id=None, compact=False) -%}
+  <form class="comment-composer comment-composer-rich" data-comment-form{% if parent_id %} data-parent-id="{{ parent_id }}"{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="comment-composer-main">
+      <label class="sr-only" for="{{ prefix }}">{{ t('comments.add') }}</label>
+      <textarea id="{{ prefix }}" name="body" rows="1" placeholder="{{ t('comments.add_placeholder') }}" data-comment-input maxlength="4000"></textarea>
+      <div class="comment-composer-actions">
+        <button type="button" class="icon-button" data-comment-attach aria-label="{{ t('comments.attachment') }}" title="{{ t('comments.attachment') }}">{{ icon('paperclip', 16) }}</button>
+        {% if (mention_users or mention_pages) and not compact %}
+          <details class="popover mention-popover" data-popover>
+            <summary class="icon-button" aria-label="{{ t('comments.mention') }}" title="{{ t('comments.mention') }}">{{ icon('at', 16) }}</summary>
+            <div class="menu popover-menu">
+              {% if mention_users %}
+                <p class="menu-label">{{ t('comments.people') }}</p>
+                {% for person in mention_users %}
+                  <button type="button" data-mention-value="@{{ person['email'] }}">{{ icon('user', 14) }}<span>{{ person['display_name'] }}</span></button>
+                {% endfor %}
+              {% endif %}
+              {% if mention_pages %}
+                <p class="menu-label">{{ t('comments.pages') }}</p>
+                {% for page in mention_pages %}
+                  <button type="button" data-mention-value="@{{ page['title'] }}">{{ icon('note', 14) }}<span>{{ page['title'] }}</span></button>
+                {% endfor %}
+              {% endif %}
+            </div>
+          </details>
+        {% endif %}
+        <button type="submit" class="icon-button comment-send" data-comment-send disabled aria-label="{{ t('comments.submit') }}" title="{{ t('comments.submit') }}">{{ icon('arrow-up', 16) }}</button>
+      </div>
+      <div class="comment-chips" data-comment-chips hidden></div>
+      <input type="file" data-comment-file hidden multiple>
+    </div>
+  </form>
+{%- endmacro %}
 {% macro render_comment(comment) -%}
   <article class="comment{% if comment['parent_id'] %} comment-reply{% endif %}" data-comment-id="{{ comment['id'] }}" data-status="{{ comment['status'] }}">
-    <div class="spread">
-      <strong>{{ comment['author']['display_name'] if comment['author'] is defined else comment['author_id'] }}</strong>
+    <div class="comment-header">
+      {% if comment['author'] is defined %}
+        <span class="avatar comment-avatar" aria-hidden="true">{{ comment['author']['display_name'][0]|upper }}</span>
+        <span class="comment-author">{{ comment['author']['display_name'] }}</span>
+      {% else %}
+        <span class="comment-author">{{ comment['author_id'] }}</span>
+      {% endif %}
+      <time class="faint" datetime="{{ comment['created_at'] }}">{{ comment['created_at'] }}</time>
       <span class="badge">{{ comment['status'] }}</span>
     </div>
-    <p class="comment-body">{{ comment['body'] }}</p>
+    <p class="comment-body" data-comment-body>{{ comment['body'] }}</p>
     {% if comment['attachments'] %}
       <div class="comment-attachments">
         {% for file in comment['attachments'] %}
-          <a class="badge" href="/api/v1/apps/{{ app_id }}/files/{{ file['id'] }}">{{ file['filename'] }}</a>
+          <span class="comment-attachment comment-chip">
+            {{ icon('file', 12) }}
+            <a href="/api/v1/apps/{{ app_id }}/files/{{ file['id'] }}">{{ file['filename'] }}</a>
+            {% if can_write and (can_moderate or comment['author_id'] == current_user()['id']) %}
+              <button type="button" class="comment-chip-remove" data-comment-detach="{{ file['id'] }}" aria-label="{{ t('comments.detach_attachment') }} {{ file['filename'] }}">×</button>
+            {% endif %}
+          </span>
         {% endfor %}
       </div>
     {% endif %}
     {% if can_write %}
-      <div class="row">
-        <button type="button" class="button button-sm" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</button>
+      <div class="comment-actions">
+        <button type="button" class="comment-action" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ icon('check', 12) }}<span>{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</span></button>
         {% if can_moderate or comment['author_id'] == current_user()['id'] %}
-          <button type="button" class="button button-sm" data-comment-delete>{{ t('comments.delete') }}</button>
+          <button type="button" class="comment-action" data-comment-edit-toggle aria-expanded="false">{{ icon('edit', 12) }}<span>{{ t('comments.edit') }}</span></button>
+          <button type="button" class="comment-action" data-comment-delete>{{ icon('trash', 12) }}<span>{{ t('comments.delete') }}</span></button>
         {% endif %}
       </div>
+      {% if can_moderate or comment['author_id'] == current_user()['id'] %}
+        <form class="form comment-edit-form" data-comment-edit-form hidden>
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="sr-only" for="comment-edit-{{ comment['id'] }}">{{ t('comments.edit') }}</label>
+          <textarea id="comment-edit-{{ comment['id'] }}" name="body" required maxlength="4000">{{ comment['body'] }}</textarea>
+          <div class="row">
+            <button class="button button-primary button-sm" type="submit">{{ t('comments.save') }}</button>
+            <button class="button button-sm" type="button" data-comment-edit-cancel>{{ t('common.cancel') }}</button>
+          </div>
+        </form>
+      {% endif %}
+      <details class="comment-reply-box">
+        <summary>{{ icon('reply', 12) }}<span>{{ t('comments.reply') }}</span></summary>
+        {{ composer('comment-reply-' ~ comment['id'], comment['id'], True) }}
+      </details>
     {% endif %}
     {% for child in comments if child['parent_id'] == comment['id'] %}
       {{ render_comment(child) }}
     {% endfor %}
   </article>
 {%- endmacro %}
-<section class="card stack comments-panel" data-comments-panel data-app-id="{{ app_id }}" data-target-type="{{ target_type }}" data-target-id="{{ target_id }}" data-can-write="{{ '1' if can_write else '0' }}" data-can-moderate="{{ '1' if can_moderate else '0' }}">
-  <h2>{{ t('comments.title') }}</h2>
+<section class="comments-panel card stack" data-comments-panel data-app-id="{{ app_id }}" data-target-type="{{ target_type }}" data-target-id="{{ target_id }}" data-can-write="{{ '1' if can_write else '0' }}" data-can-moderate="{{ '1' if can_moderate else '0' }}">
+  <div class="spread">
+    <h2>{{ t('comments.title') }}</h2>
+    <span class="muted" data-comments-status role="status" aria-live="polite"></span>
+  </div>
   {% if comments %}
     <div class="comments-list">
       {% for comment in comments if not comment['parent_id'] %}
@@ -38,14 +104,7 @@
     <p class="muted">{{ t('comments.empty') }}</p>
   {% endif %}
   {% if can_write %}
-    <form class="form comment-composer" data-comment-form>
-      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-      <label for="comment-body-{{ app_id }}">{{ t('comments.add') }}</label>
-      <textarea id="comment-body-{{ app_id }}" name="body" required maxlength="4000"></textarea>
-      <label for="comment-file-{{ app_id }}">{{ t('comments.attachment') }}</label>
-      <input id="comment-file-{{ app_id }}" name="attachment" type="file">
-      <button class="button button-primary" type="submit">{{ t('comments.submit') }}</button>
-    </form>
+    {{ composer('comment-body-' ~ target_id) }}
   {% endif %}
 </section>
 {%- endmacro %}

@@ -209,3 +209,6 @@ These surfaces arrive with the chat and assistant module.
 ## Blocks Editor Primitives
 
 The Blocks package supplies a reusable server-rendered editor macro, stylesheet, and ES module. It supports add, inline edit, delete, move up/down, pointer drag-and-drop with keyboard alternatives, todo state persistence, and file/image download rendering. The controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
+
+
+The reusable comments panel now includes inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
