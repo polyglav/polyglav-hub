@@ -204,3 +204,8 @@ These surfaces arrive with the chat and assistant module.
 - Templates pass translated strings for labels and messages where server rendering is used.
 - App and module text follows the same pattern in their own locale files.
 - English is the initial locale. Layouts tolerate longer translations without clipping controls.
+
+
+## Blocks Editor Primitives
+
+The Blocks package supplies a reusable server-rendered editor macro, stylesheet, and ES module. It supports add, inline edit, delete, move up/down, pointer drag-and-drop with keyboard alternatives, todo state persistence, and file/image download rendering. The controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.

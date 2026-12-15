@@ -1,0 +1,132 @@
+{% from "components/icons.html" import icon %}
+{% macro block_editor(app_id, container_type, container_id, blocks, can_write=False, csrf='', page_id='', block_types=None, block_comments=False, comment_counts=None, page_link_options=None) -%}
+{% set placeholders = {
+  'paragraph': 'Type / to insert block',
+  'heading': 'Heading',
+  'task': 'To-do',
+  'bulleted_list_item': 'List item',
+  'numbered_list_item': 'List item',
+  'quote': 'Quote',
+  'callout': 'Callout',
+  'code': 'Type code'
+} %}
+<section class="kb-editor" data-block-editor data-api-app="{{ app_id }}" data-container-type="{{ container_type }}" data-container-id="{{ container_id }}" data-can-write="{{ '1' if can_write else '0' }}" data-csrf="{{ csrf }}" data-block-comments="{{ '1' if block_comments else '0' }}" data-page-link-options="{{ (page_link_options or [])|tojson|forceescape }}" aria-label="{{ t('blocks.editor') }}">
+  <input type="hidden" data-block-csrf value="{{ csrf }}">
+  {% if page_id %}<input type="hidden" data-page-id value="{{ page_id }}">{% endif %}
+  <div class="kb-editor-status"><span class="muted" data-block-status role="status" aria-live="polite"></span></div>
+  <div class="kb-blocks" data-block-list role="list">
+    {% set ns = namespace(numbered=0) %}
+    {% for block in blocks %}
+      {% if block['type'] == 'numbered_list_item' %}{% set ns.numbered = ns.numbered + 1 %}{% else %}{% set ns.numbered = 0 %}{% endif %}
+      {% set display = block.get('display') or {} %}
+      {% set has_children = block['type'] in ['file', 'image'] and display.get('is_image') and not display.get('missing') %}
+      <article class="kb-block kb-block-{{ block['type'] }}{% if block['type'] == 'heading' %} kb-heading-{{ block['properties'].get('level', 1) }}{% endif %}"
+               data-block-id="{{ block['id'] }}"
+               data-block-type="{{ block['type'] }}"
+               data-block-properties="{{ (block['properties'] or {})|tojson|forceescape }}"
+               data-block-display="{{ display|tojson|forceescape }}"
+               role="listitem">
+        <div class="kb-block-gutter">
+          {% if can_write %}
+            <button type="button" class="icon-button" data-block-insert="{{ block['id'] }}" aria-label="{{ t('blocks.insert_below') }}" title="{{ t('blocks.insert_below') }}">{{ icon('plus', 18) }}</button>
+            <button type="button" class="icon-button kb-block-handle" data-block-handle="{{ block['id'] }}" draggable="true" aria-label="{{ t('blocks.drag') }}" title="{{ t('blocks.drag') }}">{{ icon('grip', 18) }}</button>
+          {% endif %}
+        </div>
+        <div class="kb-block-body">
+          {% if block['type'] == 'divider' %}
+            <div class="kb-divider" role="separator"></div>
+          {% elif block['type'] == 'page_link' %}
+            {% if display.get('missing') %}
+              <div class="kb-page-link kb-page-link-missing" data-block-link-missing>{{ t('blocks.missing_page') }}</div>
+            {% elif display.get('url') %}
+              <div class="kb-page-link" data-block-page-link><a href="{{ display['url'] }}">{{ display.get('title') or display.get('page_id') }}</a></div>
+            {% else %}
+              <div class="kb-page-link" data-block-page-link>{{ block['properties'].get('page_id', '') }}</div>
+            {% endif %}
+          {% elif block['type'] in ['file', 'image'] %}
+            {% if display.get('missing') %}
+              <div class="kb-file-block kb-file-missing" data-block-file-missing>{{ t('blocks.missing_file') }}</div>
+            {% elif block['type'] == 'image' and display.get('is_image') %}
+              <figure class="kb-image">
+                <img src="{{ display.get('url') }}" alt="{{ display.get('filename') or t('blocks.image') }}" loading="lazy">
+                <figcaption><a href="{{ display.get('url') }}" data-block-file-link>{{ display.get('filename') or t('blocks.download') }}</a></figcaption>
+              </figure>
+            {% else %}
+              <div class="kb-file-block">
+                <span data-block-file-name>{{ display.get('filename') or block['properties'].get('file_id', '') }}</span>
+                <a href="{{ display.get('url') or '/api/v1/apps/' ~ app_id ~ '/files/' ~ block['properties'].get('file_id', '') }}" data-block-file-link>{{ t('blocks.download') }}</a>
+              </div>
+            {% endif %}
+          {% else %}
+            {% if block['type'] == 'task' %}
+              <input type="checkbox" class="kb-todo" data-block-task aria-label="{{ t('blocks.todo_done') }}"{% if block['properties'].get('checked') %} checked{% endif %}{% if not can_write %} disabled{% endif %}>
+            {% elif block['type'] == 'bulleted_list_item' %}
+              <span class="kb-list-marker" aria-hidden="true">•</span>
+            {% elif block['type'] == 'numbered_list_item' %}
+              <span class="kb-list-marker" aria-hidden="true">{{ ns.numbered }}.</span>
+            {% endif %}
+            <div class="kb-block-content{% if block['type'] == 'code' %} kb-code{% endif %}"
+                 data-block-text
+                 contenteditable="{{ 'true' if can_write else 'false' }}"
+                 role="textbox"
+                 aria-multiline="true"
+                 aria-label="{{ block['type'].replace('_', ' ') }} block"
+                 spellcheck="{{ 'false' if block['type'] == 'code' else 'true' }}"
+                 data-placeholder="{{ placeholders.get(block['type'], 'Type something...') }}"
+                 data-empty="{{ 'false' if block['text'] else 'true' }}">{{ block['text'] }}</div>
+          {% endif %}
+        </div>
+        <div class="kb-block-aside">
+          {% if block_comments %}
+            {% set count = (comment_counts or {}).get(block['id'], 0) %}
+            <button type="button" class="icon-button block-comment-button{% if count %} is-commented{% endif %}"
+                    data-block-comment="{{ block['id'] }}"
+                    aria-label="{{ t('blocks.comments') }}"
+                    title="{{ t('blocks.comments') }}"
+                    aria-expanded="false">{{ icon('message-circle', 18) }}{% if count %}<span class="block-comment-count">{{ count }}</span>{% endif %}</button>
+          {% endif %}
+          {% if can_write %}
+            <button type="button" class="icon-button" data-block-menu aria-label="{{ t('blocks.actions') }}" aria-haspopup="menu" aria-expanded="false" title="{{ t('blocks.actions') }}">{{ icon('ellipsis', 18) }}</button>
+            <div class="kb-block-menu" role="menu" hidden>
+              <button type="button" role="menuitem" data-block-action="up">{{ icon('arrow-up', 14) }}<span>{{ t('blocks.move_up') }}</span></button>
+              <button type="button" role="menuitem" data-block-action="down">{{ icon('chevron-down', 14) }}<span>{{ t('blocks.move_down') }}</span></button>
+              <button type="button" role="menuitem" data-block-action="duplicate">{{ icon('copy', 14) }}<span>{{ t('blocks.duplicate') }}</span></button>
+              <button type="button" role="menuitem" data-block-action="delete">{{ icon('trash', 14) }}<span>{{ t('blocks.delete') }}</span></button>
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <p class="muted" data-block-empty{% if blocks %} hidden{% endif %}>{{ t('blocks.empty') }}</p>
+  <div class="kb-slash" data-slash-menu role="listbox" aria-label="{{ t('blocks.slash_menu') }}" hidden>
+    <p class="muted kb-slash-empty" data-slash-empty hidden>{{ t('blocks.no_matches') }}</p>
+    {% for block_type in (block_types or []) %}
+      {% if block_type['key'] == 'heading' %}
+        {% for level in [1, 2, 3] %}
+          <button type="button" class="kb-slash-option" role="option" data-slash-type="heading" data-slash-level="{{ level }}" data-slash-label="{{ t('blocks.heading') }} {{ level }}" aria-selected="false">{{ icon('note', 16) }}<span>{{ t('blocks.heading') }} {{ level }}</span><small>{{ '#' * level }}</small></button>
+        {% endfor %}
+      {% else %}
+        {% set label = t('blocks.todo') if block_type['key'] == 'task' else block_type['label'] %}
+        {% set hint = '' %}
+        {% if block_type['key'] == 'bulleted_list_item' %}{% set hint = '-' %}{% elif block_type['key'] == 'numbered_list_item' %}{% set hint = '1.' %}{% elif block_type['key'] == 'task' %}{% set hint = '[ ]' %}{% elif block_type['key'] == 'quote' %}{% set hint = '>' %}{% endif %}
+        <button type="button" class="kb-slash-option" role="option" data-slash-type="{{ block_type['key'] }}" data-slash-label="{{ label }}" aria-selected="false">{{ icon('grid', 16) }}<span>{{ label }}</span>{% if hint %}<small>{{ hint }}</small>{% endif %}</button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if can_write %}
+    <div class="kb-page-picker" data-page-picker hidden>
+      <label class="sr-only" for="page-picker-filter-{{ container_id }}">{{ t('blocks.page_picker') }}</label>
+      <input class="input" id="page-picker-filter-{{ container_id }}" type="text" data-page-picker-filter placeholder="{{ t('blocks.page_picker') }}" autocomplete="off">
+      <div class="kb-page-results" data-page-picker-results role="listbox" aria-label="{{ t('blocks.page_picker') }}">
+        {% for option in (page_link_options or []) %}
+          <button type="button" class="kb-page-result" role="option" data-page-id="{{ option['id'] }}" data-page-title="{{ option['title'] }}" data-page-url="{{ option['url'] }}">{{ option['title'] }}</button>
+        {% else %}
+          <p class="muted">{{ t('blocks.no_pages') }}</p>
+        {% endfor %}
+      </div>
+      <div class="row"><button type="button" class="button button-sm" data-page-picker-cancel>{{ t('common.cancel') }}</button></div>
+    </div>
+  {% endif %}
+</section>
+{%- endmacro %}

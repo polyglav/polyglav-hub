@@ -2,6 +2,7 @@
 
 ## v0.6.0
 
+- Added Blocks module editor UI primitives.
 - Added Pages module API and page kinds endpoints.
 - Added Pages module database migrations and services.
 - Added Blocks module API and validation.
