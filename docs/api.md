@@ -482,3 +482,6 @@ Apps depending on Pages can manage tree pages and per-app page kinds. Reads requ
 | GET | `/api/v1/apps/<app_id>/page-kinds` | List page kinds |
 | POST | `/api/v1/apps/<app_id>/page-kinds` | Create a page kind |
 | PATCH | `/api/v1/apps/<app_id>/page-kinds/<kind_key>` | Update a page kind schema |
+
+
+`GET /api/v1/apps/<app_id>/pages/<page_id>/backlinks` lists active source pages and block ids linking to the target page.

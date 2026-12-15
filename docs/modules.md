@@ -268,3 +268,6 @@ The Blocks module owns generic block rows keyed by app, container type, containe
 ## Pages Module
 
 Pages owns page-kind schemas, nested page trees, and page links. Page metadata is validated against each app's page kind fields. Moves reject self-parenting and cycles, and subtree helpers list descendants for recursive operations. The module's default page kind is the structural `document` kind, created on demand without seeded content.
+
+
+Pages registers the `pages.page` block container and the `page_link` block type. Active page_link blocks rebuild derived page links on every create, update, delete, or reorder. Backlink queries join only active source and target pages in the same app, while soft-deleted blocks remove their links and remain recoverable as block history.
