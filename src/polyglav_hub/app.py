@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from flask import Flask
+from jinja2 import ChoiceLoader
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__
@@ -47,6 +48,7 @@ from .db import get_db, init_app as init_db
 from .errors import register_error_handlers
 from .extensions.context import ExtensionRegistry
 from .extensions.runtime import load_extensions
+from .extensions.templates import PackageTemplateLoader
 from .domain.apps import list_apps_for_user
 from .i18n import init_i18n
 from .extensions.runtime import package_is_active
@@ -88,6 +90,9 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
             x_prefix=0,
         )
     app.extensions["extensions"] = ExtensionRegistry()
+    app.jinja_loader = ChoiceLoader(
+        [app.jinja_loader, PackageTemplateLoader(app.extensions["extensions"])]
+    )
     app.json.sort_keys = False
     app.config["VERSION"] = __version__
     app.config["SESSION_COOKIE_HTTPONLY"] = True

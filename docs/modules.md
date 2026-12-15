@@ -253,3 +253,8 @@ Fixture packages live under tests fixtures as separate module and app packages t
 13. Exports exclude secrets, sessions, tokens, and notifications.
 14. Tests cover isolation, permissions, validation, and registration behavior.
 15. Documentation for behavior lives in the existing docs set, not a new per-feature document.
+
+
+## Package Template Namespaces
+
+Package entries call `add_template_namespace(namespace, directory)` to expose reusable templates under `<namespace>/...`. The loader includes only templates belonging to packages active in the current hub state and rejects traversal outside the registered directory.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Any
 
 from markupsafe import Markup, escape
@@ -32,6 +33,7 @@ class ExtensionRegistry:
         self.slots: dict[str, list[dict[str, Any]]] = {}
         self.components: dict[str, dict[str, Any]] = {}
         self.loaded_entries: set[str] = set()
+        self.template_namespaces: list[dict[str, Any]] = []
         self.package_contributions: dict[str, dict[str, list[str]]] = {}
         self.blueprint_packages: dict[str, str] = {}
         self.errors: list[dict[str, Any]] = []
@@ -68,6 +70,36 @@ class ExtensionRegistry:
         self.contributions[kind][key] = record
         self._record(package_key, kind, key)
         return record
+
+    def register_template_namespace(
+        self,
+        namespace: str,
+        directory: Any,
+        package_key: str,
+    ) -> dict[str, Any]:
+        namespace = str(namespace or "").strip().strip("/")
+        if not namespace or any(
+            item["namespace"] == namespace for item in self.template_namespaces
+        ):
+            raise ManifestError(f"Duplicate template namespace: {namespace}")
+        root = Path(directory).expanduser().resolve()
+        if not root.is_dir():
+            raise ManifestError(f"Template directory not found: {root}")
+        record = {
+            "namespace": namespace,
+            "directory": str(root),
+            "package_key": package_key,
+        }
+        self.template_namespaces.append(record)
+        self._record(package_key, "template_namespaces", namespace)
+        return record
+
+    def active_template_namespaces(self) -> list[dict[str, Any]]:
+        return [
+            entry
+            for entry in self.template_namespaces
+            if self.is_package_active(str(entry.get("package_key") or ""))
+        ]
 
     def register_slot(
         self,
@@ -191,6 +223,16 @@ class ExtensionRegistry:
                         self.slots[name] = remaining
                     else:
                         self.slots.pop(name, None)
+            elif kind == "template_namespaces":
+                keys = set(keys)
+                self.template_namespaces = [
+                    item
+                    for item in self.template_namespaces
+                    if not (
+                        item["package_key"] == package_key
+                        and item["namespace"] in keys
+                    )
+                ]
             elif kind == "components":
                 for key in keys:
                     entry = self.components.get(key)
@@ -239,6 +281,11 @@ class ExtensionContext:
 
     def add_component(self, name: str, provider: Any) -> None:
         self.registry.register_component(name, provider, self.package_key)
+
+    def add_template_namespace(self, namespace: str, directory: Any) -> None:
+        self.registry.register_template_namespace(
+            namespace, directory, self.package_key
+        )
 
     def add_template_filter(self, name: str, function: Callable[..., Any]) -> None:
         if not name or name in self.registry.template_filters:
