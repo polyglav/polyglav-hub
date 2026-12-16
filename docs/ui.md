@@ -233,3 +233,6 @@ The Pages app editor embeds the reusable comments panel for page-level threads a
 
 
 The Pages app provides real Backlinks, History, and Page settings screens. Backlinks list active source pages. History lists numbered snapshots with confirmed restore actions. Page settings edit title, icon, parent, position, page kind, and metadata JSON, and expose confirmed recursive subtree delete to app Trash.
+
+
+The Pages app page kind management screen lists per-app kinds and edits field rows with key, label, type, and required state. It validates schemas through module services, exposes kinds in page settings, and does not seed pages or kinds beyond on-demand defaults.

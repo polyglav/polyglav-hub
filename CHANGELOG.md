@@ -2,6 +2,7 @@
 
 ## v0.7.0
 
+- Added Pages app page kind management.
 - Added Pages app history backlinks and settings screens.
 - Added Pages app page and block comments UI.
 - Added Pages app page links files and images.

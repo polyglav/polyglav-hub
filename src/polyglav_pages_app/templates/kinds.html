@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ t('pages.kinds') }} - {{ app['name'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.kinds') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="page-header"><div class="page-header-copy"><h1>{{ t('pages.kinds') }}</h1><p>{{ t('pages.kinds_description') }}</p></div></div>
+  {% if can_manage %}
+    <section class="card stack">
+      <h2>{{ t('pages.new_kind') }}</h2>
+      <form class="form" method="post" action="/a/{{ app['slug'] }}/page-kinds" data-kind-form>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field"><label for="kind-key">{{ t('pages.kind_key') }}</label><input class="input" id="kind-key" name="key" type="text" required maxlength="64" pattern="[a-z][a-z0-9_-]*"></div>
+        <div class="field"><label for="kind-name">{{ t('pages.kind_name') }}</label><input class="input" id="kind-name" name="name" type="text" required maxlength="80"></div>
+        <fieldset class="stack"><legend>{{ t('pages.schema_fields') }}</legend>
+          <div data-kind-fields>
+            <div class="row" data-kind-field-row>
+              <label>{{ t('pages.field_key') }}<input class="input" name="field_key" type="text"></label>
+              <label>{{ t('pages.field_label') }}<input class="input" name="field_label" type="text"></label>
+              <label>{{ t('pages.field_type') }}<select class="input" name="field_type"><option value="string">string</option><option value="number">number</option><option value="boolean">boolean</option></select></label>
+              <label>{{ t('pages.field_required') }}<select class="input" name="field_required"><option value="0">no</option><option value="1">yes</option></select></label>
+            </div>
+          </div>
+          <button class="button button-sm" type="button" data-add-kind-field>{{ t('pages.add_field') }}</button>
+        </fieldset>
+        <button class="button button-primary" type="submit">{{ t('pages.create_kind') }}</button>
+      </form>
+    </section>
+  {% endif %}
+  <div class="stack">
+    {% for kind in kinds %}
+      <section class="card stack">
+        {% if can_manage %}
+          <form class="form" method="post" action="/a/{{ app['slug'] }}/page-kinds/{{ kind['key'] }}" data-kind-form>
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <h2>{{ kind['key'] }}</h2>
+            <div class="field"><label for="kind-name-{{ kind['key'] }}">{{ t('pages.kind_name') }}</label><input class="input" id="kind-name-{{ kind['key'] }}" name="name" type="text" value="{{ kind['name'] }}" required></div>
+            <div data-kind-fields>
+              {% for field in kind['schema'].get('fields', []) %}
+                <div class="row" data-kind-field-row>
+                  <label>{{ t('pages.field_key') }}<input class="input" name="field_key" type="text" value="{{ field['key'] }}"></label>
+                  <label>{{ t('pages.field_label') }}<input class="input" name="field_label" type="text" value="{{ field.get('label') or field['key'] }}"></label>
+                  <label>{{ t('pages.field_type') }}<select class="input" name="field_type">{% for value in ['string', 'number', 'boolean'] %}<option value="{{ value }}"{% if field['type'] == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+                  <label>{{ t('pages.field_required') }}<select class="input" name="field_required"><option value="0">no</option><option value="1"{% if field.get('required') %} selected{% endif %}>yes</option></select></label>
+                </div>
+              {% endfor %}
+            </div>
+            <button class="button button-sm" type="button" data-add-kind-field>{{ t('pages.add_field') }}</button>
+            <button class="button button-primary" type="submit">{{ t('common.save') }}</button>
+          </form>
+        {% else %}
+          <h2>{{ kind['name'] }}</h2><p class="muted">{{ kind['key'] }}</p>
+          <ul>{% for field in kind['schema'].get('fields', []) %}<li>{{ field['key'] }} · {{ field['type'] }}{% if field.get('required') %} · required{% endif %}</li>{% endfor %}</ul>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+  <template data-kind-field-template>
+    <div class="row" data-kind-field-row>
+      <label>{{ t('pages.field_key') }}<input class="input" name="field_key" type="text"></label>
+      <label>{{ t('pages.field_label') }}<input class="input" name="field_label" type="text"></label>
+      <label>{{ t('pages.field_type') }}<select class="input" name="field_type"><option value="string">string</option><option value="number">number</option><option value="boolean">boolean</option></select></label>
+      <label>{{ t('pages.field_required') }}<select class="input" name="field_required"><option value="0">no</option><option value="1">yes</option></select></label>
+    </div>
+  </template>
+{% endblock %}
+{% block scripts %}<script type="module" src="/a/{{ app['slug'] }}/packages/pages-app/static/pages-kinds.js"></script>{% endblock %}
