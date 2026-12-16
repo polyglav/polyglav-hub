@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('pages.settings') }} - {{ page['title'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.settings') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <div class="kb-subview">
+      <div class="kb-subview-header">
+        <h1>{{ t('pages.settings') }}</h1>
+        <a class="icon-button" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}" aria-label="{{ t('pages.back_to_page') }}" title="{{ t('pages.back_to_page') }}">{{ icon('chevron-left', 18) }}</a>
+      </div>
+      {% if can_write %}
+        <form class="form card" method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/settings">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="field">
+            <label for="settings-title">{{ t('pages.title_label') }}</label>
+            <input class="input" id="settings-title" name="title" type="text" required maxlength="200" value="{{ page['title'] }}">
+          </div>
+          <div class="field">
+            <label for="settings-icon">{{ t('pages.icon') }}</label>
+            <select class="input" id="settings-icon" name="icon">
+              {% for icon_name in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
+                <option value="{{ icon_name }}"{% if page['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
+              {% endfor %}
+              {% if page['icon'] not in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
+                <option value="{{ page['icon'] }}" selected>{{ page['icon']|title }}</option>
+              {% endif %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="settings-parent">{{ t('pages.parent') }}</label>
+            <select class="input" id="settings-parent" name="parent_id">
+              <option value="">{{ t('pages.no_parent') }}</option>
+              {% for item in parent_options %}<option value="{{ item['id'] }}"{% if page['parent_id'] == item['id'] %} selected{% endif %}>{{ item['title'] }}</option>{% endfor %}
+            </select>
+          </div>
+          <details class="kb-settings">
+            <summary>{{ t('pages.advanced_settings') }}</summary>
+            <div class="field"><label for="settings-position">{{ t('pages.position') }}</label><input class="input" id="settings-position" name="position" type="number" min="1" value="{{ page['position'] }}"></div>
+            <div class="field"><label for="settings-kind">{{ t('pages.kind') }}</label>
+              <select class="input" id="settings-kind" name="kind">
+                {% for item in kinds %}<option value="{{ item['key'] }}"{% if page['kind'] == item['key'] %} selected{% endif %}>{{ item['name'] }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field"><label for="settings-metadata">{{ t('pages.metadata') }}</label><textarea class="input" id="settings-metadata" name="metadata" rows="5">{{ metadata_json }}</textarea></div>
+          </details>
+          <div class="row"><button class="button button-primary" type="submit">{{ t('pages.save_page') }}</button></div>
+        </form>
+        <form class="form card" method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/delete" data-confirm="{{ t('pages.delete_confirm') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <p class="muted">{{ t('pages.delete_page_hint') }}</p>
+          <div><button class="button button-danger" type="submit">{{ t('pages.delete_page') }}</button></div>
+        </form>
+      {% else %}
+        <div class="card"><p class="muted">{{ t('pages.read_only') }}</p></div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

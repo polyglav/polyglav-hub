@@ -230,3 +230,6 @@ The Pages app renders page-link blocks as links with missing-page states, file b
 
 
 The Pages app editor embeds the reusable comments panel for page-level threads and a per-block comments drawer for each active block. Both use the core API-backed reply, edit, resolve, delete, moderation, and attachment controls with live status and escaped content.
+
+
+The Pages app provides real Backlinks, History, and Page settings screens. Backlinks list active source pages. History lists numbered snapshots with confirmed restore actions. Page settings edit title, icon, parent, position, page kind, and metadata JSON, and expose confirmed recursive subtree delete to app Trash.

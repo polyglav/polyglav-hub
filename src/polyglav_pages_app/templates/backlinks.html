@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('pages.backlinks') }} - {{ page['title'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.backlinks') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <div class="kb-subview">
+      <div class="kb-subview-header">
+        <h1>{{ t('pages.backlinks') }}</h1>
+        <a class="icon-button" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}" aria-label="{{ t('pages.back_to_page') }}" title="{{ t('pages.back_to_page') }}">{{ icon('chevron-left', 18) }}</a>
+      </div>
+      <div class="card">
+        <ul class="kb-subview-list">
+          {% for item in backlinks %}
+            <li><a href="/a/{{ app['slug'] }}/pages/{{ item['page_id'] }}#block-{{ item['block_id'] }}">{{ item['title'] }}</a><span class="kb-tree-icon">{{ icon('link', 14) }}</span></li>
+          {% else %}
+            <li class="muted">{{ t('pages.no_backlinks') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}
