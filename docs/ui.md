@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. The Pages app screens arrive with v0.7.0 and assistant surfaces with the chat module.
+Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. Assistant surfaces arrive with the chat module.
 
 ## Visual Language
 
@@ -208,31 +208,31 @@ These surfaces arrive with the chat and assistant module.
 
 ## Blocks Editor Primitives
 
-The Blocks package supplies a reusable server-rendered editor macro, stylesheet, and ES module. It supports add, inline edit, delete, move up/down, pointer drag-and-drop with keyboard alternatives, todo state persistence, and file/image download rendering. The controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
+The Blocks package supplies a reusable document-style editor macro, stylesheet, and ES module. Blocks render as a styled content area with a gutter for insert-below and drag handles, aside comment and action menus, task checkboxes, headings by level, list markers, quote, callout, code, divider, page-link, file, and image rendering. Inline text saves debounce through the block API; Enter creates the next block, markdown shortcuts convert block types, Alt+ArrowUp and Alt+ArrowDown move blocks, and drag-and-drop uses before/after indicators. The slash picker is anchored to the active block with filtering, keyboard selection, page-link picking, and file or image upload. Controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
 
 
-The reusable comments panel now includes inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
+The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
 
 
-The Pages app adds a nested sidebar page tree, an index with create, move up/down, and confirmed subtree delete forms, and an app-specific page session. Tree markup uses package templates and preserves escaping and keyboard-operable controls.
+The Pages app adds an icon-bearing nested sidebar tree using native expandable details, a compact page index with create, move, and confirmed subtree delete actions, and a page-centric workspace inside a bordered page card. Tree markup uses package templates and preserves escaping and keyboard-operable controls.
 
 
-The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a polite save-status live region, updated/version metadata, and action links for backlinks, history, and settings. Autosave updates the page and coalesced snapshot through module APIs.
+The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a paging menu for backlinks, history, settings, and page kinds, updated/version metadata, and a polite save-status live region. Title and icon edits update the page and coalesced snapshot through module APIs without reloading the document.
 
 
-The Pages app editor integrates pointer block drag-and-drop with move up/down controls, Alt+ArrowUp and Alt+ArrowDown keyboard reordering, task toggles, live status messages, and focus preservation after keyboard moves.
+The Pages app composes the Blocks editor without duplicating block controls. Pointer drag starts from the gutter handle, keyboard moves preserve focus, task toggles persist, and live status messages report saves and errors.
 
 
-The Pages app editor provides a slash-triggered block picker listing every active block type including page link. The listbox supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a page target selector for page links, and polite live announcements.
+The Pages app editor provides the anchored slash block picker listing every active block type including heading levels, page link, file, and image. It supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a searchable page picker for page links, and polite live announcements.
 
 
-The Pages app renders page-link blocks as links with missing-page states, file blocks with named download links, and image blocks with previews and downloads. Uploads from the editor use the Files API and create app-scoped file or image blocks, with explicit missing-file states after deletion.
+The Pages app renders page-link blocks as links with missing-page states, file blocks with named download links, and image blocks with previews and downloads. Choosing file or image from the block slash picker uploads through the Files API and updates the block in place, with explicit missing-file states after deletion.
 
 
-The Pages app editor embeds the reusable comments panel for page-level threads and a per-block comments drawer for each active block. Both use the core API-backed reply, edit, resolve, delete, moderation, and attachment controls with live status and escaped content.
+The Pages app editor embeds the reusable comments panel for page-level threads and shows block comments in a popover anchored to each block comment bubble with a count indicator. Both use the core API-backed reply, edit, resolve, delete, moderation, mention, chip, and attachment controls with live status and escaped content.
 
 
-The Pages app provides real Backlinks, History, and Page settings screens. Backlinks list active source pages. History lists numbered snapshots with confirmed restore actions. Page settings edit title, icon, parent, position, page kind, and metadata JSON, and expose confirmed recursive subtree delete to app Trash.
+The Pages app provides compact Backlinks, History, and Page settings subviews with back-to-page controls. Backlinks list active source pages. History lists numbered snapshots with confirmed restore actions. Page settings edit title, icon, and parent with placement, kind, and metadata fields in an advanced section, and expose confirmed recursive subtree delete to app Trash.
 
 
 The Pages app page kind management screen lists per-app kinds and edits field rows with key, label, type, and required state. It validates schemas through module services, exposes kinds in page settings, and does not seed pages or kinds beyond on-demand defaults.

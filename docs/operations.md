@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.6.0. Identity, app catalog and shell, core service modules, and bundled Blocks and Pages module packages with their migrations, services, APIs, search indexing, portability, and uninstall hooks are available. Later work packages add the Pages app, Databases, Chat, the Polyglav app, and the product demo.
+Status: operational guidance for v0.7.0. Identity, app catalog and shell, core service modules, the Blocks and Pages module packages, and the installable Pages product app with its tree, editor, links, files/images, comments, history, settings, page kinds, trash, search, archive, and uninstall flows are available. Later work packages add Databases, Chat, the Polyglav app, and the product demo.
 
 ## Configuration
 

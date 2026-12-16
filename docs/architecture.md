@@ -1,6 +1,6 @@
 # Architecture
 
-Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency update diagnostics, namespaced package migrations, guarded package routes and assets, lifecycle safeguards, runtime registries, definition-driven installation, declared app settings, app visibility and disablement, and app package diagnostics. v0.4.0 adds the server-rendered monochrome shell, web authentication and invitation flows, dashboard layouts, catalog installation screens, app shell composition from slots and components, settings and access screens, and administrative web surfaces. v0.5.0 adds files, threaded comments with attachments, notifications and delivery channels, access-filtered search behind a backend interface, revisions, trash, archive export/import with ID remapping, and safe uninstall cleanup hooks. v0.6.0 adds separate bundled Blocks and Pages module packages using installed distribution discovery, active template namespaces, package migrations, reusable block and page services, and module-level UI primitives without adding kernel imports of product modules. Later work packages add the layers described here without changing these contracts.
+Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency update diagnostics, namespaced package migrations, guarded package routes and assets, lifecycle safeguards, runtime registries, definition-driven installation, declared app settings, app visibility and disablement, and app package diagnostics. v0.4.0 adds the server-rendered monochrome shell, web authentication and invitation flows, dashboard layouts, catalog installation screens, app shell composition from slots and components, settings and access screens, and administrative web surfaces. v0.5.0 adds files, threaded comments with attachments, notifications and delivery channels, access-filtered search behind a backend interface, revisions, trash, archive export/import with ID remapping, and safe uninstall cleanup hooks. v0.6.0 adds separate bundled Blocks and Pages module packages using installed distribution discovery, active template namespaces, package migrations, reusable block and page services, and module-level UI primitives without adding kernel imports of product modules. v0.7.0 adds the separate Pages app package with product navigation, package templates and assets, landing and sidebar slots, and app-scoped browser screens composed over module APIs. Later work packages add the layers described here without changing these contracts.
 
 ## Purpose
 
@@ -91,7 +91,7 @@ Shared tables and capabilities belong to modules, not to the first app that uses
 
 - The Blocks package owns generic block tables, block types, ordering, validation, services, and the reusable drag-and-drop editor UI.
 - The Pages package owns page trees, page kinds, links, and backlinks. It depends on Blocks version constraints and composes the Blocks editor instead of implementing another block model.
-- The Pages app package owns product navigation and screens. It depends on the Pages module and other modules it consumes.
+- The Pages app package owns product navigation and screens. It depends directly on the Pages and Blocks modules it consumes and loads their assets through app-scoped package routes.
 - Future apps that need block content depend on Blocks directly and reuse its data and editor contracts.
 - The Databases package owns schema definitions, typed records, relations, views, queries, exports, and associated handlers. The Databases app package owns product screens.
 - A module exposes read and write services for its tables. Apps call module services rather than duplicating module tables or UI behavior.
@@ -104,9 +104,10 @@ Shared tables and capabilities belong to modules, not to the first app that uses
 4. App resolution resolves installed app context, membership, role, and visibility when the route is app-scoped.
 5. The route or API handler validates input.
 6. Kernel, module, and app services apply permissions and app filters.
-7. The storage boundary opens a connection and runs a transaction when needed.
-8. The response renders as HTML or a JSON envelope.
-9. Audit, notification, revision, search, and trash hooks run when the action requires them.
+7. Module APIs verify that the app declares the module dependency, and portability or cleanup hooks are limited to the app owning package and its module dependency closure.
+8. The storage boundary opens a connection and runs a transaction when needed.
+9. The response renders as HTML or a JSON envelope.
+10. Audit, notification, revision, search, and trash hooks run when the action requires them.
 
 ## Tenancy And Identity
 

@@ -1,6 +1,6 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces. v0.5.0 adds active contracts for comment targets, notification channels, search indexers, revision handlers, trash handlers, portability hooks, and uninstall cleanup handlers. v0.6.0 bundles the separate `blocks` and `pages` module packages through installed distribution entry points and active example consumers; the installable `pages-app` product package arrives in v0.7.0.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces. v0.5.0 adds active contracts for comment targets, notification channels, search indexers, revision handlers, trash handlers, portability hooks, and uninstall cleanup handlers. v0.6.0 bundles the separate `blocks` and `pages` module packages through installed distribution entry points with dependency-scoped module APIs and handlers; v0.7.0 adds the installable `pages-app` product package with package-owned templates, assets, slots, and app-scoped screens.
 
 ## Concepts
 
@@ -176,7 +176,7 @@ API resources live under `/api/v1`:
 
 - Kernel resources use direct paths such as `/api/v1/apps` and `/api/v1/notifications`.
 - App-scoped resources include the app id or slug in the path according to the kernel API conventions.
-- Module endpoints used within an app route through the app-scoped prefix and check app context, membership, and module permissions.
+- Module endpoints used within an app route through the app-scoped prefix and check app context, membership, declared module dependency, and module permissions. Apps that do not declare a module dependency receive `404 not_found` from that module's app-scoped APIs.
 - Responses use the standard success and error envelopes from `docs/api.md`.
 
 Routes validate authentication, app membership, module enablement, and permissions before touching data. Mutating cookie requests require CSRF. JSON error responses use Kernel error codes.
@@ -219,7 +219,7 @@ An app export handler provides:
 - Snapshot remapping for cross-record identifiers.
 - File inclusion handled through kernel file metadata and hashes.
 
-Archive import validates limits, structure, definition key and exact version, dependencies, and not-installed state before writing. It verifies every checksum, writes files atomically with rollback cleanup, remaps core and hook IDs, maps users by email, rebuilds search, and audits. Imported app instances are fully enabled or fail without partial data. Portability handlers expose active `export` and `import_` hooks; import hooks receive the old-to-new file ID map and return ID mappings for core reference remapping.
+Archive import validates limits, structure, definition key and exact version, dependencies, and not-installed state before writing. It verifies every checksum, writes files atomically with rollback cleanup, remaps core and hook IDs, maps users by email, rebuilds search, and audits. Imported app instances are fully enabled or fail without partial data. Portability handlers expose active `export` and `import_` hooks scoped to the app owning package and packages of modules in the app dependency closure; import hooks receive the old-to-new file ID map and return ID mappings for core reference remapping. Uninstall cleanup hooks follow the same dependency scope.
 
 ## Testing Contract
 
@@ -287,4 +287,4 @@ Pages registers the `pages.data` export and import hook for page kinds, active p
 
 ## Pages App Package
 
-The separate `pages-app` package declares the installable Pages app definition, manifest navigation, package assets, and the product landing slot. It depends on the `pages` module and does not add Pages routes or editor markup to the kernel.
+The separate `pages-app` package declares the installable Pages app definition, manifest navigation, package templates/assets, landing and sidebar slots, and app-scoped product screens. It directly depends on both the `pages` and `blocks` modules, loads their assets through app-scoped package routes, and does not add Pages routes or editor markup to the kernel.

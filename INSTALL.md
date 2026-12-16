@@ -69,7 +69,7 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-v0.6.0 includes the v0.5.0 services plus bundled Blocks and Pages module packages with reusable block storage, editor primitives, page trees and kinds, links, comments, history, trash, search, tools, portability, and uninstall cleanup. The Pages app and other product packages arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
+v0.7.0 includes the v0.6.0 modules plus the installable Pages product app with nested page tree navigation, autosave editor, slash block picker, page links, files and images, comments, history, backlinks, page kinds, settings, trash, search, archive roundtrips, and safe uninstall. Databases, Chat, and the Polyglav app arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 

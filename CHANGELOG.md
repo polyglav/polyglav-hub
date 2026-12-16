@@ -1,7 +1,8 @@
 # Changelog
 
-## v0.7.0
+## v0.7.0 - 2026-12-16
 
+- Added Pages app smoke coverage.
 - Added Pages app integration and archive coverage.
 - Added Pages app page kind management.
 - Added Pages app history backlinks and settings screens.

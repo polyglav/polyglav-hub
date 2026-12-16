@@ -465,7 +465,7 @@ def run_smoke() -> int:
 
             code, payload = client.get("/api/v1/app-definitions")
             definitions = payload.get("data", {}).get("app_definitions", [])
-            if code != 200 or [item["key"] for item in definitions] != ["smoke-app"]:
+            if code != 200 or sorted(item["key"] for item in definitions) != ["pages", "smoke-app"]:
                 raise RuntimeError(f"App catalog check failed: {code} {payload}")
             code, payload = client.post(
                 "/api/v1/app-definitions/smoke-app/install",
@@ -886,6 +886,168 @@ def run_smoke() -> int:
             if imported_history[0] != 200 or not imported_history[1]["data"]["revisions"]:
                 raise RuntimeError(f"Imported page history missing: {imported_history}")
             print("PASS files, comments, notifications, revisions, search, trash, export, uninstall, import, and pages modules")
+
+            installed_pages = client.post(
+                "/api/v1/app-definitions/pages/install", {}, csrf=csrf
+            )
+            if installed_pages[0] != 201 or installed_pages[1]["data"]["app"]["slug"] != "pages":
+                raise RuntimeError(f"Pages app installation failed: {installed_pages}")
+            pages_app_id = installed_pages[1]["data"]["app"]["id"]
+            code, pages_landing = raw_request(client, "GET", "/a/pages")
+            if code != 200 or "Open pages" not in pages_landing:
+                raise RuntimeError(f"Pages app landing failed: {code}")
+            code, pages_tree_html = raw_request(client, "GET", "/a/pages/pages")
+            if code != 200 or "New page" not in pages_tree_html:
+                raise RuntimeError(f"Pages app tree screen failed: {code}")
+            tree_csrf = form_csrf(pages_tree_html)
+            code, created_page_html = raw_request(
+                client,
+                "POST",
+                "/a/pages/pages",
+                {
+                    "_csrf": tree_csrf,
+                    "title": "Smoke product page",
+                    "parent_id": "",
+                },
+            )
+            if code != 200 or "Smoke product page" not in created_page_html:
+                raise RuntimeError(f"Pages app page creation failed: {code}")
+            pages_base = f"/api/v1/apps/{pages_app_id}"
+            code, payload = client.get(pages_base + "/pages")
+            if code != 200 or not payload.get("data", {}).get("pages"):
+                raise RuntimeError(f"Pages app pages API failed: {code} {payload}")
+            product_root = next(
+                item for item in payload["data"]["pages"] if item["title"] == "Smoke product page"
+            )
+            product_child = client.post(
+                pages_base + "/pages",
+                {"title": "Smoke product child", "parent_id": product_root["id"]},
+                csrf=csrf,
+            )
+            if product_child[0] != 201:
+                raise RuntimeError(f"Pages app child creation failed: {product_child}")
+            product_child_id = product_child[1]["data"]["page"]["id"]
+            page_upload = multipart_json(
+                client,
+                pages_base + "/files",
+                {},
+                "page-image.png",
+                b"page image bytes",
+                csrf,
+            )
+            if page_upload[0] != 201:
+                raise RuntimeError(f"Pages app file upload failed: {page_upload}")
+            page_file_id = page_upload[1]["data"]["file"]["id"]
+            product_blocks_path = pages_base + f"/blocks/pages.page/{product_root['id']}"
+            product_blocks = []
+            for block_payload in (
+                {"type": "heading", "text": "Product heading", "properties": {"level": 2}},
+                {"type": "task", "text": "Product todo", "properties": {"checked": False}},
+                {"type": "image", "text": "", "properties": {"file_id": page_file_id}},
+                {"type": "page_link", "text": "", "properties": {"page_id": product_child_id}},
+            ):
+                created = client.post(product_blocks_path, block_payload, csrf=csrf)
+                if created[0] != 201:
+                    raise RuntimeError(f"Pages app block creation failed: {created}")
+                product_blocks.append(created[1]["data"]["block"])
+            reordered = client.post(
+                product_blocks_path + "/reorder",
+                {"block_ids": list(reversed([item["id"] for item in product_blocks]))},
+                csrf=csrf,
+            )
+            if reordered[0] != 200:
+                raise RuntimeError(f"Pages app block reorder failed: {reordered}")
+            page_comment = client.post(
+                pages_base + "/comments",
+                {
+                    "target_type": "pages.page",
+                    "target_id": product_root["id"],
+                    "anchor": {"block_id": product_blocks[0]["id"]},
+                    "body": "Smoke page comment",
+                },
+                csrf=csrf,
+            )
+            if page_comment[0] != 201:
+                raise RuntimeError(f"Pages app page comment failed: {page_comment}")
+            product_snapshot = client.post(
+                pages_base + f"/pages/{product_root['id']}/snapshot",
+                {"coalesce": False, "reason": "smoke"},
+                csrf=csrf,
+            )
+            if product_snapshot[0] != 201:
+                raise RuntimeError(f"Pages app snapshot failed: {product_snapshot}")
+            code, product_editor = raw_request(
+                client, "GET", f"/a/pages/pages/{product_root['id']}"
+            )
+            if (
+                code != 200
+                or "data-page-editor" not in product_editor
+                or "data-slash-menu" not in product_editor
+                or "data-comments-panel" not in product_editor
+                or "Product heading" not in product_editor
+                or "page-image.png" not in product_editor
+            ):
+                raise RuntimeError(f"Pages app editor screen failed: {code}")
+            for suffix, marker in (
+                ("backlinks", "Backlinks"),
+                ("history", "History"),
+                ("settings", "Metadata"),
+            ):
+                code, page_screen = raw_request(
+                    client, "GET", f"/a/pages/pages/{product_root['id']}/{suffix}"
+                )
+                if code != 200 or marker not in page_screen:
+                    raise RuntimeError(f"Pages app {suffix} screen failed: {code}")
+            code, kinds_screen = raw_request(client, "GET", "/a/pages/page-kinds")
+            if code != 200 or "Page kinds" not in kinds_screen:
+                raise RuntimeError(f"Pages app kinds screen failed: {code}")
+            product_search = client.get("/api/v1/search?q=Product&scope=global")
+            if product_search[0] != 200 or not product_search[1].get("data", {}).get("results"):
+                raise RuntimeError(f"Pages app search failed: {product_search}")
+            code, product_archive, _headers = request_bytes(
+                client, "GET", pages_base + "/export"
+            )
+            if code != 200 or not product_archive.startswith(b"PK"):
+                raise RuntimeError(f"Pages app archive export failed: {code}")
+            removed_pages = client.post(
+                pages_base + "/uninstall",
+                {"confirm_slug": "pages", "archive_confirmed": True},
+                csrf=csrf,
+            )
+            if removed_pages[0] != 200:
+                raise RuntimeError(f"Pages app uninstall failed: {removed_pages}")
+            check_db = sqlite3.connect(database)
+            try:
+                for table in ("blocks", "pages", "page_links", "page_kinds"):
+                    remaining = check_db.execute(
+                        f"SELECT COUNT(*) FROM {table} WHERE app_id = ?", (pages_app_id,)
+                    ).fetchone()[0]
+                    if remaining:
+                        raise RuntimeError(f"Pages app uninstall left {table} rows")
+            finally:
+                check_db.close()
+            imported_pages_app = multipart_json(
+                client,
+                "/api/v1/apps/import",
+                {},
+                "pages-app-export.zip",
+                product_archive,
+                csrf,
+            )
+            if imported_pages_app[0] != 201:
+                raise RuntimeError(f"Pages app archive import failed: {imported_pages_app}")
+            imported_pages_id = imported_pages_app[1]["data"]["app"]["id"]
+            if imported_pages_id == pages_app_id:
+                raise RuntimeError("Pages app import reused the old app identifier")
+            imported_product_pages = client.get(
+                f"/api/v1/apps/{imported_pages_id}/pages"
+            )
+            if imported_product_pages[0] != 200 or len(imported_product_pages[1]["data"]["pages"]) != 2:
+                raise RuntimeError(f"Imported Pages app data missing: {imported_product_pages}")
+            code, imported_tree = raw_request(client, "GET", "/a/pages/pages")
+            if code != 200 or "Smoke product page" not in imported_tree:
+                raise RuntimeError(f"Imported Pages app web tree failed: {code}")
+            print("PASS Pages app screens, comments, history, archive, and uninstall")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:

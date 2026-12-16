@@ -2,10 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Pages App
-
-- [ ] Add the separate Pages app package with navigation and complete page tree, editor, settings, history, comments, backlinks, trash, and archive screens.
-
 ## Databases Module And Databases App
 
 - [ ] Add the separate Databases package with databases, typed attributes, records, relations, metadata designer, and cross-app page references with access checks.

@@ -1,6 +1,6 @@
 # API
 
-Status: v0.6.0 implements the v0.5.0 API plus active Blocks and Pages module endpoints for block types, blocks, pages, page kinds, backlinks, page snapshots, and history. The Pages app package and its browser routes arrive with v0.7.0.
+Status: v0.7.0 implements the v0.6.0 module APIs and the installable Pages app product routes. Product app routes live under `/a/<slug>/pages...` in the package blueprint and use the module APIs plus package static assets; no Pages product routes live in the kernel.
 
 ## Base Path
 
@@ -373,7 +373,7 @@ Listing requires `app.read`; restore and purge require app administrator setting
 
 ## Archive Export
 
-Archive export requires `app.export`, is bound to an installed app definition, and excludes secrets, sessions, API tokens, notifications, invitations, audit logs, and trash entries. Active export hooks are included by key. Stored files are verified against their SHA-256 checksums before export.
+Archive export requires `app.export`, is bound to an installed app definition, and excludes secrets, sessions, API tokens, notifications, invitations, audit logs, and trash entries. Active export hooks are included only when their package owns the app or supplies a module in the app dependency closure. Stored files are verified against their SHA-256 checksums before export.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -393,7 +393,7 @@ Import validates archive size, uncompressed limits, duplicate/path traversal ent
 
 ## Safe App Uninstall
 
-Uninstall is owner-only (`app.delete`) and separate from archive export. It requires both the exact app slug and an explicit `archive_confirmed: true` acknowledgement. Uninstall runs active registered cleanup hooks, removes kernel app rows including comments, revisions, trash, notifications, settings, access state, files metadata, and search documents, then deletes file blobs after the transaction commits. The package definition remains in the catalog for later install or archive import.
+Uninstall is owner-only (`app.delete`) and separate from archive export. It requires both the exact app slug and an explicit `archive_confirmed: true` acknowledgement. Uninstall runs active cleanup hooks scoped to the app owning package and its module dependency packages, removes kernel app rows including comments, revisions, trash, notifications, settings, access state, files metadata, and search documents, then deletes file blobs after the transaction commits. The package definition remains in the catalog for later install or archive import.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -455,7 +455,7 @@ Chat turn streams use server-sent events on an app-scoped `/api/v1` path. Events
 
 ## Block Types and Blocks
 
-Any app depending on the Blocks module can list active block types and read or mutate blocks through app-scoped endpoints. Container handlers enforce container existence and access. Mutations and atomic reorders require `content.write`; reads require `content.read`. Unknown or inactive types and containers return `422 validation_error`.
+Any app declaring the Blocks module can list active block types and read or mutate blocks through app-scoped endpoints; apps without that dependency receive `404 not_found`. Container handlers enforce container existence and access. Mutations and atomic reorders require `content.write`; reads require `content.read`. Unknown or inactive types and containers return `422 validation_error`.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -469,7 +469,7 @@ Any app depending on the Blocks module can list active block types and read or m
 
 ## Pages and Page Kinds
 
-Apps depending on Pages can manage tree pages and per-app page kinds. Reads require `content.read`; tree mutations require `content.write`; kind management requires `app.settings.manage`. Page metadata is validated against the selected kind schema. Invalid moves and cycles return `409 conflict`.
+Apps declaring the Pages module dependency can manage tree pages and per-app page kinds; other apps receive `404 not_found`. Reads require `content.read`; tree mutations require `content.write`; kind management requires `app.settings.manage`. Page metadata is validated against the selected kind schema. Invalid moves and cycles return `409 conflict`.
 
 | Method | Path | Purpose |
 |---|---|---|
