@@ -227,3 +227,6 @@ The Pages app editor provides a slash-triggered block picker listing every activ
 
 
 The Pages app renders page-link blocks as links with missing-page states, file blocks with named download links, and image blocks with previews and downloads. Uploads from the editor use the Files API and create app-scoped file or image blocks, with explicit missing-file states after deletion.
+
+
+The Pages app editor embeds the reusable comments panel for page-level threads and a per-block comments drawer for each active block. Both use the core API-backed reply, edit, resolve, delete, moderation, and attachment controls with live status and escaped content.
