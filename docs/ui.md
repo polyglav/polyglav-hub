@@ -212,3 +212,6 @@ The Blocks package supplies a reusable server-rendered editor macro, stylesheet,
 
 
 The reusable comments panel now includes inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
+
+
+The Pages app adds a nested sidebar page tree, an index with create, move up/down, and confirmed subtree delete forms, and an app-specific page session. Tree markup uses package templates and preserves escaping and keyboard-operable controls.

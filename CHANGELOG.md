@@ -2,6 +2,7 @@
 
 ## v0.7.0
 
+- Added Pages app page tree and creation flow.
 - Added Pages app package navigation and landing.
 ## v0.6.0 - 2026-12-16
 

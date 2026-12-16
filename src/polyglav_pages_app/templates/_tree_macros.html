@@ -1,0 +1,45 @@
+{% from "components/icons.html" import icon %}
+{% macro render_tree(nodes, app_slug, current_id='', can_write=False, show_actions=False, depth=0) -%}
+  <ul class="kb-tree" role="list">
+    {% for node in nodes %}
+      <li>
+        {% if node.children %}
+          <details data-kb-node{% if depth < 1 or node.page['id'] == current_id %} open{% endif %}>
+            <summary>
+              <a href="/a/{{ app_slug }}/pages/{{ node.page['id'] }}"{% if node.page['id'] == current_id %} aria-current="page"{% endif %}>
+                <span class="kb-tree-icon">{{ icon(node.page['icon'], 16) }}</span><span>{{ node.page['title'] }}</span>
+              </a>
+            </summary>
+            {{ render_tree(node.children, app_slug, current_id, can_write, show_actions, depth + 1) }}
+          </details>
+        {% else %}
+          <a class="kb-tree-link" href="/a/{{ app_slug }}/pages/{{ node.page['id'] }}"{% if node.page['id'] == current_id %} aria-current="page"{% endif %}>
+            <span class="kb-tree-icon">{{ icon(node.page['icon'], 16) }}</span><span>{{ node.page['title'] }}</span>
+          </a>
+        {% endif %}
+        {% if show_actions and can_write %}
+          <details class="popover pages-tree-actions">
+            <summary class="icon-button" aria-label="{{ t('pages.actions_for') }} {{ node.page['title'] }}" title="{{ t('pages.actions') }}">{{ icon('ellipsis', 14) }}</summary>
+            <div class="menu popover-menu popover-menu-end">
+              <form method="post" action="/a/{{ app_slug }}/pages/{{ node.page['id'] }}/move">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="direction" value="up">
+                <button type="submit">{{ icon('arrow-up', 14) }}<span>{{ t('pages.move_up') }}</span></button>
+              </form>
+              <form method="post" action="/a/{{ app_slug }}/pages/{{ node.page['id'] }}/move">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="direction" value="down">
+                <button type="submit">{{ icon('chevron-down', 14) }}<span>{{ t('pages.move_down') }}</span></button>
+              </form>
+              <div class="menu-sep" role="separator"></div>
+              <form method="post" action="/a/{{ app_slug }}/pages/{{ node.page['id'] }}/delete" data-confirm="{{ t('pages.delete_confirm') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('trash', 14) }}<span>{{ t('pages.delete') }}</span></button>
+              </form>
+            </div>
+          </details>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}

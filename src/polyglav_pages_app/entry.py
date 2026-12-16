@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import render_template
-from polyglav_pages_app.web import pages_app_web
+import re
+
+from flask import render_template, request
+from polyglav_hub.db import get_db
+from polyglav_pages import services as pages
+from polyglav_pages_app.web import build_tree, pages_app_web
 
 
 def _landing(context):
@@ -28,7 +32,35 @@ def _landing(context):
     )
 
 
+def _sidebar(context):
+    app_data = context.get("app") or {}
+    slug = str(context.get("slug") or app_data.get("slug") or "")
+    if not slug:
+        return ""
+    connection = get_db()
+    app_id = str(app_data.get("id") or "")
+    if not app_id:
+        row = connection.execute(
+            "SELECT id FROM apps WHERE slug = ? AND disabled_at IS NULL", (slug,)
+        ).fetchone()
+        app_id = str(row["id"]) if row else ""
+    pages_list = pages.list_pages(connection, app_id) if app_id else []
+    match = re.match(r"^/a/[^/]+/pages/([^/]+)", request.path)
+    current_id = match.group(1) if match and match.group(1) not in {"settings", "history", "backlinks"} else ""
+    membership = context.get("membership") or {}
+    from polyglav_hub.domain.permissions import can
+
+    return render_template(
+        "pages_app/sidebar.html",
+        slug=slug,
+        nodes=build_tree(pages_list),
+        current_id=current_id,
+        can_write=can(str(membership.get("role") or ""), "content.write"),
+    )
+
+
 def register(context) -> None:
     context.add_blueprint(pages_app_web)
     context.add_template_namespace("pages_app", Path(__file__).parent / "templates")
     context.add_slot("app_landing", _landing, key="pages-app.landing")
+    context.add_slot("app_sidebar", _sidebar, key="pages-app.sidebar")
