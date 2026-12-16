@@ -224,3 +224,6 @@ The Pages app editor integrates pointer block drag-and-drop with move up/down co
 
 
 The Pages app editor provides a slash-triggered block picker listing every active block type including page link. The listbox supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a page target selector for page links, and polite live announcements.
+
+
+The Pages app renders page-link blocks as links with missing-page states, file blocks with named download links, and image blocks with previews and downloads. Uploads from the editor use the Files API and create app-scoped file or image blocks, with explicit missing-file states after deletion.

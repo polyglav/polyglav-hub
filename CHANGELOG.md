@@ -2,6 +2,7 @@
 
 ## v0.7.0
 
+- Added Pages app page links files and images.
 - Added Pages app slash menu and block picker.
 - Added Pages app drag and drop block controls.
 - Added Pages app page editor and autosave.
