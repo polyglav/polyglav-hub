@@ -215,3 +215,6 @@ The reusable comments panel now includes inline reply composers, edit forms with
 
 
 The Pages app adds a nested sidebar page tree, an index with create, move up/down, and confirmed subtree delete forms, and an app-specific page session. Tree markup uses package templates and preserves escaping and keyboard-operable controls.
+
+
+The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a polite save-status live region, updated/version metadata, and action links for backlinks, history, and settings. Autosave updates the page and coalesced snapshot through module APIs.

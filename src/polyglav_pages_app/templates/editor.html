@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "blocks/editor.html" import block_editor %}
+{% from "components/comments_panel.html" import comments_panel %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ page['title'] }} - {{ app['name'] }}{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">
+  <link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/pages-app/static/pages-app.css">
+{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ page['title'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main pages-editor" data-page-editor data-app-id="{{ app['id'] }}" data-page-id="{{ page['id'] }}" data-api-app="{{ app['id'] }}" data-csrf="{{ csrf_token() }}" data-blocks-editor-url="/a/{{ app['slug'] }}/packages/blocks/static/blocks-editor.js">
+    <article class="kb-page" data-page-card>
+      <header class="kb-page-header">
+        <div class="kb-page-heading">
+          <label class="sr-only" for="page-icon">{{ t('pages.icon') }}</label>
+          <select id="page-icon" class="input kb-page-icon-select" name="icon" data-page-field="icon"{% if not can_write %} disabled{% endif %}>
+            {% for icon_name in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
+              <option value="{{ icon_name }}"{% if page['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
+            {% endfor %}
+            {% if page['icon'] not in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
+              <option value="{{ page['icon'] }}" selected>{{ page['icon']|title }}</option>
+            {% endif %}
+          </select>
+          <label class="sr-only" for="page-title-inline">{{ t('pages.title_label') }}</label>
+          <input id="page-title-inline" class="kb-page-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}>
+        </div>
+        <div class="kb-page-header-actions">
+          <span class="kb-page-meta"><span data-page-updated>{{ t('pages.updated') }} {{ page['updated_at'] }}</span> · <span data-page-version>{{ t('pages.version') }} {{ version }}</span></span>
+          <details class="popover kb-page-menu" data-popover>
+            <summary class="icon-button" aria-label="{{ t('pages.actions') }}" title="{{ t('pages.actions') }}">{{ icon('ellipsis', 18) }}</summary>
+            <div class="menu popover-menu popover-menu-end">
+              <p class="menu-label">Page</p>
+              <a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/backlinks">{{ icon('link', 14) }}<span>{{ t('pages.backlinks') }}</span></a>
+              <a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history">{{ icon('clock', 14) }}<span>{{ t('pages.history') }}</span></a>
+              <div class="menu-sep" role="separator"></div>
+              <a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/settings">{{ icon('settings', 14) }}<span>{{ t('pages.settings') }}</span></a>
+              {% if can('app.settings.manage') %}
+                <a href="/a/{{ app['slug'] }}/page-kinds">{{ icon('layers', 14) }}<span>{{ t('pages.kinds') }}</span></a>
+              {% endif %}
+            </div>
+          </details>
+        </div>
+      </header>
+      {{ block_editor(app['id'], 'pages.page', page['id'], blocks, can_write, csrf_token(), page['id'], block_types, True, block_comment_counts, page_options) }}
+      <div class="kb-page-comments">
+        {{ comments_panel(app['id'], page_comments, 'pages.page', page['id'], can_write, can_moderate, mention_users, mention_pages) }}
+      </div>
+    </article>
+    <div class="block-comment-popover card" data-block-comment-popover hidden></div>
+    {% for block in blocks %}
+      <template data-block-comment-template="{{ block['id'] }}">
+        {{ comments_panel(app['id'], block_comments.get(block['id'], []), 'pages.block', block['id'], can_write, can_moderate, mention_users, mention_pages) }}
+      </template>
+    {% endfor %}
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script type="module" src="/a/{{ app['slug'] }}/packages/pages-app/static/pages-editor.js"></script>
+  <script type="module" src="{{ url_for('static', filename='js/comments.js') }}"></script>
+{% endblock %}
