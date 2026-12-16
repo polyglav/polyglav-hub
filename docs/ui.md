@@ -218,3 +218,6 @@ The Pages app adds a nested sidebar page tree, an index with create, move up/dow
 
 
 The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a polite save-status live region, updated/version metadata, and action links for backlinks, history, and settings. Autosave updates the page and coalesced snapshot through module APIs.
+
+
+The Pages app editor integrates pointer block drag-and-drop with move up/down controls, Alt+ArrowUp and Alt+ArrowDown keyboard reordering, task toggles, live status messages, and focus preservation after keyboard moves.
