@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from flask import render_template, request
+from markupsafe import Markup
 from polyglav_hub.db import get_db
 from polyglav_pages import services as pages
 from polyglav_pages_app.web import build_tree, pages_app_web
@@ -25,10 +26,12 @@ def _landing(context):
             )
         except Exception:  # noqa: BLE001 - landing remains usable if pages table is unavailable
             page_count = 0
-    return render_template(
-        "pages_app/landing.html",
-        slug=str(app_data.get("slug") or ""),
-        page_count=page_count,
+    return Markup(
+        render_template(
+            "pages_app/landing.html",
+            slug=str(app_data.get("slug") or ""),
+            page_count=page_count,
+        )
     )
 
 
@@ -50,12 +53,14 @@ def _sidebar(context):
     membership = context.get("membership") or {}
     from polyglav_hub.domain.permissions import can
 
-    return render_template(
-        "pages_app/sidebar.html",
-        slug=slug,
-        nodes=build_tree(pages_list),
-        current_id=current_id,
-        can_write=can(str(membership.get("role") or ""), "content.write"),
+    return Markup(
+        render_template(
+            "pages_app/sidebar.html",
+            slug=slug,
+            nodes=build_tree(pages_list),
+            current_id=current_id,
+            can_write=can(str(membership.get("role") or ""), "content.write"),
+        )
     )
 
 

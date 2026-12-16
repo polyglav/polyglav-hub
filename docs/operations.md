@@ -221,3 +221,6 @@ The storage boundary keeps domain code independent of SQLite specifics where pra
 | Streaming absent | Select embedded runtime where available and check proxy buffering for event streams |
 | Stale theme or missing assets | Static asset paths and CSP headers allow same-origin assets |
 | CSRF errors on writes | Send the session cookie and matching CSRF token, and verify proxy preserves headers and host |
+
+
+Pages app coverage exercises the complete product flow: nested tree, shared blocks, links, file/image uploads, page and block comments with notifications, history restore, subtree trash restore, search, trusted tool context, archive export/import remapping, uninstall cleanup, and rendered accessibility states.
