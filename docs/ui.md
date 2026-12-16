@@ -221,3 +221,6 @@ The Pages app editor composes the shared Blocks editor with inline title and ico
 
 
 The Pages app editor integrates pointer block drag-and-drop with move up/down controls, Alt+ArrowUp and Alt+ArrowDown keyboard reordering, task toggles, live status messages, and focus preservation after keyboard moves.
+
+
+The Pages app editor provides a slash-triggered block picker listing every active block type including page link. The listbox supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a page target selector for page links, and polite live announcements.
