@@ -52,7 +52,7 @@ def _module_package(app: Flask, db) -> Path:
             "name": "Sample Module",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.7.0",
+            "kernel_version": ">=0.3.0,<0.8.0",
             "entry": "entry.py:register",
             "modules": [{"key": "sample", "name": "Sample", "version": "1.0.0"}],
         },
@@ -114,7 +114,7 @@ def test_app_package_routes_require_installed_app_and_membership(
             "name": "Sample App",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.7.0",
+            "kernel_version": ">=0.3.0,<0.8.0",
             "entry": "entry.py:register",
             "apps": [
                 {

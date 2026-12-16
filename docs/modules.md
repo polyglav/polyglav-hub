@@ -283,3 +283,8 @@ Pages registers the `pages.page` trash handler. Deleting a page soft-deletes its
 
 
 Pages registers the `pages.data` export and import hook for page kinds, active page trees, ordered blocks, and page links. Import creates new page, block, and kind identifiers; remaps parent references, page links, file/image properties, comment targets and anchors, and revision targets and snapshot data. Blocks and Pages each register uninstall cleanup handlers for their own tables.
+
+
+## Pages App Package
+
+The separate `pages-app` package declares the installable Pages app definition, manifest navigation, package assets, and the product landing slot. It depends on the `pages` module and does not add Pages routes or editor markup to the kernel.

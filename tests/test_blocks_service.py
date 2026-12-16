@@ -37,7 +37,7 @@ def _app(tmp_path: Path, monkeypatch):
     assert sync_catalog(
         connection,
         [str(FIXTURE_PACKAGES), str(Path(polyglav_blocks.__file__).parent)],
-        kernel_version="0.6.0",
+        kernel_version="0.7.0",
     )["errors"] == []
     with app.app_context():
         load_extensions(app)

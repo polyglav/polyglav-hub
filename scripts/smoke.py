@@ -198,7 +198,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.7.0",
+                "kernel_version": ">=0.3.0,<0.8.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -229,7 +229,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.7.0",
+                "kernel_version": ">=0.3.0,<0.8.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -322,9 +322,9 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
             env,
         )
-        if "Synced 4 package(s)" not in sync.stdout:
-            raise RuntimeError("Package catalog sync did not report smoke and bundled module packages")
-        for bundle in ("blocks", "pages"):
+        if "Synced 5 package(s)" not in sync.stdout:
+            raise RuntimeError("Package catalog sync did not report smoke and bundled packages")
+        for bundle in ("blocks", "pages", "pages-app"):
             if f"  {bundle}\n" not in sync.stdout:
                 raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
         print("PASS package catalog sync")

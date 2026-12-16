@@ -1,0 +1,11 @@
+<div class="card stack kb-landing">
+  <div class="spread">
+    <div>
+      <h2>Pages</h2>
+      <p class="muted">
+        {% if page_count %}{{ page_count }} page{{ '' if page_count == 1 else 's' }} in this app.{% else %}No pages yet.{% endif %}
+      </p>
+    </div>
+    <a class="button button-primary" href="/a/{{ slug }}/pages">Open pages</a>
+  </div>
+</div>

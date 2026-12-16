@@ -31,7 +31,7 @@ def _setup(app, client, db, monkeypatch):
             str(Path(polyglav_blocks.__file__).parent),
             str(Path(polyglav_pages.__file__).parent),
         ],
-        kernel_version="0.6.0",
+        kernel_version="0.7.0",
     )["errors"] == []
     with app.app_context():
         load_extensions(app)

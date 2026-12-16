@@ -35,7 +35,7 @@ def _setup(app, client, db, monkeypatch):
     result = sync_catalog(
         db,
         [str(FIXTURE_PACKAGES), str(Path(polyglav_blocks.__file__).parent)],
-        kernel_version="0.6.0",
+        kernel_version="0.7.0",
     )
     assert result["errors"] == []
     with app.app_context():

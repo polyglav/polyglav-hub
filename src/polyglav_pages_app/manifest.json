@@ -1,0 +1,38 @@
+{
+  "key": "pages-app",
+  "name": "Pages App",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.7.0,<1.0",
+  "description": "Installable Pages product app with navigation, tree, editor, settings, history, comments, backlinks, trash, and archive screens.",
+  "icon": "note",
+  "entry": "entry.py:register",
+  "apps": [
+    {
+      "key": "pages",
+      "slug": "pages",
+      "name": "Pages",
+      "version": "0.1.0",
+      "description": "Nested pages with shared blocks, tasks, comments, history, links, and backlinks.",
+      "icon": "note",
+      "join_policy": "invite_only",
+      "depends_on": {
+        "blocks": ">=0.1.0",
+        "pages": ">=0.1.0"
+      },
+      "permissions": [
+        "content.read",
+        "content.write"
+      ],
+      "settings": {},
+      "nav": [
+        {
+          "key": "pages",
+          "label": "Pages",
+          "route": "/pages",
+          "icon": "note"
+        }
+      ]
+    }
+  ]
+}

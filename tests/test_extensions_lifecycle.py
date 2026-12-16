@@ -33,7 +33,7 @@ def _store(db: sqlite3.Connection, kind: str, key: str, *, depends_on=None) -> N
                 "name": key.title(),
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.7.0",
+                "kernel_version": ">=0.3.0,<0.8.0",
                 "entry": "entry.py:register",
                 "modules": [
                     {
@@ -55,7 +55,7 @@ def _store(db: sqlite3.Connection, kind: str, key: str, *, depends_on=None) -> N
             "name": key.title(),
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.7.0",
+            "kernel_version": ">=0.3.0,<0.8.0",
             "entry": "entry.py:register",
             "apps": [
                 {

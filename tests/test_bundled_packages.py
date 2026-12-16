@@ -23,14 +23,14 @@ def test_bundled_module_packages_discover_from_installed_distributions(db, monke
             )()
         )
     monkeypatch.setattr(discovery.importlib.metadata, "entry_points", lambda **kwargs: entries)
-    result = discovery.discover_packages([], kernel_version="0.6.0")
+    result = discovery.discover_packages([], kernel_version="0.7.0")
     assert result.errors == []
     assert [item.manifest["key"] for item in result.packages] == ["blocks", "pages"]
     assert result.packages[0].manifest["modules"][0]["key"] == "blocks"
     assert result.packages[1].manifest["modules"][0]["depends_on"] == {"blocks": ">=0.1.0"}
     assert result.packages[1].manifest["apps"] == []
     assert all(item.source == "distribution" for item in result.packages)
-    synced = sync_catalog(db, [], kernel_version="0.6.0")
+    synced = sync_catalog(db, [], kernel_version="0.7.0")
     assert synced["errors"] == []
     assert sorted(synced["packages"]) == ["blocks", "pages"]
 

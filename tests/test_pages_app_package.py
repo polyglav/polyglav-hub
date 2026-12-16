@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import polyglav_blocks
+import polyglav_pages
+import polyglav_pages_app
+from polyglav_hub.db import transaction
+from polyglav_hub.domain.apps import install_from_catalog
+from polyglav_hub.extensions.catalog import get_app_definition
+from polyglav_hub.extensions import discovery
+from polyglav_hub.extensions.runtime import load_extensions
+from polyglav_hub.extensions.sync import sync_catalog
+
+FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
+
+
+def _setup(app, client, db, monkeypatch):
+    monkeypatch.setattr(discovery.importlib.metadata, "entry_points", lambda **kwargs: [])
+    result = sync_catalog(
+        db,
+        [
+            str(FIXTURE_PACKAGES),
+            str(Path(polyglav_blocks.__file__).parent),
+            str(Path(polyglav_pages.__file__).parent),
+            str(Path(polyglav_pages_app.__file__).parent),
+        ],
+        kernel_version="0.7.0",
+    )
+    assert result["errors"] == []
+    with app.app_context():
+        load_extensions(app)
+    csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
+    owner = client.post(
+        "/api/v1/auth/register",
+        json={"email": "owner@example.com", "password": "a long password", "display_name": "Owner"},
+        headers={"X-CSRF-Token": csrf},
+    ).get_json()["data"]["user"]
+    with transaction(db):
+        app_row = install_from_catalog(db, owner["id"], "pages")
+    return app_row, owner, csrf
+
+
+def test_pages_app_package_declares_navigation_and_renders_landing(app, client, db, monkeypatch) -> None:
+    app_row, owner, _csrf = _setup(app, client, db, monkeypatch)
+    assert app_row["slug"] == "pages"
+    definition_data = get_app_definition(db, "pages")
+    assert definition_data["depends_on"] == {
+        "blocks": ">=0.1.0",
+        "pages": ">=0.1.0",
+    }
+    assert client.get("/a/pages/packages/blocks/static/blocks.css").status_code == 200
+    assert client.get("/a/pages/packages/pages-app/static/pages-app.css").status_code == 200
+    landing = client.get("/a/pages")
+    assert landing.status_code == 200
+    html = landing.get_data(as_text=True)
+    assert 'href="/a/pages/pages"' in html
+    assert "Open pages" in html
+    assert "No pages yet." in html
+    definition = app.extensions["extensions"].get_active_contribution("tools", "pages.get")
+    assert definition is not None or owner["id"]

@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.7.0
+
+- Added Pages app package navigation and landing.
 ## v0.6.0 - 2026-12-16
 
 - Added Blocks and Pages module smoke coverage.
