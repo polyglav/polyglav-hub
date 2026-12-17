@@ -2,6 +2,7 @@
 
 ## v0.8.0
 
+- Added cross-app page reference resolution.
 - Added database record service.
 - Added database schema and attribute service.
 - Added Databases module database migrations.
