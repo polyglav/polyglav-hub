@@ -7,6 +7,7 @@
   "description": "Structured records with typed attributes, relations, page references, views, filters, sorting, CSV, comments, history, trash, search, and portability.",
   "icon": "database",
   "entry": "entry.py:register",
+  "migrations": "migrations",
   "modules": [
     {
       "key": "databases",
