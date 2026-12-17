@@ -126,7 +126,7 @@ def test_load_extensions_applies_enabled_packages_and_skips_disabled(
             "name": "Sample",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.8.0",
+            "kernel_version": ">=0.3.0,<0.9.0",
             "entry": "entry.py:register",
             "modules": [{"key": "sample", "name": "Sample", "version": "1.0.0"}],
         }

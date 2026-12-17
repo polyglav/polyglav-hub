@@ -1,0 +1,27 @@
+{
+  "key": "database-consumer-app-pkg",
+  "name": "Database Consumer App Package",
+  "version": "1.0.0",
+  "api_version": 1,
+  "kernel_version": ">=0.8.0,<0.9.0",
+  "description": "Fixture app depending on the bundled Databases module",
+  "icon": "database",
+  "entry": "entry.py:register",
+  "apps": [
+    {
+      "key": "database-consumer-app",
+      "slug": "database-consumer-app",
+      "name": "Database Consumer App",
+      "version": "1.0.0",
+      "description": "App using the Databases module",
+      "icon": "database",
+      "join_policy": "open",
+      "depends_on": {
+        "databases": ">=0.1.0"
+      },
+      "permissions": ["content.read", "content.write"],
+      "settings": {},
+      "nav": []
+    }
+  ]
+}

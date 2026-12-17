@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.0
+
+- Added bundled Databases module distribution.
+
 ## v0.7.0 - 2026-12-16
 
 - Added Pages app smoke coverage.

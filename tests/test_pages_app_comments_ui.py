@@ -28,7 +28,7 @@ def test_pages_editor_renders_page_and_block_comments_with_controls(app, client,
             str(Path(polyglav_pages.__file__).parent),
             str(Path(polyglav_pages_app.__file__).parent),
         ],
-        kernel_version="0.7.0",
+        kernel_version="0.8.0",
     )["errors"] == []
     with app.app_context():
         load_extensions(app)

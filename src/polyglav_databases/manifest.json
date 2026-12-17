@@ -1,0 +1,26 @@
+{
+  "key": "databases",
+  "name": "Databases",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.8.0,<1.0",
+  "description": "Structured records with typed attributes, relations, page references, views, filters, sorting, CSV, comments, history, trash, search, and portability.",
+  "icon": "database",
+  "entry": "entry.py:register",
+  "modules": [
+    {
+      "key": "databases",
+      "name": "Databases",
+      "version": "0.1.0",
+      "description": "Schema metadata, records, views, queries, relations, and cross-app page references.",
+      "capabilities": [
+        "databases",
+        "views",
+        "csv"
+      ],
+      "depends_on": {
+        "pages": ">=0.1.0"
+      }
+    }
+  ]
+}

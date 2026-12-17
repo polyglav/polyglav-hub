@@ -27,7 +27,7 @@ def _seed(db, tmp_path: Path):
             "name": "Blocks",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.8.0",
+            "kernel_version": ">=0.3.0,<0.9.0",
             "entry": "entry.py:register",
             "modules": [{"key": "blocks", "name": "Blocks", "version": "1.0.0"}],
         },
@@ -41,7 +41,7 @@ def _seed(db, tmp_path: Path):
             "name": "Pages App",
             "version": "2.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.8.0",
+            "kernel_version": ">=0.3.0,<0.9.0",
             "entry": "entry.py:register",
             "apps": [
                 {

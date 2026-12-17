@@ -33,7 +33,7 @@ def test_backlinks_history_and_settings_screens(app, client, db, monkeypatch) ->
             str(Path(polyglav_pages.__file__).parent),
             str(Path(polyglav_pages_app.__file__).parent),
         ],
-        kernel_version="0.7.0",
+        kernel_version="0.8.0",
     )["errors"] == []
     with app.app_context():
         load_extensions(app)
