@@ -2,6 +2,7 @@
 
 ## v0.8.0
 
+- Added Databases module schema and view API.
 - Added database view and query service.
 - Added cross-app page reference resolution.
 - Added database record service.
