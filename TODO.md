@@ -2,12 +2,9 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Databases Module And Databases App
+## Databases App
 
-- [ ] Add the separate Databases package with databases, typed attributes, records, relations, metadata designer, and cross-app page references with access checks.
-- [ ] Add table, board, calendar, gallery, and list views with complete filters, sorting, and CSV export.
-- [ ] Add record comments, revisions, trash, search, and portability through module contracts.
-- [ ] Add the separate Databases app package with navigation and complete designer, view, record, history, comments, trash, and archive screens.
+- [ ] Add the separate Databases app package with navigation, complete views, designer, record modes, comments, history, CSV, and archive screens.
 
 ## Chat And Assistant Module
 

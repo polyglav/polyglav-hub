@@ -198,7 +198,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.8.0",
+                "kernel_version": ">=0.3.0,<0.9.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -229,7 +229,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.8.0",
+                "kernel_version": ">=0.3.0,<0.9.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -242,6 +242,7 @@ def write_smoke_packages(root: Path) -> Path:
                             "smoke-module": ">=1.0.0,<2.0.0",
                             "blocks": ">=0.1.0",
                             "pages": ">=0.1.0",
+                            "databases": ">=0.1.0",
                         },
                         "settings": {
                             "show_header": {"type": "boolean", "default": True}
@@ -322,9 +323,9 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
             env,
         )
-        if "Synced 5 package(s)" not in sync.stdout:
+        if "Synced 6 package(s)" not in sync.stdout:
             raise RuntimeError("Package catalog sync did not report smoke and bundled packages")
-        for bundle in ("blocks", "pages", "pages-app"):
+        for bundle in ("blocks", "pages", "pages-app", "databases"):
             if f"  {bundle}\n" not in sync.stdout:
                 raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
         print("PASS package catalog sync")
@@ -1048,6 +1049,41 @@ def run_smoke() -> int:
             if code != 200 or "Smoke product page" not in imported_tree:
                 raise RuntimeError(f"Imported Pages app web tree failed: {code}")
             print("PASS Pages app screens, comments, history, archive, and uninstall")
+
+            module_db = client.post(
+                f"/api/v1/apps/{new_app_id}/databases",
+                {"title": "Smoke module database"},
+                csrf=csrf,
+            )
+            if module_db[0] != 201:
+                raise RuntimeError(f"Database module creation failed: {module_db}")
+            module_db_id = module_db[1]["data"]["database"]["id"]
+            module_field = client.post(
+                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/attributes",
+                {"name": "Status", "type": "select", "key": "status", "config": {"options": ["Draft", "Done"]}},
+                csrf=csrf,
+            )
+            if module_field[0] != 201:
+                raise RuntimeError(f"Database module field failed: {module_field}")
+            module_record = client.post(
+                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/records",
+                {"title": "Module record", "values": {"status": "Done"}},
+                csrf=csrf,
+            )
+            if module_record[0] != 201:
+                raise RuntimeError(f"Database module record failed: {module_record}")
+            module_query = client.get(
+                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/records"
+                "?filters=%5B%7B%22field%22%3A%22status%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%22Done%22%7D%5D"
+            )
+            if module_query[0] != 200 or module_query[1]["data"]["records"][0]["title"] != "Module record":
+                raise RuntimeError(f"Database module query failed: {module_query}")
+            code, module_csv, _headers = request_bytes(
+                client, "GET", f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/export.csv"
+            )
+            if code != 200 or b"Module record,Done" not in module_csv:
+                raise RuntimeError(f"Database module CSV failed: {code}")
+            print("PASS Databases module API, views, queries, and CSV")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:

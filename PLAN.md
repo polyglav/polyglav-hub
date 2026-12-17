@@ -1,6 +1,6 @@
 # Polyglav Hub Plan
 
-Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, and the Pages app v0.7.0 are complete. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
+Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, the Pages app v0.7.0, and the Databases module v0.8.0 are complete. The Databases app remains to be built. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
 
 ## Direction
 
@@ -43,9 +43,9 @@ The Blocks package owns the generic editor and content block tables. The Pages m
 
 ## Work Packages
 
-### Databases Module And Databases App
+### Databases App
 
-Separate `databases` and `databases-app` packages. The module owns schema metadata, typed attributes, records, relations, cross-app page references with access checks, table, board, calendar, gallery, and list views, full filters and sorting, CSV export, record comments, revisions, trash, and portability. The app supplies the product navigation and complete designer, view, and record screens.
+The separate `databases-app` package supplies product navigation, table, board, calendar, gallery, and list views, designer, record modes, comments, history, CSV, and database trash screens over the completed Databases module.
 
 ### Chat And Assistant Module
 

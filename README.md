@@ -2,7 +2,7 @@
 
 Polyglav Hub is a self-hosted, app-agnostic application platform with Polyglav as its central agent runtime. The kernel provides identity, apps, access, settings, notifications, search, files, comments, revisions, trash, an API, and a monochrome UI shell. Shared capabilities live in modules. Domain products are installed as apps that depend on modules.
 
-Status: v0.7.0 complete. The hub includes the platform foundation, identity and app access, extension runtime and catalog, monochrome browser shell and app screens, core service modules, reusable Blocks and Pages modules, and the installable Pages product app with nested tree navigation, autosave editor, slash picker, links, files/images, comments, history, backlinks, page kinds, settings, trash, search, archive and uninstall flows. Databases, Chat, and the Polyglav app remain to be built.
+Status: v0.8.0 complete. The hub includes the platform foundation, identity and app access, extension runtime and catalog, monochrome browser shell and app screens, core service modules, Blocks and Pages modules and the Pages product app, and the reusable Databases module with typed fields, relations, page references, views, filters, sorting, CSV, comments, history, trash, search, tools, and portability. The installable Databases product app remains to be built.
 
 ## Documentation
 

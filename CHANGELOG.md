@@ -1,7 +1,8 @@
 # Changelog
 
-## v0.8.0
+## v0.8.0 - 2026-12-17
 
+- Added Databases module smoke coverage.
 - Added Databases module integration coverage.
 - Added database portability and uninstall hooks.
 - Added database CSV export.
