@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 from polyglav_databases.api import databases_api
+from polyglav_databases.indexing import collect_documents
+from polyglav_databases.portability import export_handler
 from polyglav_databases.revisions import record_revision_handler
 from polyglav_databases.targets import COMMENT_TARGET, record_comment_target
+from polyglav_databases.tools import database_tools
 from polyglav_databases.trash import (
     DATABASE_ENTITY,
     RECORD_ENTITY,
     database_trash_handler,
     record_trash_handler,
 )
-from polyglav_databases.indexing import collect_documents
-from polyglav_databases.tools import database_tools
+from polyglav_databases.uninstall import uninstall_handler
 
 
 def register(context) -> None:
@@ -25,3 +27,5 @@ def register(context) -> None:
     )
     for tool in database_tools():
         context.add_tool(tool, key=tool["key"])
+    context.add_export_handler(export_handler(), key="databases.data")
+    context.add_uninstall_handler(uninstall_handler(), key="databases.cleanup")

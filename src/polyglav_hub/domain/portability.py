@@ -12,7 +12,7 @@ from flask import current_app, has_app_context
 
 from ..errors import ApiError
 from .apps import require_app
-from .clock import now_iso
+from .clock import new_id, now_iso
 from .files import resolve_storage_path
 
 ARCHIVE_FORMAT = 1
@@ -520,8 +520,6 @@ def import_app_archive(
         file_maps: dict[str, str] = {}
         file_written: list[tuple[str, dict[str, Any], bytes]] = []
         for old_file_id, (metadata, content) in files.items():
-            from .clock import new_id
-
             new_file_id = new_id()
             relative = f"{new_app_id}/{new_file_id}"
             target = resolve_storage_path(data_dir, relative)
