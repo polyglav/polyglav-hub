@@ -2,6 +2,7 @@
 
 ## v0.8.0
 
+- Added Databases module integration coverage.
 - Added database portability and uninstall hooks.
 - Added database CSV export.
 - Added database search indexing and tools.
