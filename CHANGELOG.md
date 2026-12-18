@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app record dialog and full page modes.
 - Added databases app record editor and side panel.
 - Added databases app table view and record navigation.
 - Added databases app database list and creation flow.

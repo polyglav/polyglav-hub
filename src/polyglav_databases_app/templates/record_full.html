@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "databases_app/_macros.html" import record_editor %}
+{% from "components/comments_panel.html" import comments_panel %}
+{% block title %}{{ record['title'] if record else t('databases.new_record') }} - {{ database['title'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ record['title'] if record else t('databases.new_record') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  {% set can_moderate = membership['role'] in ['owner', 'admin'] %}
+  <div class="db-main">
+    <article class="db-record-full card">
+      {{ record_editor(app, database, attributes, selected_record, is_new, can_write, 'full', relation_options, page_options, active_view, csrf_token()) }}
+      {% if selected_record and not is_new %}
+        <div class="db-record-comments">{{ comments_panel(app['id'], record_comments, 'databases.record', selected_record['id'], can_write, can_moderate, mention_users, mention_pages) }}</div>
+      {% endif %}
+    </article>
+  </div>
+{% endblock %}
+{% block scripts %}
+  <script type="module" src="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.js"></script>
+  <script type="module" src="{{ url_for('static', filename='js/comments.js') }}"></script>
+{% endblock %}
