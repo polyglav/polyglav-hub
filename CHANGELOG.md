@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app database list and creation flow.
 - Added databases app package navigation and landing.
 
 ## v0.8.0 - 2026-12-17
