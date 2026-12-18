@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app record comments and history.
 - Added databases app filters and sorting.
 - Added databases app gallery and list views.
 - Added databases app board and calendar views.

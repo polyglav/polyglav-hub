@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('databases.history') }} - {{ record['title'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}">{{ record['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('databases.history') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <div class="kb-subview">
+      <div class="kb-subview-header">
+        <h1>{{ t('databases.history') }}</h1>
+        <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}" aria-label="{{ t('databases.back_to_record') }}" title="{{ t('databases.back_to_record') }}">{{ icon('chevron-left', 18) }}</a>
+      </div>
+      <div class="card">
+        <ul class="kb-history">
+          {% for revision in revisions %}
+            <li data-revision-id="{{ revision['id'] }}">
+              <span><strong>#{{ revision['revision_number'] }}</strong> <span class="muted">{{ revision['created_at'] }}</span>{% if revision['reason'] %} <span class="muted">{{ revision['reason'] }}</span>{% endif %}</span>
+              {% if can_write %}
+                <form method="post" action="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('databases.restore_confirm') }}">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="icon-button" type="submit" aria-label="{{ t('databases.restore') }} #{{ revision['revision_number'] }}" title="{{ t('databases.restore') }}">{{ icon('clock', 16) }}</button>
+                </form>
+              {% endif %}
+            </li>
+          {% else %}
+            <li class="muted">{{ t('databases.no_history') }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}
