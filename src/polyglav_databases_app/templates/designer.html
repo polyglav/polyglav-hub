@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('databases.designer') }} - {{ database['title'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('databases.fields_and_views') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="db-main" data-designer data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-csrf="{{ csrf_token() }}">
+    <div class="kb-subview-header">
+      <div class="row">
+        <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}" aria-label="{{ t('databases.back_to_database') }}" title="{{ t('databases.back_to_database') }}">{{ icon('chevron-left', 18) }}</a>
+        <div><h1>{{ t('databases.fields_and_views') }}</h1><p class="muted">{{ t('databases.designer_description') }}</p></div>
+      </div>
+    </div>
+    <p class="muted" data-designer-status role="status" aria-live="polite"></p>
+    {% if can_write %}
+      <section class="card stack" aria-labelledby="designer-fields-title">
+        <h2 id="designer-fields-title">{{ t('databases.fields') }}</h2>
+        <div class="db-designer-add card">
+          <h3>{{ t('databases.add_field') }}</h3>
+          <form class="form db-attribute-form" data-attribute-add-form>
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <div class="field"><label for="new-field-name">{{ t('databases.field_name') }}</label><input class="input" id="new-field-name" name="name" type="text" required maxlength="80"></div>
+            <div class="field"><label for="new-field-type">{{ t('databases.field_type') }}</label>
+              <select class="input" id="new-field-type" name="type" data-attribute-type>
+                {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field db-config-options" data-config-for="select multi_select" hidden><label for="new-field-options">{{ t('databases.field_options') }}</label><textarea class="input" id="new-field-options" name="options" rows="3" placeholder="{{ t('databases.options_hint') }}"></textarea></div>
+            <div class="field db-config-relation" data-config-for="relation" hidden><label for="new-field-relation">{{ t('databases.relation_target') }}</label>
+              <select class="input" id="new-field-relation" name="database_id">{% for item in relation_databases %}<option value="{{ item['id'] }}">{{ item['title'] }}</option>{% endfor %}</select>
+            </div>
+            <label class="row db-config-multiple" data-config-for="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
+            <div class="field"><label for="new-field-position">{{ t('databases.position') }}</label><input class="input" id="new-field-position" name="position" type="number" min="1" value="{{ attributes|length + 1 }}"></div>
+            <button class="button button-primary" type="submit">{{ t('databases.add_field') }}</button>
+          </form>
+        </div>
+        <div class="stack" data-attribute-list>
+          {% for attr in attributes %}
+            <form class="form card db-designer-row" data-attribute-edit-form data-attribute-id="{{ attr['id'] }}" data-attribute-key="{{ attr['key'] }}">
+              <div class="spread">
+                <div class="row"><strong>{{ attr['name'] }}</strong><span class="mono muted">{{ attr['key'] }}</span></div>
+                <button class="icon-button" type="button" data-attribute-delete="{{ attr['id'] }}" aria-label="{{ t('databases.delete_field') }} {{ attr['name'] }}" title="{{ t('databases.delete_field') }}">{{ icon('trash', 14) }}</button>
+              </div>
+              <div class="field"><label for="field-name-{{ attr['id'] }}">{{ t('databases.field_name') }}</label><input class="input" id="field-name-{{ attr['id'] }}" name="name" type="text" required maxlength="80" value="{{ attr['name'] }}"></div>
+              <div class="field"><label for="field-type-{{ attr['id'] }}">{{ t('databases.field_type') }}</label>
+                <select class="input" id="field-type-{{ attr['id'] }}" name="type" data-attribute-type>
+                  {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}"{% if attr['type'] == type %} selected{% endif %}>{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="field db-config-options" data-config-for="select multi_select"{% if attr['type'] not in ['select', 'multi_select'] %} hidden{% endif %}><label for="field-options-{{ attr['id'] }}">{{ t('databases.field_options') }}</label><textarea class="input" id="field-options-{{ attr['id'] }}" name="options" rows="2">{{ (attr['config'].get('options') or [])|join('\n') }}</textarea></div>
+              <div class="field db-config-relation" data-config-for="relation"{% if attr['type'] != 'relation' %} hidden{% endif %}><label for="field-relation-{{ attr['id'] }}">{{ t('databases.relation_target') }}</label>
+                <select class="input" id="field-relation-{{ attr['id'] }}" name="database_id">
+                  {% for item in relation_databases %}<option value="{{ item['id'] }}"{% if attr['config'].get('database_id') == item['id'] %} selected{% endif %}>{{ item['title'] }}</option>{% endfor %}
+                  {% if attr['config'].get('database_id') == database['id'] %}<option value="{{ database['id'] }}" selected>{{ database['title'] }}</option>{% endif %}
+                </select>
+              </div>
+              <label class="row db-config-multiple" data-config-for="relation page_reference"{% if attr['type'] not in ['relation', 'page_reference'] %} hidden{% endif %}><input type="checkbox" name="multiple"{% if attr['config'].get('multiple') %} checked{% endif %}><span>{{ t('databases.field_multiple') }}</span></label>
+              <div class="field"><label for="field-position-{{ attr['id'] }}">{{ t('databases.position') }}</label><input class="input" id="field-position-{{ attr['id'] }}" name="position" type="number" min="1" value="{{ attr['position'] }}"></div>
+              <button class="button button-sm" type="submit">{{ t('common.save') }}</button>
+            </form>
+          {% else %}
+            <p class="muted">{{ t('databases.no_fields') }}</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="card stack" aria-labelledby="designer-views-title">
+        <h2 id="designer-views-title">{{ t('databases.views') }}</h2>
+        <div class="card">
+          <h3>{{ t('databases.add_view') }}</h3>
+          <form class="form db-view-form" data-view-add-form>
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <div class="field"><label for="new-view-name">{{ t('databases.view_name') }}</label><input class="input" id="new-view-name" name="name" type="text" required maxlength="80"></div>
+            <div class="field"><label for="new-view-type">{{ t('databases.view_type') }}</label>
+              <select class="input" id="new-view-type" name="type" data-view-type>
+                {% for type in ['table', 'board', 'calendar', 'gallery', 'list'] %}<option value="{{ type }}">{{ t('databases.view_' ~ type) }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field"><label for="new-view-mode">{{ t('databases.open_mode') }}</label><select class="input" id="new-view-mode" name="open_mode"><option value="side">{{ t('databases.open_side') }}</option><option value="center">{{ t('databases.open_center') }}</option><option value="full">{{ t('databases.open_full') }}</option></select></div>
+            <div class="field db-config-view-field" data-view-config-for="board"><label for="new-view-group">{{ t('databases.group_by') }}</label><select class="input" id="new-view-group" name="group_by"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'select' %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
+            <div class="field db-config-view-field" data-view-config-for="calendar" hidden><label for="new-view-date">{{ t('databases.date_field') }}</label><select class="input" id="new-view-date" name="date_field"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'date' %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="new-view-fields">{{ t('databases.visible_fields') }}</label><select class="input" id="new-view-fields" name="fields" multiple size="4"><option value="title">Title</option>{% for attr in attributes %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
+            <button class="button button-primary" type="submit">{{ t('databases.add_view') }}</button>
+          </form>
+        </div>
+        <div class="stack" data-view-list>
+          {% for view in views %}
+            <form class="form card db-designer-row" data-view-edit-form data-view-id="{{ view['id'] }}" data-view-config="{{ view['config']|tojson|forceescape }}">
+              <div class="spread">
+                <div class="row"><strong>{{ view['name'] }}</strong><span class="badge">{{ t('databases.view_' ~ view['type']) }}</span></div>
+                <button class="icon-button" type="button" data-view-delete="{{ view['id'] }}" aria-label="{{ t('databases.delete_view') }} {{ view['name'] }}" title="{{ t('databases.delete_view') }}">{{ icon('trash', 14) }}</button>
+              </div>
+              <div class="field"><label for="view-name-{{ view['id'] }}">{{ t('databases.view_name') }}</label><input class="input" id="view-name-{{ view['id'] }}" name="name" type="text" required maxlength="80" value="{{ view['name'] }}"></div>
+              <div class="field"><label for="view-type-{{ view['id'] }}">{{ t('databases.view_type') }}</label>
+                <select class="input" id="view-type-{{ view['id'] }}" name="type" data-view-type>
+                  {% for type in ['table', 'board', 'calendar', 'gallery', 'list'] %}<option value="{{ type }}"{% if view['type'] == type %} selected{% endif %}>{{ t('databases.view_' ~ type) }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="field"><label for="view-mode-{{ view['id'] }}">{{ t('databases.open_mode') }}</label><select class="input" id="view-mode-{{ view['id'] }}" name="open_mode">{% for mode in ['side', 'center', 'full'] %}<option value="{{ mode }}"{% if view['config'].get('open_mode', 'side') == mode %} selected{% endif %}>{{ t('databases.open_' ~ mode) }}</option>{% endfor %}</select></div>
+              <div class="field db-config-view-field" data-view-config-for="board"{% if view['type'] != 'board' %} hidden{% endif %}><label for="view-group-{{ view['id'] }}">{{ t('databases.group_by') }}</label><select class="input" id="view-group-{{ view['id'] }}" name="group_by"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'select' %}<option value="{{ attr['key'] }}"{% if view['config'].get('group_by') == attr['key'] %} selected{% endif %}>{{ attr['name'] }}</option>{% endfor %}</select></div>
+              <div class="field db-config-view-field" data-view-config-for="calendar"{% if view['type'] != 'calendar' %} hidden{% endif %}><label for="view-date-{{ view['id'] }}">{{ t('databases.date_field') }}</label><select class="input" id="view-date-{{ view['id'] }}" name="date_field"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'date' %}<option value="{{ attr['key'] }}"{% if view['config'].get('date_field') == attr['key'] %} selected{% endif %}>{{ attr['name'] }}</option>{% endfor %}</select></div>
+              <div class="field"><label for="view-fields-{{ view['id'] }}">{{ t('databases.visible_fields') }}</label><select class="input" id="view-fields-{{ view['id'] }}" name="fields" multiple size="4"><option value="title"{% if not view['config'].get('fields') or 'title' in view['config'].get('fields', []) %} selected{% endif %}>Title</option>{% for attr in attributes %}<option value="{{ attr['key'] }}"{% if attr['key'] in view['config'].get('fields', []) %} selected{% endif %}>{{ attr['name'] }}</option>{% endfor %}</select></div>
+              <button class="button button-sm" type="submit">{{ t('common.save') }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <p class="muted">{{ t('databases.read_only') }}</p>
+    {% endif %}
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="/a/{{ app['slug'] }}/packages/databases-app/static/databases-designer.js"></script>{% endblock %}
