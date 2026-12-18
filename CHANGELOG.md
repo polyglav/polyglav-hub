@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app relation and page reference controls.
 - Added databases app designer fields and views.
 - Added databases app record dialog and full page modes.
 - Added databases app record editor and side panel.
