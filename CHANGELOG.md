@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app table view and record navigation.
 - Added databases app database list and creation flow.
 - Added databases app package navigation and landing.
 

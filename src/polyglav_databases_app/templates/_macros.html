@@ -1,0 +1,155 @@
+{% from "components/icons.html" import icon %}
+{% macro render_value(attribute, value, app_slug='') -%}
+  {% if value is none or value == '' or value == [] %}
+    <span class="faint">—</span>
+  {% elif attribute and attribute['type'] == 'checkbox' %}
+    <span class="badge">{{ t('databases.yes') if value else t('databases.no') }}</span>
+  {% elif attribute and attribute['type'] in ['relation', 'page_reference'] %}
+    <span class="db-value-list">
+      {% for item in value %}
+        {% if item.get('unavailable') %}
+          <span class="badge db-unavailable">{{ t('databases.unavailable') }}</span>
+        {% elif attribute['type'] == 'relation' %}
+          <a class="badge" href="/a/{{ app_slug }}/databases/{{ attribute['config'].get('database_id', '') }}/records/{{ item['id'] }}">{{ item['title'] }}</a>
+        {% else %}
+          <a class="badge" href="{{ item['url'] }}">{{ item['title'] }}</a>
+        {% endif %}
+      {% endfor %}
+    </span>
+  {% elif attribute and attribute['type'] in ['select', 'multi_select'] %}
+    {% if attribute['type'] == 'multi_select' %}
+      <span class="db-value-list">{% for item in value %}<span class="badge">{{ item }}</span>{% endfor %}</span>
+    {% else %}
+      <span class="badge">{{ value }}</span>
+    {% endif %}
+  {% else %}
+    {{ value }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro record_editor(app, database, attributes, record, is_new, can_write, open_mode, relation_options, page_options, active_view, csrf_token_value) -%}
+  {% set values = record['values'] if record else {} %}
+  <section class="db-record-editor" data-record-editor
+           data-app-id="{{ app['id'] }}"
+           data-database-id="{{ database['id'] }}"
+           data-record-id="{{ record['id'] if record else '' }}"
+           data-view-id="{{ active_view['id'] }}"
+           data-open-mode="{{ open_mode }}"
+           data-is-new="{{ '1' if is_new else '0' }}"
+           data-csrf="{{ csrf_token_value }}"
+           data-slug="{{ app['slug'] }}"
+           data-database-url="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}"
+           aria-label="{{ t('databases.record_editor') }}">
+    <div class="db-peek-header">
+      <div class="row">
+        {% if open_mode == 'full' %}
+          <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}" aria-label="{{ t('databases.back_to_database') }}" title="{{ t('databases.back_to_database') }}">{{ icon('chevron-left', 18) }}</a>
+        {% endif %}
+        <h2>{{ t('databases.new_record') if is_new else record['title'] }}</h2>
+        <span class="badge">{{ t('databases.record') }}</span>
+      </div>
+      <div class="row">
+        {% if open_mode in ['side', 'center'] %}
+          <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}" aria-label="{{ t('databases.close_record') }}" title="{{ t('databases.close_record') }}">{{ icon('x', 18) }}</a>
+        {% endif %}
+      </div>
+    </div>
+    <form class="form stack db-record-form" data-record-form novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token_value }}">
+      <div class="db-record-fields">
+        <div class="db-property db-property-title" data-record-field-group="title">
+          <label class="db-property-label" for="record-title-{{ record['id'] if record else 'new' }}">{{ t('databases.record_title') }}</label>
+          <input id="record-title-{{ record['id'] if record else 'new' }}" class="input" name="title" type="text" maxlength="200" required value="{{ record['title'] if record else '' }}" data-record-field="title"{% if not can_write %} readonly{% endif %}>
+        </div>
+        {% for attr in attributes %}
+          {% set key = attr['key'] %}
+          {% set value = values.get(key) %}
+          <div class="db-property db-property-{{ attr['type'] }}" data-record-field-group="{{ key }}" data-field-key="{{ key }}" data-field-type="{{ attr['type'] }}"{% if attr['type'] in ['relation', 'page_reference'] %} data-multiple="{{ '1' if attr['config'].get('multiple') else '0' }}"{% endif %}>
+            <span class="db-property-label">{{ attr['name'] }}</span>
+            {% if attr['type'] == 'checkbox' %}
+              <label class="row"><input type="checkbox" data-record-checkbox data-original="{{ '1' if value else '0' }}"{% if value %} checked{% endif %}{% if not can_write %} disabled{% endif %}><span>{{ t('databases.checked') }}</span></label>
+            {% elif attr['type'] == 'select' %}
+              <select class="input" data-record-input aria-label="{{ attr['name'] }}"{% if not can_write %} disabled{% endif %}>
+                <option value="">{{ t('databases.no_value') }}</option>
+                {% for option in attr['config'].get('options', []) %}
+                  <option value="{{ option }}"{% if value == option %} selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+              </select>
+            {% elif attr['type'] == 'multi_select' %}
+              <div class="db-check-grid" role="group" aria-label="{{ attr['name'] }}">
+                {% for option in attr['config'].get('options', []) %}
+                  <label class="row"><input type="checkbox" data-record-option value="{{ option }}"{% if option in (value or []) %} checked{% endif %}{% if not can_write %} disabled{% endif %}><span>{{ option }}</span></label>
+                {% else %}
+                  <p class="muted">{{ t('databases.no_options') }}</p>
+                {% endfor %}
+              </div>
+            {% elif attr['type'] == 'relation' %}
+              {% set selected_ids = [] %}
+              {% for item in value or [] %}{% if not item.get('unavailable') %}{% set _ = selected_ids.append(item['id']) %}{% endif %}{% endfor %}
+              {% if not attr['config'].get('multiple') %}
+                <select class="input" data-record-input aria-label="{{ attr['name'] }}"{% if not can_write %} disabled{% endif %}>
+                  <option value="">{{ t('databases.no_relation') }}</option>
+                  {% for option in relation_options.get(key, []) %}
+                    <option value="{{ option['id'] }}"{% if option['id'] in selected_ids %} selected{% endif %}>{{ option['title'] }}</option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <div class="db-check-grid" role="group" aria-label="{{ attr['name'] }}">
+                  {% for option in relation_options.get(key, []) %}
+                    <label class="row"><input type="checkbox" data-record-option value="{{ option['id'] }}"{% if option['id'] in selected_ids %} checked{% endif %}{% if not can_write %} disabled{% endif %}><span>{{ option['title'] }}</span></label>
+                  {% else %}
+                    <p class="muted">{{ t('databases.no_relation_options') }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+                  {% for item in value or [] %}{% if item.get('unavailable') %}<span class="badge db-unavailable">{{ t('databases.unavailable') }}</span>{% endif %}{% endfor %}
+            {% elif attr['type'] == 'page_reference' %}
+              {% set selected_pairs = [] %}
+              {% for item in value or [] %}{% if not item.get('unavailable') %}{% set _ = selected_pairs.append(item['app_id'] ~ '::' ~ item['page_id']) %}{% endif %}{% endfor %}
+              {% if not attr['config'].get('multiple') %}
+                <select class="input" data-record-input data-page-select aria-label="{{ attr['name'] }}"{% if not can_write %} disabled{% endif %}>
+                  <option value="">{{ t('databases.no_page') }}</option>
+                  {% for option in page_options %}
+                    {% set pair = option['app_id'] ~ '::' ~ option['page_id'] %}
+                    <option value="{{ pair }}" data-page-app="{{ option['app_id'] }}" data-page-page="{{ option['page_id'] }}"{% if pair in selected_pairs %} selected{% endif %}>{{ option['app_name'] }} · {{ option['title'] }}</option>
+                  {% endfor %}
+                </select>
+              {% else %}
+                <div class="db-check-grid" role="group" aria-label="{{ attr['name'] }}">
+                  {% for option in page_options %}
+                    {% set pair = option['app_id'] ~ '::' ~ option['page_id'] %}
+                    <label class="row"><input type="checkbox" data-record-page-option value="{{ pair }}" data-page-app="{{ option['app_id'] }}" data-page-page="{{ option['page_id'] }}"{% if pair in selected_pairs %} checked{% endif %}{% if not can_write %} disabled{% endif %}><span>{{ option['app_name'] }} · {{ option['title'] }}</span></label>
+                  {% else %}
+                    <p class="muted">{{ t('databases.no_page_options') }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+                  {% for item in value or [] %}{% if item.get('unavailable') %}<span class="badge db-unavailable">{{ t('databases.unavailable') }}</span>{% endif %}{% endfor %}
+            {% elif attr['type'] == 'number' %}
+              <input class="input" type="number" step="any" data-record-input aria-label="{{ attr['name'] }}" value="{{ value if value is not none else '' }}"{% if not can_write %} readonly{% endif %}>
+            {% elif attr['type'] == 'date' %}
+              <input class="input" type="date" data-record-input aria-label="{{ attr['name'] }}" value="{{ value or '' }}"{% if not can_write %} readonly{% endif %}>
+            {% else %}
+              <input class="input" type="text" data-record-input aria-label="{{ attr['name'] }}" value="{{ value or '' }}"{% if not can_write %} readonly{% endif %}>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <p class="muted" data-record-status role="status" aria-live="polite"></p>
+      <div class="db-peek-actions">
+        {% if can_write %}
+          <button type="submit" class="button button-primary" data-record-save>{{ t('databases.save_record') }}</button>
+          {% if not is_new %}
+            <button type="button" class="button button-danger" data-record-delete>{{ t('databases.delete_record') }}</button>
+          {% endif %}
+        {% endif %}
+        {% if not is_new %}
+          <a class="button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history">{{ icon('clock', 14) }}<span>{{ t('databases.history') }}</span></a>
+          {% if open_mode != 'full' %}
+            <a class="button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}">{{ t('databases.open_full_page') }}</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </form>
+  </section>
+{%- endmacro %}

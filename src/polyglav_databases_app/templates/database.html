@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "databases_app/_macros.html" import render_value, record_editor %}
+{% from "components/comments_panel.html" import comments_panel %}
+{% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block scripts %}
+  <script type="module" src="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.js"></script>
+  <script type="module" src="{{ url_for('static', filename='js/comments.js') }}"></script>
+{% endblock %}
+{% block content %}
+  {% set can_moderate = membership['role'] in ['owner', 'admin'] %}
+  {% set new_record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/new' if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&new=1' %}
+  {% set has_overlay = selected_record or is_new %}
+  <div class="db-app" data-db-app data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-view-id="{{ active_view['id'] }}" data-csrf="{{ csrf_token() }}">
+    <header class="db-header">
+      <div class="db-heading">
+        <span class="kb-page-icon">{{ icon(database['icon'], 24) }}</span>
+        <h1>{{ database['title'] }}</h1>
+        <span class="badge">{{ t('databases.database') }}</span>
+      </div>
+      <div class="db-header-actions">
+        {% if can_write %}
+          <a class="icon-button icon-button-primary" href="{{ new_record_href }}" data-add-record aria-label="{{ t('databases.new_record') }}" title="{{ t('databases.new_record') }}">{{ icon('plus', 18) }}</a>
+        {% endif %}
+        <details class="popover" data-popover>
+          <summary class="icon-button" aria-label="{{ t('databases.actions') }}" title="{{ t('databases.actions') }}">{{ icon('ellipsis', 18) }}</summary>
+          <div class="menu popover-menu popover-menu-end">
+            <a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/design">{{ icon('settings', 14) }}<span>{{ t('databases.fields_and_views') }}</span></a>
+            <details class="submenu">
+              <summary>{{ icon('layers', 14) }}<span>{{ t('databases.open_as') }}</span><span class="submenu-chevron">{{ icon('chevron-right', 14) }}</span></summary>
+              <div class="submenu-menu" role="menu" aria-label="{{ t('databases.open_as') }}">
+                {% for mode, label in [('side', t('databases.open_side')), ('center', t('databases.open_center')), ('full', t('databases.open_full'))] %}
+                  <button type="button" role="menuitemradio" data-open-mode-choice="{{ mode }}" aria-checked="{{ 'true' if open_mode == mode else 'false' }}"><span>{{ label }}</span><span class="menu-check">{{ icon('check', 14) if open_mode == mode else '' }}</span></button>
+                {% endfor %}
+              </div>
+            </details>
+            <a href="/api/v1/apps/{{ app['id'] }}/databases/{{ database['id'] }}/export.csv?view_id={{ active_view['id'] }}">{{ icon('download', 14) }}<span>{{ t('databases.export_csv') }}</span></a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div class="db-view-bar">
+      <div class="db-view-tabs" role="tablist" aria-label="{{ t('databases.views') }}">
+        {% for view in views %}
+          <a class="db-view-tab{% if view['id'] == active_view['id'] %} is-active{% endif %}" role="tab" aria-selected="{{ 'true' if view['id'] == active_view['id'] else 'false' }}" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ view['id'] }}">
+            <span aria-hidden="true">{% if view['type'] == 'board' %}{{ icon('list', 14) }}{% elif view['type'] == 'calendar' %}{{ icon('calendar', 14) }}{% elif view['type'] == 'gallery' %}{{ icon('grid', 14) }}{% elif view['type'] == 'list' %}{{ icon('menu', 14) }}{% else %}{{ icon('database', 14) }}{% endif %}</span><span>{{ view['name'] }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <div class="db-toolbar" aria-label="{{ t('databases.view_options') }}">
+        {% if can_write %}
+          <details class="popover db-toolbar-panel" data-view-panel="filters">
+            <summary class="button button-ghost">{{ icon('layers', 14) }}<span>{{ t('databases.filter') }}</span></summary>
+            <div class="menu popover-menu db-filter-menu">
+              <p class="menu-label">{{ t('databases.filters') }}</p>
+              <div class="db-filter-list" data-filter-list>
+                {% for filter_item in active_view['config'].get('filters', []) %}
+                  <span class="badge db-filter-chip"><span>{{ filter_item['field'] }} {{ filter_item['operator'] }}{% if filter_item.get('value') is not none %} {{ filter_item['value'] }}{% endif %}</span><button type="button" data-filter-remove="{{ loop.index0 }}" aria-label="{{ t('databases.remove_filter') }}">×</button></span>
+                {% else %}
+                  <p class="muted">{{ t('databases.no_filters') }}</p>
+                {% endfor %}
+              </div>
+              <form class="form" data-filter-form>
+                <label class="sr-only" for="filter-field-{{ active_view['id'] }}">{{ t('databases.filter_field') }}</label>
+                <select class="input" id="filter-field-{{ active_view['id'] }}" data-filter-field>
+                  <option value="title" data-field-type="text">Title</option>
+                  {% for attr in attributes %}<option value="{{ attr['key'] }}" data-field-type="{{ attr['type'] }}">{{ attr['name'] }}</option>{% endfor %}
+                </select>
+                <label class="sr-only" for="filter-operator-{{ active_view['id'] }}">{{ t('databases.filter_operator') }}</label>
+                <select class="input" id="filter-operator-{{ active_view['id'] }}" data-filter-operator></select>
+                <label class="sr-only" for="filter-value-{{ active_view['id'] }}">{{ t('databases.filter_value') }}</label>
+                <input class="input" id="filter-value-{{ active_view['id'] }}" data-filter-value type="text" placeholder="{{ t('databases.filter_value') }}">
+                <button class="button button-sm" type="submit">{{ t('databases.add_filter') }}</button>
+              </form>
+            </div>
+          </details>
+          <details class="popover db-toolbar-panel" data-view-panel="sorts">
+            <summary class="button button-ghost">{{ icon('arrow-up', 14) }}<span>{{ t('databases.sort') }}</span></summary>
+            <div class="menu popover-menu db-sort-menu">
+              <p class="menu-label">{{ t('databases.sorts') }}</p>
+              <div class="db-sort-list" data-sort-list>
+                {% for sort_item in active_view['config'].get('sorts', []) %}
+                  <span class="badge db-sort-chip"><span>{{ sort_item['field'] }} {{ sort_item['direction'] }}</span><button type="button" data-sort-remove="{{ loop.index0 }}" aria-label="{{ t('databases.remove_sort') }}">×</button></span>
+                {% else %}
+                  <p class="muted">{{ t('databases.no_sorts') }}</p>
+                {% endfor %}
+              </div>
+              <form class="form" data-sort-form>
+                <label class="sr-only" for="sort-field-{{ active_view['id'] }}">{{ t('databases.sort_field') }}</label>
+                <select class="input" id="sort-field-{{ active_view['id'] }}" data-sort-field>
+                  <option value="title">Title</option>
+                  {% for attr in attributes %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}
+                </select>
+                <label class="sr-only" for="sort-direction-{{ active_view['id'] }}">{{ t('databases.sort_direction') }}</label>
+                <select class="input" id="sort-direction-{{ active_view['id'] }}" data-sort-direction><option value="asc">{{ t('databases.ascending') }}</option><option value="desc">{{ t('databases.descending') }}</option></select>
+                <button class="button button-sm" type="submit">{{ t('databases.add_sort') }}</button>
+              </form>
+            </div>
+          </details>
+        {% endif %}
+      </div>
+    </div>
+    <script type="application/json" data-view-config>{{ active_view['config']|tojson }}</script>
+    <script type="application/json" data-filter-operators>{{ filter_operators|tojson }}</script>
+
+    <div class="db-record-layout{% if has_overlay and open_mode == 'side' %} has-peek{% elif has_overlay and open_mode == 'center' %} has-dialog{% endif %}" id="db-layout">
+      <section class="db-view-surface" id="database-records" aria-label="{{ t('databases.records') }}">
+        {% if not records %}
+          <div class="db-empty">
+            <h2>{{ t('databases.no_records') }}</h2>
+            <p class="muted">{{ t('databases.no_records_body') }}</p>
+            {% if can_write %}<a class="button button-primary" href="{{ new_record_href }}">{{ icon('plus', 14) }}<span>{{ t('databases.new_record') }}</span></a>{% endif %}
+          </div>
+        {% elif active_view['type'] == 'table' %}
+          <div class="db-table-wrap">
+            <table class="db-table">
+              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for record in records %}
+                  {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
+                  <tr data-record-row="{{ record['id'] }}"{% if selected_record and selected_record['id'] == record['id'] %} class="is-selected"{% endif %}>
+                    <td class="db-title-cell"><a href="{{ record_href }}" data-record-link>{{ record['title'] }}</a></td>
+                    {% for attr in view_fields %}<td>{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</td>{% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% elif active_view['type'] == 'board' %}
+          <div class="db-board">
+            {% for group in board['groups'] %}
+              <section class="db-board-column" aria-label="{{ group['value'] or t('databases.unassigned') }}">
+                <h3>{{ group['value'] or t('databases.unassigned') }} ({{ group['records']|length }})</h3>
+                <div class="stack">
+                  {% for record in group['records'] %}
+                    {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
+                    <a class="db-board-card" href="{{ record_href }}" data-record-link>
+                      <strong>{{ record['title'] }}</strong>
+                      {% for attr in view_fields[:2] %}<span class="muted">{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</span>{% endfor %}
+                    </a>
+                  {% endfor %}
+                </div>
+              </section>
+            {% endfor %}
+          </div>
+        {% elif active_view['type'] == 'calendar' %}
+          <div class="db-calendar-wrap">
+            <div class="db-calendar-nav">
+              <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}&month={{ calendar['previous_month'] }}" aria-label="{{ t('databases.previous_month') }}">{{ icon('chevron-left', 14) }}</a>
+              <h2>{{ calendar['month_label'] }}</h2>
+              <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}&month={{ calendar['next_month'] }}" aria-label="{{ t('databases.next_month') }}">{{ icon('chevron-right', 14) }}</a>
+            </div>
+            <div class="db-calendar" role="grid" aria-label="{{ calendar['month_label'] }}">
+              {% for day_name in [t('databases.mon'), t('databases.tue'), t('databases.wed'), t('databases.thu'), t('databases.fri'), t('databases.sat'), t('databases.sun')] %}
+                <div class="db-calendar-head" role="columnheader">{{ day_name }}</div>
+              {% endfor %}
+              {% for week in calendar['weeks'] %}
+                {% for day in week %}
+                  <div class="db-calendar-day{% if not day['current'] %} is-outside{% endif %}" role="gridcell">
+                    <span class="db-calendar-date">{{ day['date'].day }}</span>
+                    {% for record in day['records'] %}
+                      {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
+                      <a class="db-calendar-event" href="{{ record_href }}" data-record-link>{{ record['title'] }}</a>
+                    {% endfor %}
+                  </div>
+                {% endfor %}
+              {% endfor %}
+            </div>
+          </div>
+        {% elif active_view['type'] == 'gallery' %}
+          <div class="db-gallery">
+            {% for record in records %}
+              {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
+              <a class="db-gallery-card" href="{{ record_href }}" data-record-link>
+                <span class="db-gallery-cover">{{ icon(database['icon'], 24) }}</span>
+                <strong>{{ record['title'] }}</strong>
+                {% for attr in view_fields[:3] %}<span class="muted">{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</span>{% endfor %}
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <ul class="db-record-list">
+            {% for record in records %}
+              {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
+              <li class="db-record-row">
+                <a href="{{ record_href }}" data-record-link><strong>{{ record['title'] }}</strong></a>
+                <span class="muted">{% for attr in view_fields[:3] %}{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+      {% if has_overlay and open_mode == 'side' %}
+        <aside class="db-peek card" aria-label="{{ t('databases.record_editor') }}">
+          {{ record_editor(app, database, attributes, selected_record, is_new, can_write, open_mode, relation_options, page_options, active_view, csrf_token()) }}
+          {% if selected_record and not is_new %}
+            <div class="db-record-comments">{{ comments_panel(app['id'], record_comments, 'databases.record', selected_record['id'], can_write, can_moderate, mention_users, mention_pages) }}</div>
+          {% endif %}
+        </aside>
+      {% elif has_overlay and open_mode == 'center' %}
+        <div class="db-dialog-backdrop">
+          <section class="db-peek db-dialog card" role="dialog" aria-modal="true" aria-labelledby="record-dialog-title">
+            <span class="sr-only" id="record-dialog-title">{{ t('databases.record_editor') }}</span>
+            {{ record_editor(app, database, attributes, selected_record, is_new, can_write, open_mode, relation_options, page_options, active_view, csrf_token()) }}
+            {% if selected_record and not is_new %}
+              <div class="db-record-comments">{{ comments_panel(app['id'], record_comments, 'databases.record', selected_record['id'], can_write, can_moderate, mention_users, mention_pages) }}</div>
+            {% endif %}
+          </section>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
