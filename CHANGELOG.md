@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app gallery and list views.
 - Added databases app board and calendar views.
 - Added databases app relation and page reference controls.
 - Added databases app designer fields and views.
