@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.7.0. Identity, app catalog and shell, core service modules, the Blocks and Pages module packages, and the installable Pages product app with its tree, editor, links, files/images, comments, history, settings, page kinds, trash, search, archive, and uninstall flows are available. Later work packages add Databases, Chat, the Polyglav app, and the product demo.
+Status: operational guidance for v0.9.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, and the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. Later work packages add Chat, the Polyglav app, and the product demo.
 
 ## Configuration
 
@@ -224,3 +224,6 @@ The storage boundary keeps domain code independent of SQLite specifics where pra
 
 
 Pages app coverage exercises the complete product flow: nested tree, shared blocks, links, file/image uploads, page and block comments with notifications, history restore, subtree trash restore, search, trusted tool context, archive export/import remapping, uninstall cleanup, and rendered accessibility states.
+
+
+Databases module and app coverage exercises typed fields, relations, cross-app page references with both-app access checks, all five view types, filters and sorting, CSV, comments, revisions, database and record trash, search, tools, archive remapping, uninstall cleanup, and rendered accessibility states. Real-server smoke verifies the full Databases product flow.

@@ -2,10 +2,6 @@
 
 Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finished tasks leave this file and are described in `CHANGELOG.md`.
 
-## Databases App
-
-- [ ] Add the separate Databases app package with navigation, complete views, designer, record modes, comments, history, CSV, and archive screens.
-
 ## Chat And Assistant Module
 
 - [ ] Add the embedded Polyglav adapter and UI sink.

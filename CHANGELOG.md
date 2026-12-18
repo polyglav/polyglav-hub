@@ -1,7 +1,8 @@
 # Changelog
 
-## v0.9.0
+## v0.9.0 - 2026-12-18
 
+- Added databases app smoke coverage.
 - Added databases app integration and archive coverage.
 - Added databases app CSV export and database trash controls.
 - Added databases app record comments and history.

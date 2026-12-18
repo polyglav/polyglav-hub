@@ -69,7 +69,7 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-v0.8.0 includes the v0.7.0 Pages app plus the bundled Databases module with typed attributes, relations, cross-app page references, table/board/calendar/gallery/list views, filters, sorting, CSV, comments, history, trash, search, tools, and portability. The installable Databases app and Chat arrive in later work packages.
+v0.9.0 includes the v0.7.0 Pages app plus the bundled Databases module with typed attributes, relations, cross-app page references, table/board/calendar/gallery/list views, filters, sorting, CSV, comments, history, trash, search, tools, and portability, and the installable Databases product app with its designer, record modes, comments, history, CSV, and archive support. Chat and the Polyglav app arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 

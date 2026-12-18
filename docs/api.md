@@ -1,6 +1,6 @@
 # API
 
-Status: v0.7.0 implements the v0.6.0 module APIs and the installable Pages app product routes. Product app routes live under `/a/<slug>/pages...` in the package blueprint and use the module APIs plus package static assets; no Pages product routes live in the kernel.
+Status: v0.9.0 adds Databases module APIs and the installable Databases app routes. Databases endpoints live under app-scoped prefixes and require the app to declare the `databases` module dependency. The Databases app routes live under `/a/<slug>/databases...` and use package-owned screens and assets.
 
 ## Base Path
 
@@ -494,3 +494,25 @@ Apps declaring the Pages module dependency can manage tree pages and per-app pag
 
 
 App archives owned by apps using Pages include the active `pages.data` extension payload. Import requires an active matching hook and remaps page and block identifiers in comments, revisions, and file/image block properties. Trash entries remain excluded.
+
+
+## Databases APIs
+
+All Databases endpoints require the app to declare the `databases` module dependency. Reads require `content.read`; schema, view, record, and delete mutations require `content.write`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET/POST | `/api/v1/apps/<app_id>/databases` | List or create databases |
+| GET/PATCH/DELETE | `/api/v1/apps/<app_id>/databases/<database_id>` | Read details, update metadata, or move to Trash |
+| GET/POST | `/api/v1/apps/<app_id>/databases/<database_id>/attributes` | List or create typed fields |
+| PATCH/DELETE | `/api/v1/apps/<app_id>/databases/<database_id>/attributes/<attribute_id>` | Update or remove a field |
+| GET/POST | `/api/v1/apps/<app_id>/databases/<database_id>/views` | List or create table/board/calendar/gallery/list views |
+| PATCH/DELETE | `/api/v1/apps/<app_id>/databases/<database_id>/views/<view_id>` | Update or remove a view |
+| GET/POST | `/api/v1/apps/<app_id>/databases/<database_id>/records` | Query records with a view or filters/sorts, or create a record |
+| GET/PATCH/DELETE | `/api/v1/apps/<app_id>/records/<record_id>` | Read, update, or move a record to Trash |
+| POST | `/api/v1/apps/<app_id>/records/<record_id>/snapshot` | Capture a revision snapshot |
+| GET | `/api/v1/apps/<app_id>/records/<record_id>/history` | List record revisions |
+| GET | `/api/v1/apps/<app_id>/databases/<database_id>/export.csv` | Export filtered and sorted records as CSV |
+| GET | `/api/v1/apps/<app_id>/databases/page-references` | List accessible target pages for cross-app page fields |
+
+Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return `{"unavailable": true}` only. Archive import/export uses the scoped `databases.data` hook.

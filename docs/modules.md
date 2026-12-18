@@ -1,6 +1,6 @@
 # Module And App Contracts
 
-Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces. v0.5.0 adds active contracts for comment targets, notification channels, search indexers, revision handlers, trash handlers, portability hooks, and uninstall cleanup handlers. v0.6.0 bundles the separate `blocks` and `pages` module packages through installed distribution entry points with dependency-scoped module APIs and handlers; v0.7.0 adds the installable `pages-app` product package with package-owned templates, assets, slots, and app-scoped screens.
+Status: author contract for modules, packages, and apps. v0.1.0 defines the foundation, v0.2.0 implements installed app ownership and access contracts, and v0.3.0 implements manifest validation, distribution discovery, dependency versions, catalog storage, lifecycle safeguards, runtime registries, guarded routes and static assets, definition-driven installation, app settings, enablement and visibility, and package diagnostics. v0.4.0 renders active slots and components in the browser shell and app surfaces. v0.5.0 adds active contracts for comment targets, notification channels, search indexers, revision handlers, trash handlers, portability hooks, and uninstall cleanup handlers. v0.6.0 bundles the separate `blocks` and `pages` module packages through installed distribution entry points with dependency-scoped module APIs and handlers; v0.7.0 adds the installable `pages-app` product package with package-owned templates, assets, slots, and app-scoped screens. v0.8.0 adds the separate `databases` module depending on `pages` for cross-app page references. v0.9.0 adds the separate `databases-app` product package depending on `databases`.
 
 ## Concepts
 
@@ -288,3 +288,14 @@ Pages registers the `pages.data` export and import hook for page kinds, active p
 ## Pages App Package
 
 The separate `pages-app` package declares the installable Pages app definition, manifest navigation, package templates/assets, landing and sidebar slots, and app-scoped product screens. It directly depends on both the `pages` and `blocks` modules, loads their assets through app-scoped package routes, and does not add Pages routes or editor markup to the kernel.
+
+
+## Databases Module
+
+The Databases module owns databases, typed attributes, records, views, relation join rows, and page-reference join rows. Attribute types are text, number, checkbox, date, select, multi-select, relation, and page reference. Schema changes that conflict with existing values return `409 conflict`. Records have an intrinsic title, typed scalar JSON values, relation joins, and explicit cross-app page references. It registers `databases.record` comment, revision, and trash targets, `databases.database` trash cleanup, a search indexer, bounded agent tools, `databases.data` portability hooks, CSV export, and uninstall cleanup.
+
+Its module API uses `app_module_required("databases", ...)` and its tools verify trusted kernel context. The module declares `pages >=0.1.0`; page references resolve only for actors with access to both the database app and the target page's app. Export and cleanup hooks are scoped through the app package dependency closure.
+
+## Databases App Package
+
+The separate `databases-app` package declares the installable `databases` app definition depending on `databases >=0.1.0`. It owns package templates, static CSS and JS, landing and sidebar slots, database index and creation, table/board/calendar/gallery/list views, record editor side/dialog/full modes, filters and sorting controls, designer fields/views, record comments and history, CSV actions, and database trash controls without adding product routes to the kernel.

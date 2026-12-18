@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. Assistant surfaces arrive with the chat module.
+Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. v0.8.0 adds reusable Databases query/export contracts and v0.9.0 adds the Databases product screens: index, table, board, calendar, gallery, list, record side/dialog/full modes, filters/sorts, designer, comments, history, CSV, and trash actions. Assistant surfaces arrive with the chat module.
 
 ## Visual Language
 
@@ -236,3 +236,10 @@ The Pages app provides compact Backlinks, History, and Page settings subviews wi
 
 
 The Pages app page kind management screen lists per-app kinds and edits field rows with key, label, type, and required state. It validates schemas through module services, exposes kinds in page settings, and does not seed pages or kinds beyond on-demand defaults.
+
+
+## Databases App Screens
+
+The Databases app uses app-scoped package assets and a sidebar database list. The index creates databases with no seeded content. Each database page provides view tabs and real table, board, calendar, gallery, and list projections from persisted records.
+
+The record editor supports side panel, centered dialog, and full-page routes, with typed controls, relation record pickers, accessible page-reference pickers, unavailable-reference states that omit target identifiers, saves, deletions, comments, and history restoration. Filters and multiple sorts persist in view configuration through module APIs; CSV exports the active filtered and sorted view. The Fields and views designer edits typed fields, select options, relation targets, page-reference multiplicity, and all view configurations with conflict feedback and a live status region.

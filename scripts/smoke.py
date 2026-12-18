@@ -198,7 +198,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.9.0",
+                "kernel_version": ">=0.3.0,<0.10.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -229,7 +229,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.9.0",
+                "kernel_version": ">=0.3.0,<0.10.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -242,7 +242,6 @@ def write_smoke_packages(root: Path) -> Path:
                             "smoke-module": ">=1.0.0,<2.0.0",
                             "blocks": ">=0.1.0",
                             "pages": ">=0.1.0",
-                            "databases": ">=0.1.0",
                         },
                         "settings": {
                             "show_header": {"type": "boolean", "default": True}
@@ -323,9 +322,9 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
             env,
         )
-        if "Synced 6 package(s)" not in sync.stdout:
+        if "Synced 7 package(s)" not in sync.stdout:
             raise RuntimeError("Package catalog sync did not report smoke and bundled packages")
-        for bundle in ("blocks", "pages", "pages-app", "databases"):
+        for bundle in ("blocks", "pages", "pages-app", "databases", "databases-app"):
             if f"  {bundle}\n" not in sync.stdout:
                 raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
         print("PASS package catalog sync")
@@ -466,7 +465,7 @@ def run_smoke() -> int:
 
             code, payload = client.get("/api/v1/app-definitions")
             definitions = payload.get("data", {}).get("app_definitions", [])
-            if code != 200 or sorted(item["key"] for item in definitions) != ["pages", "smoke-app"]:
+            if code != 200 or sorted(item["key"] for item in definitions) != ["databases", "pages", "smoke-app"]:
                 raise RuntimeError(f"App catalog check failed: {code} {payload}")
             code, payload = client.post(
                 "/api/v1/app-definitions/smoke-app/install",
@@ -1050,40 +1049,281 @@ def run_smoke() -> int:
                 raise RuntimeError(f"Imported Pages app web tree failed: {code}")
             print("PASS Pages app screens, comments, history, archive, and uninstall")
 
-            module_db = client.post(
-                f"/api/v1/apps/{new_app_id}/databases",
-                {"title": "Smoke module database"},
+            installed_databases = client.post(
+                "/api/v1/app-definitions/databases/install", {}, csrf=csrf
+            )
+            if installed_databases[0] != 201 or installed_databases[1]["data"]["app"]["slug"] != "databases":
+                raise RuntimeError(f"Databases app installation failed: {installed_databases}")
+            databases_app_id = installed_databases[1]["data"]["app"]["id"]
+            code, db_landing = raw_request(client, "GET", "/a/databases")
+            if code != 200 or "Open databases" not in db_landing:
+                raise RuntimeError(f"Databases app landing failed: {code}")
+            code, db_index = raw_request(client, "GET", "/a/databases/databases")
+            if code != 200 or "No databases yet" not in db_index:
+                raise RuntimeError(f"Databases app index failed: {code}")
+            code, db_created_page = raw_request(
+                client,
+                "POST",
+                "/a/databases/databases",
+                {
+                    "_csrf": form_csrf(db_index),
+                    "title": "Smoke recipes",
+                    "description": "Smoke database",
+                },
+            )
+            if code != 200 or "Smoke recipes" not in db_created_page:
+                raise RuntimeError(f"Databases app database creation failed: {code}")
+            db_api = f"/api/v1/apps/{databases_app_id}/databases"
+            code, payload = client.get(db_api)
+            if code != 200 or not payload.get("data", {}).get("databases"):
+                raise RuntimeError(f"Databases app database API failed: {code} {payload}")
+            recipes_db = payload["data"]["databases"][0]["id"]
+            ingredients_db = client.post(
+                db_api, {"title": "Smoke ingredients"}, csrf=csrf
+            )
+            if ingredients_db[0] != 201:
+                raise RuntimeError(f"Ingredient database creation failed: {ingredients_db}")
+            ingredients_db = ingredients_db[1]["data"]["database"]["id"]
+            ingredients_base = f"{db_api}/{ingredients_db}"
+            flour = client.post(
+                ingredients_base + "/records",
+                {"title": "Flour", "values": {}},
                 csrf=csrf,
             )
-            if module_db[0] != 201:
-                raise RuntimeError(f"Database module creation failed: {module_db}")
-            module_db_id = module_db[1]["data"]["database"]["id"]
-            module_field = client.post(
-                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/attributes",
-                {"name": "Status", "type": "select", "key": "status", "config": {"options": ["Draft", "Done"]}},
+            if flour[0] != 201:
+                raise RuntimeError(f"Ingredient record creation failed: {flour}")
+            flour_id = flour[1]["data"]["record"]["id"]
+            recipes_base = f"{db_api}/{recipes_db}"
+            created_fields = {}
+            for payload in (
+                {"name": "Status", "type": "select", "key": "status", "config": {"options": ["Draft", "Published"]}},
+                {"name": "Score", "type": "number", "key": "score"},
+                {"name": "Updated", "type": "date", "key": "updated"},
+                {"name": "Ingredients", "type": "relation", "key": "ingredients", "config": {"database_id": ingredients_db, "multiple": True}},
+                {"name": "Page", "type": "page_reference", "key": "page"},
+            ):
+                created = client.post(
+                    recipes_base + "/attributes", payload, csrf=csrf
+                )
+                if created[0] != 201:
+                    raise RuntimeError(f"Database field creation failed: {created}")
+                created_fields[payload["key"]] = created[1]["data"]["attribute"]["id"]
+            imported_page = next(
+                item for item in imported_product_pages[1]["data"]["pages"]
+                if not item.get("parent_id")
+            )
+            imported_page_id = imported_page["id"]
+            imported_page_title = imported_page["title"]
+            bread = client.post(
+                recipes_base + "/records",
+                {
+                    "title": "Bread",
+                    "values": {
+                        "status": "Published",
+                        "score": 5,
+                        "updated": "2026-12-18",
+                        "ingredients": [flour_id],
+                        "page": [
+                            {"app_id": imported_pages_id, "page_id": imported_page_id}
+                        ],
+                    },
+                },
                 csrf=csrf,
             )
-            if module_field[0] != 201:
-                raise RuntimeError(f"Database module field failed: {module_field}")
-            module_record = client.post(
-                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/records",
-                {"title": "Module record", "values": {"status": "Done"}},
+            if bread[0] != 201:
+                raise RuntimeError(f"Database record creation failed: {bread}")
+            bread_record = bread[1]["data"]["record"]
+            bread_id = bread_record["id"]
+            if (
+                bread_record["values"]["ingredients"][0]["title"] != "Flour"
+                or bread_record["values"]["page"][0]["title"] != imported_page_title
+            ):
+                raise RuntimeError(f"Database relation/page resolution failed: {bread_record}")
+            soup = client.post(
+                recipes_base + "/records",
+                {
+                    "title": "Soup",
+                    "values": {"status": "Draft", "score": 3, "updated": "2026-12-19"},
+                },
                 csrf=csrf,
             )
-            if module_record[0] != 201:
-                raise RuntimeError(f"Database module record failed: {module_record}")
-            module_query = client.get(
-                f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/records"
-                "?filters=%5B%7B%22field%22%3A%22status%22%2C%22operator%22%3A%22is%22%2C%22value%22%3A%22Done%22%7D%5D"
+            if soup[0] != 201:
+                raise RuntimeError(f"Second database record creation failed: {soup}")
+            soup_id = soup[1]["data"]["record"]["id"]
+            view_ids = {}
+            for view_payload in (
+                {"name": "By status", "type": "board", "config": {"group_by": "status"}},
+                {"name": "Calendar", "type": "calendar", "config": {"date_field": "updated"}},
+                {"name": "Gallery", "type": "gallery", "config": {"fields": ["status"]}},
+                {"name": "Compact", "type": "list"},
+                {"name": "Published", "type": "table", "config": {"fields": ["status", "score"], "filters": [{"field": "status", "operator": "is", "value": "Published"}], "sorts": [{"field": "score", "direction": "desc"}]}},
+            ):
+                created = client.post(recipes_base + "/views", view_payload, csrf=csrf)
+                if created[0] != 201:
+                    raise RuntimeError(f"Database view creation failed: {created}")
+                view_ids[view_payload["name"]] = created[1]["data"]["view"]["id"]
+            query = client.get(
+                recipes_base + f"/records?view_id={view_ids['Published']}"
             )
-            if module_query[0] != 200 or module_query[1]["data"]["records"][0]["title"] != "Module record":
-                raise RuntimeError(f"Database module query failed: {module_query}")
-            code, module_csv, _headers = request_bytes(
-                client, "GET", f"/api/v1/apps/{new_app_id}/databases/{module_db_id}/export.csv"
+            if query[0] != 200 or [item["title"] for item in query[1]["data"]["records"]] != ["Bread"]:
+                raise RuntimeError(f"Database filtered query failed: {query}")
+            csv_response = request_bytes(
+                client, "GET", recipes_base + f"/export.csv?view_id={view_ids['Published']}"
             )
-            if code != 200 or b"Module record,Done" not in module_csv:
-                raise RuntimeError(f"Database module CSV failed: {code}")
-            print("PASS Databases module API, views, queries, and CSV")
+            if (
+                csv_response[0] != 200
+                or not csv_response[1].startswith(b"Title,Status,Score,")
+                or b"Bread,Published,5" not in csv_response[1]
+            ):
+                raise RuntimeError(f"Database CSV export failed: {csv_response[0]}")
+            code, db_page_html = raw_request(
+                client, "GET", f"/a/databases/databases/{recipes_db}?view={view_ids['Published']}"
+            )
+            if code != 200 or "Bread" not in db_page_html or "Soup" in db_page_html:
+                raise RuntimeError(f"Databases app table view failed: {code}")
+            for name, path, marker in (
+                ("By status", f"/a/databases/databases/{recipes_db}?view={view_ids['By status']}", "db-board"),
+                ("Calendar", f"/a/databases/databases/{recipes_db}?view={view_ids['Calendar']}&month=2026-12", "Bread"),
+                ("Gallery", f"/a/databases/databases/{recipes_db}?view={view_ids['Gallery']}", "db-gallery"),
+                ("Compact", f"/a/databases/databases/{recipes_db}?view={view_ids['Compact']}", "db-record-list"),
+            ):
+                code, view_html = raw_request(client, "GET", path)
+                if code != 200 or marker not in view_html:
+                    raise RuntimeError(f"Databases app {name} view failed: {code}")
+            comment = client.post(
+                f"/api/v1/apps/{databases_app_id}/comments",
+                {
+                    "target_type": "databases.record",
+                    "target_id": bread_id,
+                    "anchor": {"field": "status"},
+                    "body": "Smoke database comment",
+                },
+                csrf=csrf,
+            )
+            if comment[0] != 201:
+                raise RuntimeError(f"Database record comment failed: {comment}")
+            record_full_path = f"/a/databases/databases/{recipes_db}/records/{bread_id}"
+            code, record_html = raw_request(client, "GET", record_full_path)
+            if (
+                code != 200
+                or "data-record-editor" not in record_html
+                or "Smoke database comment" not in record_html
+                or "Flour" not in record_html
+                or imported_page_title not in record_html
+            ):
+                raise RuntimeError(f"Database record full page failed: {code}")
+            renamed = client.request(
+                "PATCH",
+                f"/api/v1/apps/{databases_app_id}/records/{bread_id}",
+                {"title": "Bread updated"},
+                csrf=csrf,
+            )
+            if renamed[0] != 200:
+                raise RuntimeError(f"Database record update failed: {renamed}")
+            code, history_html = raw_request(client, "GET", record_full_path + "/history")
+            if code != 200 or "#2" not in history_html:
+                raise RuntimeError(f"Database record history failed: {code}")
+            history_data = client.get(
+                f"/api/v1/apps/{databases_app_id}/records/{bread_id}/history"
+            )
+            if history_data[0] != 200 or not history_data[1]["data"]["revisions"]:
+                raise RuntimeError(f"Database history API failed: {history_data}")
+            first_revision = history_data[1]["data"]["revisions"][-1]["id"]
+            code, restored_history = raw_request(
+                client,
+                "POST",
+                f"/a/databases/databases/{recipes_db}/records/{bread_id}/history/{first_revision}/restore",
+                {"_csrf": form_csrf(history_html)},
+            )
+            if code != 200:
+                raise RuntimeError(f"Database record history restore failed: {code}")
+            restored_record = client.get(
+                f"/api/v1/apps/{databases_app_id}/records/{bread_id}"
+            )
+            if restored_record[0] != 200 or restored_record[1]["data"]["record"]["title"] != "Bread":
+                raise RuntimeError(f"Database record restore verification failed: {restored_record}")
+            recorded_soup = client.request(
+                "DELETE", f"/api/v1/apps/{databases_app_id}/records/{soup_id}", csrf=csrf
+            )
+            if recorded_soup[0] != 200:
+                raise RuntimeError(f"Database record trash failed: {recorded_soup}")
+            soup_trash = recorded_soup[1]["data"]["trash_entry"]["id"]
+            restored_soup = client.post(
+                f"/api/v1/apps/{databases_app_id}/trash/{soup_trash}/restore", {}, csrf=csrf
+            )
+            if restored_soup[0] != 200:
+                raise RuntimeError(f"Database record trash restore failed: {restored_soup}")
+            code, designer_html = raw_request(
+                client, "GET", f"/a/databases/databases/{recipes_db}/design"
+            )
+            if code != 200 or "data-designer" not in designer_html:
+                raise RuntimeError(f"Databases designer failed: {code}")
+            code, db_search = client.get("/api/v1/search?q=Bread&scope=global")
+            if code != 200 or not db_search["data"]["results"]:
+                raise RuntimeError(f"Database search failed: {db_search}")
+            code, db_archive_bytes, _headers = request_bytes(
+                client, "GET", f"/api/v1/apps/{databases_app_id}/export"
+            )
+            if code != 200 or not db_archive_bytes.startswith(b"PK"):
+                raise RuntimeError("Database archive export failed")
+            removed_databases = client.post(
+                f"/api/v1/apps/{databases_app_id}/uninstall",
+                {"confirm_slug": "databases", "archive_confirmed": True},
+                csrf=csrf,
+            )
+            if removed_databases[0] != 200:
+                raise RuntimeError(f"Databases app uninstall failed: {removed_databases}")
+            check_db = sqlite3.connect(database)
+            try:
+                for table in (
+                    "database_page_references", "database_relations", "database_records",
+                    "database_views", "database_attributes", "databases",
+                ):
+                    if check_db.execute(
+                        f"SELECT COUNT(*) FROM {table} WHERE app_id = ?", (databases_app_id,)
+                    ).fetchone()[0]:
+                        raise RuntimeError(f"Databases app uninstall left {table} rows")
+            finally:
+                check_db.close()
+            imported_databases = multipart_json(
+                client,
+                "/api/v1/apps/import",
+                {},
+                "databases-app-export.zip",
+                db_archive_bytes,
+                csrf,
+            )
+            if imported_databases[0] != 201:
+                raise RuntimeError(f"Databases app archive import failed: {imported_databases}")
+            imported_databases_id = imported_databases[1]["data"]["app"]["id"]
+            if imported_databases_id == databases_app_id:
+                raise RuntimeError("Databases app import reused the old app identifier")
+            imported_db_list = client.get(
+                f"/api/v1/apps/{imported_databases_id}/databases"
+            )
+            if (
+                imported_db_list[0] != 200
+                or len(imported_db_list[1]["data"]["databases"]) != 2
+            ):
+                raise RuntimeError(f"Imported databases missing: {imported_db_list}")
+            imported_recipes = next(
+                item for item in imported_db_list[1]["data"]["databases"]
+                if item["title"] == "Smoke recipes"
+            )
+            imported_records = client.get(
+                f"/api/v1/apps/{imported_databases_id}/databases/{imported_recipes['id']}/records"
+            )
+            imported_titles = {
+                item["title"] for item in imported_records[1]["data"]["records"]
+            }
+            if imported_records[0] != 200 or imported_titles != {"Bread", "Soup"}:
+                raise RuntimeError(f"Imported database records were not restored: {imported_records}")
+            code, imported_db_page = raw_request(
+                client, "GET", f"/a/databases/databases/{imported_recipes['id']}"
+            )
+            if code != 200 or "Bread" not in imported_db_page:
+                raise RuntimeError(f"Imported Databases web page failed: {code}")
+            print("PASS Databases app screens, views, queries, CSV, comments, history, trash, archive, and uninstall")
 
             code, payload = client.post("/api/v1/auth/logout", {}, csrf=csrf)
             if code != 200:
