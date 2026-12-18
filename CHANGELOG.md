@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.0
+
+- Added databases app package navigation and landing.
+
 ## v0.8.0 - 2026-12-17
 
 - Added Databases module smoke coverage.

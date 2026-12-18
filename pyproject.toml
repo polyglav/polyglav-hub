@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "polyglav-hub"
-version = "0.8.0"
+version = "0.9.0"
 description = "Self-hosted app platform with Polyglav as the agent runtime"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,7 @@ blocks = "polyglav_blocks:MANIFEST"
 pages = "polyglav_pages:MANIFEST"
 pages-app = "polyglav_pages_app:MANIFEST"
 databases = "polyglav_databases:MANIFEST"
+databases-app = "polyglav_databases_app:MANIFEST"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -60,6 +61,11 @@ polyglav_pages_app = [
 polyglav_databases = [
     "manifest.json",
     "migrations/*.sql",
+    "static/**/*",
+    "templates/**/*.html",
+]
+polyglav_databases_app = [
+    "manifest.json",
     "static/**/*",
     "templates/**/*.html",
 ]

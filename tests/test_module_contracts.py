@@ -32,7 +32,7 @@ def _bootstrap(app: Flask, db, monkeypatch) -> None:
             str(Path(polyglav_blocks.__file__).parent),
             str(Path(polyglav_pages.__file__).parent),
         ],
-        kernel_version="0.8.0",
+        kernel_version="0.9.0",
     )
     assert result["errors"] == []
     with app.app_context():

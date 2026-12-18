@@ -1,0 +1,11 @@
+<div class="card stack db-landing">
+  <div class="spread">
+    <div>
+      <h2>Databases</h2>
+      <p class="muted">
+        {% if database_count %}{{ database_count }} database{{ '' if database_count == 1 else 's' }} in this app.{% else %}No databases yet.{% endif %}
+      </p>
+    </div>
+    <a class="button button-primary" href="/a/{{ slug }}/databases">Open databases</a>
+  </div>
+</div>

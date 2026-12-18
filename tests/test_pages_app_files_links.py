@@ -29,7 +29,7 @@ def test_pages_app_renders_links_images_files_and_missing_references(app, client
             str(Path(polyglav_pages.__file__).parent),
             str(Path(polyglav_pages_app.__file__).parent),
         ],
-        kernel_version="0.8.0",
+        kernel_version="0.9.0",
     )["errors"] == []
     with app.app_context():
         load_extensions(app)

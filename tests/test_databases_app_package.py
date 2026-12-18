@@ -1,0 +1,56 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import polyglav_blocks
+import polyglav_databases
+import polyglav_databases_app
+import polyglav_pages
+from polyglav_hub.db import transaction
+from polyglav_hub.domain.apps import install_from_catalog
+from polyglav_hub.extensions import discovery
+from polyglav_hub.extensions.catalog import get_app_definition
+from polyglav_hub.extensions.runtime import load_extensions
+from polyglav_hub.extensions.sync import sync_catalog
+
+
+def _setup(app, client, db, monkeypatch):
+    monkeypatch.setattr(discovery.importlib.metadata, "entry_points", lambda **kwargs: [])
+    result = sync_catalog(
+        db,
+        [
+            str(Path(polyglav_blocks.__file__).parent),
+            str(Path(polyglav_pages.__file__).parent),
+            str(Path(polyglav_databases.__file__).parent),
+            str(Path(polyglav_databases_app.__file__).parent),
+        ],
+        kernel_version="0.9.0",
+    )
+    assert result["errors"] == []
+    with app.app_context():
+        load_extensions(app)
+    csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
+    owner = client.post(
+        "/api/v1/auth/register",
+        json={"email": "owner@example.com", "password": "a long password", "display_name": "Owner"},
+        headers={"X-CSRF-Token": csrf},
+    ).get_json()["data"]["user"]
+    with transaction(db):
+        app_row = install_from_catalog(db, owner["id"], "databases")
+    return app_row, owner, csrf
+
+
+def test_databases_app_package_navigation_landing_and_assets(app, client, db, monkeypatch) -> None:
+    app_row, owner, _csrf = _setup(app, client, db, monkeypatch)
+    assert app_row["slug"] == "databases"
+    definition = get_app_definition(db, "databases")
+    assert definition["depends_on"] == {"databases": ">=0.1.0"}
+    landing = client.get("/a/databases")
+    assert landing.status_code == 200
+    html = landing.get_data(as_text=True)
+    assert 'href="/a/databases/databases"' in html
+    assert "Open databases" in html
+    assert "No databases yet." in html
+    assert client.get("/a/databases/packages/databases-app/static/databases-app.css").status_code == 200
+    assert client.get("/a/databases/packages/databases-app/static/databases-app.js").status_code == 200
+    assert owner["id"]
