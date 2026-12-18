@@ -2,6 +2,7 @@
 
 ## v0.9.0
 
+- Added databases app integration and archive coverage.
 - Added databases app CSV export and database trash controls.
 - Added databases app record comments and history.
 - Added databases app filters and sorting.
