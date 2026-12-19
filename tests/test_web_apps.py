@@ -109,7 +109,7 @@ def test_apps_index_catalog_install_and_no_create_routes(
     assert "Pages" in catalog
     assert "Private" in catalog
     assert "app-card-header" in catalog
-    assert 'class="badge app-card-tag">pages:v2.0.0</span>' in catalog
+    assert 'class="badge app-card-tag">v2.0.0</span>' in catalog
     assert 'action="/apps/catalog/pages/install"' in catalog
     token = _csrf(catalog)
     installed = client.post("/apps/catalog/pages/install", data={"_csrf": token})
@@ -120,7 +120,7 @@ def test_apps_index_catalog_install_and_no_create_routes(
     assert row["owner_id"] == db.execute("SELECT id FROM users").fetchone()["id"]
     after = client.get("/apps").get_data(as_text=True)
     assert 'href="/a/pages"' in after
-    assert 'class="badge app-card-tag">pages:v2.0.0</span>' in after
+    assert 'class="badge app-card-tag">v2.0.0</span>' in after
     again = client.post("/apps/catalog/pages/install", data={"_csrf": token}, follow_redirects=False)
     assert again.status_code == 302
     assert again.headers["Location"].endswith("/apps/catalog")

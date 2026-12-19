@@ -20,7 +20,7 @@
     {% if apps %}
       <div class="card-grid">
         {% for item in apps %}
-          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% set tag = 'v' ~ item['definition_version'] if item['definition_version'] else '' %}
           {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, href='/a/' ~ item['slug']) %}
             <div class="app-card-footer">
               <span class="badge">{{ item['role'] }}</span>
@@ -42,7 +42,7 @@
     {% if unavailable %}
       <div class="card-grid">
         {% for item in unavailable %}
-          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% set tag = 'v' ~ item['definition_version'] if item['definition_version'] else '' %}
           {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, locked=True) %}
             <div class="app-card-footer">
               <span>{{ t('apps.open') if item['join_policy'] == 'open' else t('apps.invite_only') }}</span>
@@ -76,7 +76,7 @@
       <h2 class="apps-section-title">{{ t('apps.disabled') }}</h2>
       <div class="card-grid">
         {% for item in disabled_apps %}
-          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% set tag = 'v' ~ item['definition_version'] if item['definition_version'] else '' %}
           {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, locked=True) %}
             <div class="app-card-footer"><span class="badge">{{ t('apps.disabled_badge') }}</span></div>
             <div class="app-card-action">

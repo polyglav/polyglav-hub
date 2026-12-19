@@ -15,7 +15,7 @@
   {% if definitions %}
     <div class="card-grid">
       {% for item in definitions %}
-        {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=item['slug'] ~ ':v' ~ item['version']) %}
+        {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag='v' ~ item['version']) %}
           <div class="app-card-action">
             {% if item['installed'] %}
               <a class="button" href="/a/{{ item['installed_slug'] }}">{{ t('apps.open_app') }}</a>
