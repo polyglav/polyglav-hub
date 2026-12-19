@@ -65,6 +65,20 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert f'href="/a/databases/databases/{database_id}"' in populated
     assert "db-landing-card" in populated
     assert "1 database in this app." in populated
+    index_html = client.get("/a/databases/databases").get_data(as_text=True)
+    assert f"/a/databases/databases/{database_id}/delete" not in index_html
+    detail_html = client.get(f"/a/databases/databases/{database_id}").get_data(as_text=True)
+    assert "Archive database" in detail_html
+    assert f"/a/databases/databases/{database_id}/delete" in detail_html
+    archived = client.post(
+        f"/a/databases/databases/{database_id}/delete",
+        data={"_csrf": _csrf},
+        follow_redirects=False,
+    )
+    assert archived.status_code == 302
+    assert db.execute(
+        "SELECT deleted_at FROM databases WHERE id = ?", (database_id,)
+    ).fetchone()["deleted_at"] is not None
     assert client.get("/a/databases/packages/databases-app/static/databases-app.css").status_code == 200
     assert client.get("/a/databases/packages/databases-app/static/databases-app.js").status_code == 200
     assert owner["id"]

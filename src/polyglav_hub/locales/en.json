@@ -391,6 +391,8 @@
   "databases.empty_sidebar": "No databases yet.",
   "databases.database": "Database",
   "databases.actions": "Database actions",
+  "databases.archive": "Archive database",
+  "databases.archive_confirm": "Move this database and its records to Trash?",
   "databases.open_as": "Open as",
   "databases.open_side": "Side panel",
   "databases.open_center": "Centered dialog",

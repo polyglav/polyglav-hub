@@ -38,6 +38,13 @@
               </div>
             </details>
             <a href="/api/v1/apps/{{ app['id'] }}/databases/{{ database['id'] }}/export.csv?view_id={{ active_view['id'] }}">{{ icon('download', 14) }}<span>{{ t('databases.export_csv') }}</span></a>
+            {% if can_write %}
+              <div class="menu-sep" role="separator"></div>
+              <form method="post" action="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/delete" data-confirm="{{ t('databases.archive_confirm') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('trash', 14) }}<span>{{ t('databases.archive') }}</span></button>
+              </form>
+            {% endif %}
           </div>
         </details>
       </div>

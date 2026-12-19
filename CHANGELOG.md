@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Added database archive action to database menu.
 - Changed Databases app landing.
 - Changed Pages app landing.
 - Changed shell navigation.
