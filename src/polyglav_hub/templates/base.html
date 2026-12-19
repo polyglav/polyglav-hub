@@ -1,5 +1,6 @@
 {% from "components/icons.html" import icon %}
 {% from "components/logo.html" import logo %}
+{% from "components/popover.html" import popover %}
 {% set current = current_user() %}
 {% set app = current_app_instance() %}
 <!doctype html>
@@ -64,19 +65,16 @@
             <span class="section-label">{{ app['name'] }}</span>
             <div class="sidebar-section-actions">
               {{ extension_slot('app_sidebar_actions', {'slug': app['slug'], 'app': app}) }}
-              <details class="popover section-menu" data-popover>
-                <summary class="icon-button" aria-label="{{ t('nav.open_menu') }}" title="{{ t('nav.open_menu') }}">{{ icon('ellipsis') }}</summary>
-                <div class="menu popover-menu popover-menu-end">
-                  {% if can('app.settings.manage') %}
-                    <a href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>
-                  {% endif %}
-                  {% if can('app.members.read') %}
-                    <a href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>
-                  {% endif %}
-                  <a href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
-                  <a href="/a/{{ app['slug'] }}/trash">{{ icon('trash') }}<span>{{ t('nav.trash') }}</span></a>
-                </div>
-              </details>
+              {% call popover(t('nav.open_menu'), icon_name='ellipsis', details_class='section-menu') %}
+                {% if can('app.settings.manage') %}
+                  <a href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>
+                {% endif %}
+                {% if can('app.members.read') %}
+                  <a href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>
+                {% endif %}
+                <a href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
+                <a href="/a/{{ app['slug'] }}/trash">{{ icon('trash') }}<span>{{ t('nav.trash') }}</span></a>
+              {% endcall %}
             </div>
           </div>
           {% block sidebar_extra %}{% endblock %}
@@ -120,26 +118,23 @@
         <div class="topbar-actions">
           <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
           {% set initial_scope = 'app' if app else 'global' %}
-          <details class="popover search-popover" data-popover>
-            <summary class="icon-button" aria-label="{{ t('nav.search') }}" title="{{ t('nav.search') }}">{{ icon('search') }}</summary>
-            <div class="menu popover-menu popover-menu-end search-menu">
-              <form class="search-popover-form" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
-                <input type="hidden" name="scope" value="{{ initial_scope }}" data-search-scope-input>
-                <label class="sr-only" for="topbar-search-input">{{ t('search.title') }}</label>
-                <div class="search-popover-row">
-                  <input class="input" id="topbar-search-input" name="q" type="search" required autocomplete="off" placeholder="{{ t('search.placeholder') }}">
-                  <button class="button button-primary" type="submit">{{ icon('search', 14) }}<span>{{ t('search.button') }}</span></button>
-                </div>
-                <div class="search-tabs" role="group" aria-label="{{ t('search.scope') }}">
-                  {% if app %}
-                    <button type="button" class="button button-sm button-primary" data-search-scope="app" aria-pressed="true">{{ t('search.this_app') }}</button>
-                  {% endif %}
-                  <button type="button" class="button button-sm{% if not app %} button-primary{% endif %}" data-search-scope="global" aria-pressed="{{ 'true' if not app else 'false' }}">{{ t('search.all_apps') }}</button>
-                  <button type="button" class="button button-sm" data-search-scope="web" aria-pressed="false">{{ t('search.web') }}</button>
-                </div>
-              </form>
-            </div>
-          </details>
+          {% call popover(t('nav.search'), icon_name='search', menu_class='search-menu', details_class='search-popover') %}
+            <form class="search-popover-form" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
+              <input type="hidden" name="scope" value="{{ initial_scope }}" data-search-scope-input>
+              <label class="sr-only" for="topbar-search-input">{{ t('search.title') }}</label>
+              <div class="search-popover-row">
+                <input class="input" id="topbar-search-input" name="q" type="search" required autocomplete="off" placeholder="{{ t('search.placeholder') }}">
+                <button class="button button-primary" type="submit">{{ icon('search', 14) }}<span>{{ t('search.button') }}</span></button>
+              </div>
+              <div class="search-tabs" role="group" aria-label="{{ t('search.scope') }}">
+                {% if app %}
+                  <button type="button" class="button button-sm button-primary" data-search-scope="app" aria-pressed="true">{{ t('search.this_app') }}</button>
+                {% endif %}
+                <button type="button" class="button button-sm{% if not app %} button-primary{% endif %}" data-search-scope="global" aria-pressed="{{ 'true' if not app else 'false' }}">{{ t('search.all_apps') }}</button>
+                <button type="button" class="button button-sm" data-search-scope="web" aria-pressed="false">{{ t('search.web') }}</button>
+              </div>
+            </form>
+          {% endcall %}
           <details class="popover notification-popover" data-popover>
             <summary class="icon-button notification-link" aria-label="{{ t('nav.notifications') }}" title="{{ t('nav.notifications') }}">
               {{ icon('bell') }}

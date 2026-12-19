@@ -171,7 +171,7 @@ These surfaces arrive with the chat and assistant module.
 - Buttons: default, primary, ghost, danger, small, disabled, and icon-only.
 - Form controls: text, email, password, search, select, textarea, checkbox, radio, file, field label, hint, and error text.
 - Cards, widgets, list items, tables, badges, avatars, tabs, toolbars, search tabs, and code spans.
-- Menus and popovers built on native details elements with outside-click close and Escape focus return.
+- Menus and popovers use one shared component built on native details elements with right alignment where needed, outside-click close, one open popover at a time, and Escape focus return. Cascading database menus share the same submenu styling.
 - Dialog for confirmations and permission prompts with focus trap behavior.
 - Toast stack with live region announcements.
 - Alerts for error, success, and warning messages.

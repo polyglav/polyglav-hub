@@ -2,6 +2,7 @@
 {% from "components/icons.html" import icon %}
 {% from "databases_app/_macros.html" import render_value, record_editor %}
 {% from "components/comments_panel.html" import comments_panel %}
+{% from "components/popover.html" import popover %}
 {% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
@@ -35,28 +36,25 @@
         {% if can_write %}
           <a class="icon-button icon-button-primary" href="{{ new_record_href }}" data-add-record aria-label="{{ t('databases.new_record') }}" title="{{ t('databases.new_record') }}">{{ icon('plus', 18) }}</a>
         {% endif %}
-        <details class="popover" data-popover>
-          <summary class="icon-button" aria-label="{{ t('databases.actions') }}" title="{{ t('databases.actions') }}">{{ icon('ellipsis', 18) }}</summary>
-          <div class="menu popover-menu popover-menu-end">
-            <a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/design">{{ icon('settings', 14) }}<span>{{ t('databases.fields_and_views') }}</span></a>
-            <details class="submenu">
-              <summary>{{ icon('layers', 14) }}<span>{{ t('databases.open_as') }}</span><span class="submenu-chevron">{{ icon('chevron-right', 14) }}</span></summary>
-              <div class="submenu-menu" role="menu" aria-label="{{ t('databases.open_as') }}">
-                {% for mode, label in [('side', t('databases.open_side')), ('center', t('databases.open_center')), ('full', t('databases.open_full'))] %}
-                  <button type="button" role="menuitemradio" data-open-mode-choice="{{ mode }}" aria-checked="{{ 'true' if open_mode == mode else 'false' }}"><span>{{ label }}</span><span class="menu-check">{{ icon('check', 14) if open_mode == mode else '' }}</span></button>
-                {% endfor %}
-              </div>
-            </details>
-            <a href="/api/v1/apps/{{ app['id'] }}/databases/{{ database['id'] }}/export.csv?view_id={{ active_view['id'] }}">{{ icon('download', 14) }}<span>{{ t('databases.export_csv') }}</span></a>
-            {% if can_write %}
-              <div class="menu-sep" role="separator"></div>
-              <form method="post" action="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/delete" data-confirm="{{ t('databases.archive_confirm') }}">
-                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <button type="submit">{{ icon('trash', 14) }}<span>{{ t('databases.archive') }}</span></button>
-              </form>
-            {% endif %}
-          </div>
-        </details>
+        {% call popover(t('databases.actions'), icon_name='ellipsis') %}
+          <a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/design">{{ icon('settings', 14) }}<span>{{ t('databases.fields_and_views') }}</span></a>
+          <details class="submenu">
+            <summary>{{ icon('layers', 14) }}<span>{{ t('databases.open_as') }}</span><span class="submenu-chevron">{{ icon('chevron-right', 14) }}</span></summary>
+            <div class="submenu-menu" role="menu" aria-label="{{ t('databases.open_as') }}">
+              {% for mode, label in [('side', t('databases.open_side')), ('center', t('databases.open_center')), ('full', t('databases.open_full'))] %}
+                <button type="button" role="menuitemradio" data-open-mode-choice="{{ mode }}" aria-checked="{{ 'true' if open_mode == mode else 'false' }}"><span>{{ label }}</span><span class="menu-check">{{ icon('check', 14) if open_mode == mode else '' }}</span></button>
+              {% endfor %}
+            </div>
+          </details>
+          <a href="/api/v1/apps/{{ app['id'] }}/databases/{{ database['id'] }}/export.csv?view_id={{ active_view['id'] }}">{{ icon('download', 14) }}<span>{{ t('databases.export_csv') }}</span></a>
+          {% if can_write %}
+            <div class="menu-sep" role="separator"></div>
+            <form method="post" action="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/delete" data-confirm="{{ t('databases.archive_confirm') }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit">{{ icon('trash', 14) }}<span>{{ t('databases.archive') }}</span></button>
+            </form>
+          {% endif %}
+        {% endcall %}
       </div>
     </header>
 
@@ -70,9 +68,9 @@
       </div>
       <div class="db-toolbar" aria-label="{{ t('databases.view_options') }}">
         {% if can_write %}
-          <details class="popover db-toolbar-panel" data-view-panel="filters">
-            <summary class="button button-ghost">{{ icon('layers', 14) }}<span>{{ t('databases.filter') }}</span></summary>
-            <div class="menu popover-menu db-filter-menu">
+          {% call popover(t('databases.filter'), icon_name='layers', label=t('databases.filter'), trigger_class='button button-ghost', menu_class='db-filter-menu', details_class='db-toolbar-panel') %}
+            <p class="menu-label">{{ t('databases.filters') }}</p>
+
               <p class="menu-label">{{ t('databases.filters') }}</p>
               <div class="db-filter-list" data-filter-list>
                 {% for filter_item in active_view['config'].get('filters', []) %}
@@ -93,11 +91,10 @@
                 <input class="input" id="filter-value-{{ active_view['id'] }}" data-filter-value type="text" placeholder="{{ t('databases.filter_value') }}">
                 <button class="button button-sm" type="submit">{{ t('databases.add_filter') }}</button>
               </form>
-            </div>
-          </details>
-          <details class="popover db-toolbar-panel" data-view-panel="sorts">
-            <summary class="button button-ghost">{{ icon('arrow-up', 14) }}<span>{{ t('databases.sort') }}</span></summary>
-            <div class="menu popover-menu db-sort-menu">
+          {% endcall %}
+          {% call popover(t('databases.sort'), icon_name='arrow-up', label=t('databases.sort'), trigger_class='button button-ghost', menu_class='db-sort-menu', details_class='db-toolbar-panel') %}
+            <p class="menu-label">{{ t('databases.sorts') }}</p>
+
               <p class="menu-label">{{ t('databases.sorts') }}</p>
               <div class="db-sort-list" data-sort-list>
                 {% for sort_item in active_view['config'].get('sorts', []) %}
@@ -116,8 +113,7 @@
                 <select class="input" id="sort-direction-{{ active_view['id'] }}" data-sort-direction><option value="asc">{{ t('databases.ascending') }}</option><option value="desc">{{ t('databases.descending') }}</option></select>
                 <button class="button button-sm" type="submit">{{ t('databases.add_sort') }}</button>
               </form>
-            </div>
-          </details>
+          {% endcall %}
         {% endif %}
       </div>
     </div>

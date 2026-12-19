@@ -12,7 +12,7 @@
 .db-view-tab { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
 .db-view-tab:hover, .db-view-tab.is-active { background: var(--surface-2); color: var(--text); }
 .db-toolbar .button { padding: var(--space-1) var(--space-2); }
-.db-toolbar-panel .menu { min-width: 16rem; display: grid; gap: var(--space-2); padding: var(--space-2); }
+.db-filter-menu, .db-sort-menu { min-width: 16rem; display: grid; gap: var(--space-2); padding: var(--space-2); }
 .db-toolbar-panel summary { list-style: none; }
 .db-toolbar-panel summary::-webkit-details-marker { display: none; }
 .db-filter-list, .db-sort-list { display: flex; flex-wrap: wrap; gap: var(--space-1); }

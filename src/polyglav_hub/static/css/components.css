@@ -780,3 +780,79 @@ textarea:focus {
   padding: 0.25rem 0.4rem;
   font-size: var(--text-sm);
 }
+
+.menu details.submenu {
+  position: relative;
+}
+
+.menu details.submenu > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: var(--space-2);
+  color: var(--text);
+  list-style: none;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu details.submenu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu details.submenu > summary:hover,
+.menu details.submenu[open] > summary {
+  background: var(--surface-2);
+}
+
+.submenu-chevron {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.submenu-menu {
+  position: absolute;
+  top: -4px;
+  right: calc(100% + 4px);
+  z-index: calc(var(--z-dropdown) + 1);
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-1);
+}
+
+.submenu-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-align: left;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.submenu-menu button:hover {
+  background: var(--surface-2);
+}
+
+.submenu-menu button .menu-check {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+}

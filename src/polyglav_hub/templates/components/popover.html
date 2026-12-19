@@ -1,0 +1,12 @@
+{% from "components/icons.html" import icon %}
+{% macro popover(aria_label, icon_name='', label='', trigger_class='icon-button', menu_class='', details_class='', align='end') -%}
+<details class="popover{% if details_class %} {{ details_class }}{% endif %}" data-popover>
+  <summary class="{{ trigger_class }}" aria-label="{{ aria_label }}" title="{{ aria_label }}">
+    {% if icon_name %}{{ icon(icon_name, 14 if label else 18) }}{% endif %}
+    {% if label %}<span>{{ label }}</span>{% endif %}
+  </summary>
+  <div class="menu popover-menu{% if align == 'end' %} popover-menu-end{% endif %}{% if menu_class %} {{ menu_class }}{% endif %}">
+    {{ caller() }}
+  </div>
+</details>
+{%- endmacro %}
