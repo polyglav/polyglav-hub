@@ -1,4 +1,5 @@
 {% from "components/icons.html" import icon %}
+{% from "components/card.html" import card %}
 <section class="db-landing" aria-label="{{ t('databases.title') }}">
   <div class="db-landing-header">
     <div>
@@ -10,16 +11,11 @@
     <a class="button button-primary" href="/a/{{ slug }}/databases">{{ t('databases.open') }}</a>
   </div>
   {% if databases %}
-    <div class="db-landing-grid">
+    <div class="card-grid">
       {% for database in databases %}
-        <a class="db-landing-card" href="/a/{{ slug }}/databases/{{ database['id'] }}">
-          <span class="kb-page-icon">{{ icon(database['icon'] or 'database', 20) }}</span>
-          <span class="db-landing-copy">
-            <strong>{{ database['title'] }}</strong>
-            {% if database['description'] %}<span class="muted">{{ database['description'] }}</span>{% endif %}
-            <span class="faint">{{ database['record_count'] }} {{ t('databases.records') }} · {{ database['attribute_count'] }} {{ t('databases.fields') }} · {{ database['view_count'] }} {{ t('databases.views') }}</span>
-          </span>
-        </a>
+        {% call card(database['icon'], database['title'], database['description'], href='/a/' ~ slug ~ '/databases/' ~ database['id']) %}
+          <div class="app-card-footer"><span>{{ database['record_count'] }} {{ t('databases.records') }} · {{ database['attribute_count'] }} {{ t('databases.fields') }} · {{ database['view_count'] }} {{ t('databases.views') }}</span></div>
+        {% endcall %}
       {% endfor %}
     </div>
   {% else %}

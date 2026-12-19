@@ -57,7 +57,7 @@ def test_pages_app_package_declares_navigation_and_renders_landing(app, client, 
     assert 'href="/a/pages/pages"' in html
     assert "Open pages" in html
     assert "No pages yet" in html
-    assert "kb-landing-card" not in html
+    assert "app-card-header" not in html
     created = client.post(
         f"/api/v1/apps/{app_row['id']}/pages",
         json={"title": "Landing <script>", "icon": "book"},
@@ -70,7 +70,7 @@ def test_pages_app_package_declares_navigation_and_renders_landing(app, client, 
     assert "Landing &lt;script&gt;" in populated_html
     assert "<script>" not in populated_html
     assert f'href="/a/pages/pages/{page_id}"' in populated_html
-    assert "kb-landing-card" in populated_html
+    assert "app-card-header" in populated_html
     assert "1 page in this app." in populated_html
     definition = app.extensions["extensions"].get_active_contribution("tools", "pages.get")
     assert definition is not None or owner["id"]

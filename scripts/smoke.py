@@ -941,7 +941,7 @@ def run_smoke() -> int:
             code, pages_landing_populated = raw_request(client, "GET", "/a/pages")
             if (
                 code != 200
-                or "kb-landing-card" not in pages_landing_populated
+                or "app-card-header" not in pages_landing_populated
                 or "Smoke product page" not in pages_landing_populated
             ):
                 raise RuntimeError(f"Pages app populated landing failed: {code}")
@@ -1109,7 +1109,7 @@ def run_smoke() -> int:
             code, db_landing_populated = raw_request(client, "GET", "/a/databases")
             if (
                 code != 200
-                or "db-landing-card" not in db_landing_populated
+                or "app-card-header" not in db_landing_populated
                 or "Smoke recipes" not in db_landing_populated
             ):
                 raise RuntimeError(f"Databases app populated landing failed: {code}")

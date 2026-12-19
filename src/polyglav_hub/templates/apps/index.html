@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
+{% from "components/card.html" import card %}
 {% block title %}{{ t('apps.title') }} - {{ t('app.name') }}{% endblock %}
 {% block breadcrumbs %}<span>{{ t('apps.title') }}</span>{% endblock %}
 {% block content %}
@@ -17,22 +18,15 @@
   <section class="apps-section">
     <h2 class="apps-section-title">{{ t('apps.your') }} <span class="faint">{{ apps|length }}</span></h2>
     {% if apps %}
-      <div class="apps-grid">
+      <div class="card-grid">
         {% for item in apps %}
-          <a class="app-card" href="/a/{{ item['slug'] }}">
-            <div class="app-card-top">
-              <span class="app-card-icon">{{ icon(item['icon'] or 'layers', 20) }}</span>
-            </div>
-            <div>
-              <h2>{{ item['name'] }}</h2>
-              <p>{{ item['description'] or t('apps.no_description') }}</p>
-            </div>
+          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, href='/a/' ~ item['slug']) %}
             <div class="app-card-footer">
               <span class="badge">{{ item['role'] }}</span>
-              <span>{{ item['package_name'] or item['definition_key'] }}</span>
               <span>{{ item['member_count'] }} {{ t('apps.members') }}</span>
             </div>
-          </a>
+          {% endcall %}
         {% endfor %}
       </div>
     {% else %}
@@ -46,40 +40,31 @@
   <section class="apps-section">
     <h2 class="apps-section-title">{{ t('apps.locked') }}</h2>
     {% if unavailable %}
-      <div class="apps-grid">
+      <div class="card-grid">
         {% for item in unavailable %}
-          <article class="app-card is-locked">
-            <div class="app-card-top">
-              <span class="app-card-icon">{{ icon('lock', 20) }}</span>
+          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, locked=True) %}
+            <div class="app-card-footer">
+              <span>{{ t('apps.open') if item['join_policy'] == 'open' else t('apps.invite_only') }}</span>
+            </div>
+            <div class="app-card-action">
               {% if item['join_policy'] == 'open' %}
-                <span class="badge">{{ t('apps.open') }}</span>
+                <form method="post" action="/apps/{{ item['id'] }}/join">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <button class="button" type="submit">{{ t('apps.join') }}</button>
+                </form>
+              {% elif item['id'] in pending_requests %}
+                <span class="badge">{{ t('apps.requested') }}</span>
               {% else %}
-                <span class="badge">{{ t('apps.invite_only') }}</span>
+                <form class="form" method="post" action="/apps/{{ item['id'] }}/request-access">
+                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                  <label for="message-{{ item['id'] }}">{{ t('apps.request_message') }}</label>
+                  <textarea class="input" id="message-{{ item['id'] }}" name="message" rows="2" maxlength="1000"></textarea>
+                  <button class="button" type="submit">{{ t('apps.request_access') }}</button>
+                </form>
               {% endif %}
             </div>
-            <div>
-              <h2>{{ item['name'] }}</h2>
-              <p>{{ item['description'] or t('apps.no_description') }}</p>
-            </div>
-            <div class="app-card-footer">
-              <span>{{ item['package_name'] or item['definition_key'] }}</span>
-            </div>
-            {% if item['join_policy'] == 'open' %}
-              <form method="post" action="/apps/{{ item['id'] }}/join">
-                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <button class="button" type="submit">{{ t('apps.join') }}</button>
-              </form>
-            {% elif item['id'] in pending_requests %}
-              <span class="badge">{{ t('apps.requested') }}</span>
-            {% else %}
-              <form class="form" method="post" action="/apps/{{ item['id'] }}/request-access">
-                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <label for="message-{{ item['id'] }}">{{ t('apps.request_message') }}</label>
-                <textarea class="input" id="message-{{ item['id'] }}" name="message" rows="2" maxlength="1000"></textarea>
-                <button class="button" type="submit">{{ t('apps.request_access') }}</button>
-              </form>
-            {% endif %}
-          </article>
+          {% endcall %}
         {% endfor %}
       </div>
     {% else %}
@@ -89,16 +74,18 @@
   {% if disabled_apps %}
     <section class="apps-section">
       <h2 class="apps-section-title">{{ t('apps.disabled') }}</h2>
-      <div class="apps-grid">
+      <div class="card-grid">
         {% for item in disabled_apps %}
-          <article class="app-card is-locked">
-            <div class="app-card-top"><span class="app-card-icon">{{ icon(item['icon'] or 'layers', 20) }}</span><span class="badge">{{ t('apps.disabled_badge') }}</span></div>
-            <div><h2>{{ item['name'] }}</h2><p>{{ item['description'] or t('apps.no_description') }}</p></div>
-            <form method="post" action="/apps/{{ item['id'] }}/enable">
-              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-              <button class="button" type="submit">{{ t('apps.enable') }}</button>
-            </form>
-          </article>
+          {% set tag = item['slug'] ~ ':v' ~ item['definition_version'] if item['definition_version'] else item['slug'] %}
+          {% call card(item['icon'], item['name'], item['description'] or t('apps.no_description'), tag=tag, locked=True) %}
+            <div class="app-card-footer"><span class="badge">{{ t('apps.disabled_badge') }}</span></div>
+            <div class="app-card-action">
+              <form method="post" action="/apps/{{ item['id'] }}/enable">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button class="button" type="submit">{{ t('apps.enable') }}</button>
+              </form>
+            </div>
+          {% endcall %}
         {% endfor %}
       </div>
     </section>

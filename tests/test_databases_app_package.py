@@ -51,7 +51,7 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert 'href="/a/databases/databases"' in html
     assert "Open databases" in html
     assert "No databases yet" in html
-    assert "db-landing-card" not in html
+    assert "app-card-header" not in html
     created = client.post(
         f"/api/v1/apps/{app_row['id']}/databases",
         json={"title": "Recipes <script>", "description": "Food"},
@@ -63,7 +63,7 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert "Recipes &lt;script&gt;" in populated
     assert "<script>" not in populated
     assert f'href="/a/databases/databases/{database_id}"' in populated
-    assert "db-landing-card" in populated
+    assert "app-card-header" in populated
     assert "1 database in this app." in populated
     index_html = client.get("/a/databases/databases").get_data(as_text=True)
     assert f"/a/databases/databases/{database_id}/delete" not in index_html

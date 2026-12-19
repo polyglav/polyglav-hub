@@ -1,0 +1,18 @@
+{% from "components/icons.html" import icon %}
+{% macro card(icon_name, title, description='', tag='', href='', locked=False) -%}
+  {% if href %}
+    <a class="app-card{% if locked %} is-locked{% endif %}" href="{{ href }}">
+  {% else %}
+    <article class="app-card{% if locked %} is-locked{% endif %}">
+  {% endif %}
+    <div class="app-card-header">
+      <span class="app-card-icon">{{ icon(icon_name or 'layers', 20) }}</span>
+      <h2>{{ title }}</h2>
+      {% if tag %}<span class="badge app-card-tag">{{ tag }}</span>{% endif %}
+    </div>
+    <div class="app-card-body">
+      {% if description %}<p>{{ description }}</p>{% endif %}
+      {% if caller is defined %}{{ caller() }}{% endif %}
+    </div>
+  {% if href %}</a>{% else %}</article>{% endif %}
+{%- endmacro %}

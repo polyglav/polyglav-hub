@@ -1,4 +1,5 @@
 {% from "components/icons.html" import icon %}
+{% from "components/card.html" import card %}
 <section class="kb-landing" aria-label="{{ t('pages.title') }}">
   <div class="kb-landing-header">
     <div>
@@ -10,16 +11,11 @@
     <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
   </div>
   {% if pages_list %}
-    <div class="kb-landing-grid">
+    <div class="card-grid">
       {% for page in pages_list %}
-        <a class="kb-landing-card" href="/a/{{ slug }}/pages/{{ page['id'] }}">
-          <span class="kb-page-icon">{{ icon(page['icon'] or 'note', 20) }}</span>
-          <span class="kb-landing-copy">
-            <strong>{{ page['title'] }}</strong>
-            <span class="muted">{{ t('pages.updated') }} {{ page['updated_at'] }}</span>
-            <span class="faint">{{ t('pages.nested') if page['parent_id'] else t('pages.top_level') }}</span>
-          </span>
-        </a>
+        {% call card(page['icon'], page['title'], t('pages.updated') ~ ' ' ~ page['updated_at'], href='/a/' ~ slug ~ '/pages/' ~ page['id']) %}
+          <div class="app-card-footer"><span>{{ t('pages.nested') if page['parent_id'] else t('pages.top_level') }}</span></div>
+        {% endcall %}
       {% endfor %}
     </div>
   {% else %}

@@ -463,10 +463,11 @@ textarea:focus {
   font-weight: 600;
 }
 
-.apps-grid {
+.card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: var(--space-4);
+  align-items: stretch;
 }
 
 .app-card {
@@ -474,6 +475,7 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  height: 100%;
   min-height: 164px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -489,27 +491,41 @@ textarea:focus {
   background: var(--surface-2);
 }
 
-.app-card-top {
+.app-card-header {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .app-card-icon {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
+  color: var(--muted);
 }
 
 .app-card h2 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.app-card-tag {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+
+.app-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .app-card p {
@@ -528,9 +544,25 @@ textarea:focus {
   font-size: var(--text-xs);
 }
 
+.app-card-action {
+  margin-top: auto;
+}
+
+.app-card-action form {
+  margin: 0;
+}
+
+.app-card-action .button {
+  width: 100%;
+}
+
 .app-card.is-locked {
   background: color-mix(in srgb, var(--surface-2) 65%, transparent);
   border-style: dashed;
+}
+
+.app-card.is-locked h2 {
+  color: var(--muted);
 }
 
 .access-state {
