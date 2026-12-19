@@ -1,5 +1,11 @@
 # Changelog
 
+Newest first. Each version groups code and behavior changes.
+
+## v0.10.0
+
+- Fixed pytest test package discovery.
+
 ## v0.9.0 - 2026-12-18
 
 - Added databases app smoke coverage.
@@ -48,6 +54,7 @@
 - Added Pages app page editor and autosave.
 - Added Pages app page tree and creation flow.
 - Added Pages app package navigation and landing.
+
 ## v0.6.0 - 2026-12-16
 
 - Added Blocks and Pages module smoke coverage.
@@ -65,7 +72,6 @@
 - Added Blocks module database migrations and services.
 - Added module template namespace loading.
 - Added bundled Blocks and Pages module distribution.
-Newest first. Each version groups code and behavior changes.
 
 ## v0.5.0 - 2026-12-14
 
