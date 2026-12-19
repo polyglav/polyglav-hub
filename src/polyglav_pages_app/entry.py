@@ -13,24 +13,18 @@ from polyglav_pages_app.web import build_tree, pages_app_web
 
 def _landing(context):
     app_data = context.get("app") or {}
-    from polyglav_hub.db import get_db
-
-    page_count = 0
-    if app_data.get("id"):
+    app_id = str(app_data.get("id") or "")
+    pages_list = []
+    if app_id:
         try:
-            page_count = int(
-                get_db().execute(
-                    "SELECT COUNT(*) FROM pages WHERE app_id = ? AND deleted_at IS NULL",
-                    (app_data["id"],),
-                ).fetchone()[0]
-            )
+            pages_list = pages.list_pages(get_db(), app_id)
         except Exception:  # noqa: BLE001 - landing remains usable if pages table is unavailable
-            page_count = 0
+            pages_list = []
     return Markup(
         render_template(
             "pages_app/landing.html",
             slug=str(app_data.get("slug") or ""),
-            page_count=page_count,
+            pages_list=pages_list,
         )
     )
 

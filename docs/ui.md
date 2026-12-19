@@ -214,7 +214,7 @@ The Blocks package supplies a reusable document-style editor macro, stylesheet, 
 The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
 
 
-The Pages app adds an icon-bearing nested sidebar tree using native expandable details, a compact page index with create, move, and confirmed subtree delete actions, and a page-centric workspace inside a bordered page card. Tree markup uses package templates and preserves escaping and keyboard-operable controls.
+The Pages app landing shows real pages as a card grid with icon, title, update time, and nesting state, with an empty state that opens the page tree. The Pages app adds an icon-bearing nested sidebar tree using native expandable details, a compact page index with create, move, and confirmed subtree delete actions, and a page-centric workspace inside a bordered page card. Tree markup uses package templates and preserves escaping and keyboard-operable controls.
 
 
 The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a paging menu for backlinks, history, settings, and page kinds, updated/version metadata, and a polite save-status live region. Title and icon edits update the page and coalesced snapshot through module APIs without reloading the document.

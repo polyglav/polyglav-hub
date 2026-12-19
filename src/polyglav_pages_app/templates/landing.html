@@ -1,11 +1,33 @@
-<div class="card stack kb-landing">
-  <div class="spread">
+{% from "components/icons.html" import icon %}
+<section class="kb-landing" aria-label="{{ t('pages.title') }}">
+  <div class="kb-landing-header">
     <div>
-      <h2>Pages</h2>
+      <h2>{{ t('pages.title') }}</h2>
       <p class="muted">
-        {% if page_count %}{{ page_count }} page{{ '' if page_count == 1 else 's' }} in this app.{% else %}No pages yet.{% endif %}
+        {% if pages_list|length == 1 %}{{ t('pages.count_one', count=1) }}{% else %}{{ t('pages.count_other', count=pages_list|length) }}{% endif %}
       </p>
     </div>
-    <a class="button button-primary" href="/a/{{ slug }}/pages">Open pages</a>
+    <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
   </div>
-</div>
+  {% if pages_list %}
+    <div class="kb-landing-grid">
+      {% for page in pages_list %}
+        <a class="kb-landing-card" href="/a/{{ slug }}/pages/{{ page['id'] }}">
+          <span class="kb-page-icon">{{ icon(page['icon'] or 'note', 20) }}</span>
+          <span class="kb-landing-copy">
+            <strong>{{ page['title'] }}</strong>
+            <span class="muted">{{ t('pages.updated') }} {{ page['updated_at'] }}</span>
+            <span class="faint">{{ t('pages.nested') if page['parent_id'] else t('pages.top_level') }}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="app-card-icon">{{ icon('note', 20) }}</span>
+      <h2>{{ t('pages.empty') }}</h2>
+      <p class="muted">{{ t('pages.empty_body') }}</p>
+      <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
+    </div>
+  {% endif %}
+</section>
