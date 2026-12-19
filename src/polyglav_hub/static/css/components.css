@@ -754,3 +754,29 @@ textarea:focus {
 .landing-toolbar .button {
   flex: none;
 }
+
+.inline-title-input {
+  flex: 1;
+  min-width: 12rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  padding: 0.2rem 0.35rem;
+  font: inherit;
+  font-size: var(--text-2xl);
+  font-weight: 650;
+  outline: none;
+}
+
+.inline-title-input:hover,
+.inline-title-input:focus-visible {
+  background: var(--surface-2);
+}
+
+.inline-title-icon {
+  width: auto;
+  max-width: 8.5rem;
+  padding: 0.25rem 0.4rem;
+  font-size: var(--text-sm);
+}

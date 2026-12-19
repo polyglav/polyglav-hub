@@ -283,6 +283,100 @@ function initRecordEditors() {
   }
 }
 
+function initDatabaseHeader(root) {
+  if (!root) return;
+  const titleInput = root.querySelector('[data-database-field="title"]');
+  const iconSelect = root.querySelector('[data-database-field="icon"]');
+  if (!titleInput && !iconSelect) return;
+  const appId = root.dataset.appId;
+  const databaseId = root.dataset.databaseId;
+  const csrf = root.dataset.csrf || "";
+  const slug = root.dataset.slug || "";
+  const status = root.querySelector("[data-database-status]");
+  const say = (message) => {
+    if (status) status.textContent = message;
+  };
+  if (titleInput) titleInput.dataset.previous = titleInput.value;
+  let saveChain = Promise.resolve();
+
+  async function saveField(field, value) {
+    if (field === "title" && !value.trim()) {
+      if (titleInput) titleInput.value = titleInput.dataset.previous || "";
+      say(t("databases.title_required"));
+      return;
+    }
+    if (field === "title" && value === (titleInput?.dataset.previous || "")) return;
+    say(t("databases.saving"));
+    saveChain = saveChain.then(async () => {
+      try {
+        const result = await dbRequest(
+          appId,
+          `/databases/${databaseId}`,
+          "PATCH",
+          { [field]: value },
+          csrf,
+        );
+        const database = result.data.database || {};
+        if (field === "title") {
+          const nextTitle = database.title || value;
+          if (titleInput) {
+            titleInput.value = nextTitle;
+            titleInput.dataset.previous = nextTitle;
+          }
+          const link = document.querySelector(
+            `.db-sidebar a[href="/a/${slug}/databases/${databaseId}"] span:last-child`,
+          );
+          if (link) link.textContent = nextTitle;
+          const crumbs = document.querySelector("#breadcrumbs");
+          if (crumbs) {
+            const parts = crumbs.querySelectorAll("span");
+            const last = parts[parts.length - 1];
+            if (last && !last.classList.contains("breadcrumb-sep")) last.textContent = nextTitle;
+          }
+          document.title = `${nextTitle} - ${root.dataset.appName || ""}`;
+        }
+        say(t("databases.saved"));
+      } catch (error) {
+        if (field === "title" && titleInput) {
+          titleInput.value = titleInput.dataset.previous || "";
+        }
+        say(error.message);
+      }
+    });
+    return saveChain;
+  }
+
+  if (titleInput) {
+    titleInput.addEventListener("blur", () => {
+      const value = titleInput.value.trim();
+      if (!value) {
+        titleInput.value = titleInput.dataset.previous || "";
+        say(t("databases.title_required"));
+        return;
+      }
+      saveField("title", value);
+    });
+    titleInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        titleInput.blur();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        titleInput.value = titleInput.dataset.previous || "";
+        titleInput.blur();
+      }
+    });
+  }
+  if (iconSelect) {
+    iconSelect.addEventListener("change", () => saveField("icon", iconSelect.value));
+  }
+  if (new URLSearchParams(window.location.search).has("new") && titleInput) {
+    titleInput.focus();
+    titleInput.select();
+  }
+}
+
 const appRoot = document.querySelector("[data-db-app]");
+initDatabaseHeader(appRoot);
 initViewControls(appRoot);
 initRecordEditors();

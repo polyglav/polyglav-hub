@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
+{% from "components/card.html" import card %}
 {% block title %}{{ t('databases.title') }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('databases.title') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
@@ -10,42 +11,37 @@
         <h1>{{ t('databases.title') }}</h1>
         <p>{{ t('databases.index_description') }}</p>
       </div>
+      {% if can_write %}
+        <div class="page-actions">
+          <form method="post" action="/a/{{ app['slug'] }}/databases">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('databases.new') }}</span></button>
+          </form>
+        </div>
+      {% endif %}
     </div>
-    {% if can_write %}
-      <section class="card stack" id="new-database">
-        <h2>{{ t('databases.new') }}</h2>
-        <form class="db-create-form" method="post" action="/a/{{ app['slug'] }}/databases">
-          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <div class="field"><label for="database-title">{{ t('databases.name') }}</label><input class="input" id="database-title" name="title" type="text" required maxlength="120"></div>
-          <div class="field"><label for="database-description">{{ t('databases.description') }}</label><input class="input" id="database-description" name="description" type="text" maxlength="1000"></div>
-          <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('databases.create') }}</span></button>
-        </form>
-      </section>
-    {% endif %}
     {% if databases %}
-      <div class="db-card-grid">
+      <div class="card-grid">
         {% for database in databases %}
-          <article class="card stack db-card">
-            <div class="spread">
-              <div class="row"><span class="kb-page-icon">{{ icon(database['icon'], 20) }}</span><h2><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a></h2></div>
-              <span class="badge">{{ database['record_count'] }} {{ t('databases.records') }}</span>
-            </div>
-            {% if database['description'] %}<p class="muted">{{ database['description'] }}</p>{% endif %}
-            <p class="faint">{{ database['attribute_count'] }} {{ t('databases.fields') }} · {{ database['view_count'] }} {{ t('databases.views') }}</p>
-            <div class="row">
-              <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ t('databases.open') }}</a>
-              {% if can_write %}
-                <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/design">{{ t('databases.fields_and_views') }}</a>
-              {% endif %}
-            </div>
-          </article>
+          {% call card(database['icon'], database['title'], database['description'], href='/a/' ~ app['slug'] ~ '/databases/' ~ database['id']) %}
+            <div class="app-card-footer"><span>{{ database['record_count'] }} {{ t('databases.records') }} · {{ database['attribute_count'] }} {{ t('databases.fields') }} · {{ database['view_count'] }} {{ t('databases.views') }}</span></div>
+            {% if can_write %}
+              <div class="app-card-action"><a class="button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/design">{{ t('databases.fields_and_views') }}</a></div>
+            {% endif %}
+          {% endcall %}
         {% endfor %}
       </div>
     {% else %}
       <div class="empty-state">
-        <span class="app-card-icon">{{ icon('database', 22) }}</span>
+        <span class="app-card-icon">{{ icon('database', 24) }}</span>
         <h2>{{ t('databases.empty') }}</h2>
         <p class="muted">{{ t('databases.empty_body') }}</p>
+        {% if can_write %}
+          <form method="post" action="/a/{{ app['slug'] }}/databases">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('databases.new') }}</span></button>
+          </form>
+        {% endif %}
       </div>
     {% endif %}
   </div>

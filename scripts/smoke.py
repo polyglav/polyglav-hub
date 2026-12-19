@@ -540,7 +540,7 @@ def run_smoke() -> int:
                     "confirm_password": "a long smoke password",
                 },
             )
-            if code != 200 or "Continue" not in registered_home:
+            if code != 200 or "Needs attention" not in registered_home:
                 raise RuntimeError(f"Web registration failed: {code}")
             web = Client(base_url)
             code, login_html = raw_request(web, "GET", "/login")
@@ -559,15 +559,13 @@ def run_smoke() -> int:
             )
             if (
                 code != 200
-                or "Continue" not in home_html
-                or "Smoke App" not in home_html
-                or "Notifications by app" not in home_html
-                or "Open comment threads" not in home_html
+                or "Needs attention" not in home_html
+                or "Open comments" not in home_html
             ):
                 raise RuntimeError(f"Web login or Home failed: {code}")
             if not (
                 home_html.index("data-theme-toggle")
-                < home_html.index('href="/search"')
+                < home_html.index('action="/search"')
                 < home_html.index("notification-popover")
             ):
                 raise RuntimeError("Web topbar actions are out of order")
@@ -920,7 +918,7 @@ def run_smoke() -> int:
                 raise RuntimeError(f"Pages app installation failed: {installed_pages}")
             pages_app_id = installed_pages[1]["data"]["app"]["id"]
             code, pages_landing = raw_request(client, "GET", "/a/pages")
-            if code != 200 or "Open pages" not in pages_landing or "No pages yet" not in pages_landing:
+            if code != 200 or "New page" not in pages_landing or "No pages yet" not in pages_landing:
                 raise RuntimeError(f"Pages app landing failed: {code}")
             code, pages_tree_html = raw_request(client, "GET", "/a/pages/pages")
             if code != 200 or "New page" not in pages_tree_html:
@@ -1089,10 +1087,14 @@ def run_smoke() -> int:
                 raise RuntimeError(f"Databases app installation failed: {installed_databases}")
             databases_app_id = installed_databases[1]["data"]["app"]["id"]
             code, db_landing = raw_request(client, "GET", "/a/databases")
-            if code != 200 or "Open databases" not in db_landing:
+            if code != 200 or "New database" not in db_landing:
                 raise RuntimeError(f"Databases app landing failed: {code}")
             code, db_index = raw_request(client, "GET", "/a/databases/databases")
-            if code != 200 or "No databases yet" not in db_index:
+            if (
+                code != 200
+                or "No databases yet" not in db_index
+                or 'id="database-title"' in db_index
+            ):
                 raise RuntimeError(f"Databases app index failed: {code}")
             code, db_created_page = raw_request(
                 client,
@@ -1104,7 +1106,11 @@ def run_smoke() -> int:
                     "description": "Smoke database",
                 },
             )
-            if code != 200 or "Smoke recipes" not in db_created_page:
+            if (
+                code != 200
+                or "Smoke recipes" not in db_created_page
+                or 'data-database-field="title"' not in db_created_page
+            ):
                 raise RuntimeError(f"Databases app database creation failed: {code}")
             code, db_landing_populated = raw_request(client, "GET", "/a/databases")
             if (

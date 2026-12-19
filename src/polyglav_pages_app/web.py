@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 from flask import Blueprint, abort, flash, redirect, render_template, request
+from polyglav_hub.i18n import t
 
 from polyglav_hub.auth import client_ip, current_user, user_agent
 from polyglav_hub.db import get_db, transaction
@@ -205,13 +206,14 @@ def create(slug: str):
     connection = get_db()
     app_data, membership = load_web_app(connection, slug, "content.write")
     parent_id = str(request.form.get("parent_id") or "").strip() or None
+    title = str(request.form.get("title") or "").strip() or t("pages.untitled")
     try:
         with transaction(connection):
             page = pages.create_page(
                 connection,
                 app_data["id"],
                 user["id"],
-                request.form.get("title"),
+                title,
                 parent_id=parent_id,
                 kind=str(request.form.get("kind") or "document"),
             )

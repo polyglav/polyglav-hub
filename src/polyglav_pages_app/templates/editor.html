@@ -14,7 +14,7 @@
       <header class="kb-page-header">
         <div class="kb-page-heading">
           <label class="sr-only" for="page-icon">{{ t('pages.icon') }}</label>
-          <select id="page-icon" class="input kb-page-icon-select" name="icon" data-page-field="icon"{% if not can_write %} disabled{% endif %}>
+          <select id="page-icon" class="input inline-title-icon" name="icon" data-page-field="icon"{% if not can_write %} disabled{% endif %}>
             {% for icon_name in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
               <option value="{{ icon_name }}"{% if page['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
             {% endfor %}
@@ -23,7 +23,7 @@
             {% endif %}
           </select>
           <label class="sr-only" for="page-title-inline">{{ t('pages.title_label') }}</label>
-          <input id="page-title-inline" class="kb-page-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}>
+          <input id="page-title-inline" class="inline-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
         </div>
         <div class="kb-page-header-actions">
           <span class="kb-page-meta"><span data-page-updated>{{ t('pages.updated') }} {{ page['updated_at'] }}</span> · <span data-page-version>{{ t('pages.version') }} {{ version }}</span></span>

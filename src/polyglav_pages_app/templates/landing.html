@@ -18,7 +18,14 @@
       <span class="app-card-icon">{{ icon('note', 20) }}</span>
       <h2>{{ t('pages.empty') }}</h2>
       <p class="muted">{{ t('pages.empty_body') }}</p>
-      <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
+      {% if can_write %}
+        <form method="post" action="/a/{{ slug }}/pages">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('pages.new') }}</span></button>
+        </form>
+      {% else %}
+        <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
+      {% endif %}
     </div>
   {% endif %}
 </section>

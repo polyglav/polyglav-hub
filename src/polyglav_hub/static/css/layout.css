@@ -204,6 +204,11 @@
   gap: var(--space-1);
 }
 
+.sidebar-section-actions form {
+  display: inline-flex;
+  margin: 0;
+}
+
 .sidebar-empty {
   color: var(--muted);
   font-size: var(--text-sm);

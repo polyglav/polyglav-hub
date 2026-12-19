@@ -49,8 +49,8 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     landing = client.get("/a/databases")
     assert landing.status_code == 200
     html = landing.get_data(as_text=True)
-    assert 'href="/a/databases/databases"' in html
-    assert "Open databases" in html
+    assert 'action="/a/databases/databases"' in html
+    assert "New database" in html
     assert "No databases yet" in html
     assert "app-card-header" not in html
     created = client.post(
@@ -83,3 +83,35 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert client.get("/a/databases/packages/databases-app/static/databases-app.css").status_code == 200
     assert client.get("/a/databases/packages/databases-app/static/databases-app.js").status_code == 200
     assert owner["id"]
+
+
+def test_databases_app_creates_untitled_database_and_edits_header_inline(
+    app, client, db, monkeypatch
+) -> None:
+    app_row, _owner, csrf = _setup(app, client, db, monkeypatch)
+    index_html = client.get("/a/databases/databases").get_data(as_text=True)
+    assert 'id="database-title"' not in index_html
+    assert "db-create-form" not in index_html
+    created = client.post(
+        "/a/databases/databases",
+        data={"_csrf": csrf},
+        follow_redirects=False,
+    )
+    assert created.status_code == 302
+    location = created.headers["Location"]
+    database_id = location.rsplit("/", 1)[-1]
+    page = client.get(location)
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "Untitled database" in html
+    assert 'data-database-field="title"' in html
+    assert 'data-database-field="icon"' in html
+    assert 'data-database-status' in html
+    assert 'class="inline-title-input"' in html
+    assert app_row["slug"] == "databases"
+    script = (
+        Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js"
+    ).read_text(encoding="utf-8")
+    for marker in ("initDatabaseHeader", "data-database-field", "databases.title_required"):
+        assert marker in script
+    assert database_id

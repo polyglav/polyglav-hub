@@ -13,12 +13,23 @@
   {% set can_moderate = membership['role'] in ['owner', 'admin'] %}
   {% set new_record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/new' if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&new=1' %}
   {% set has_overlay = selected_record or is_new %}
-  <div class="db-app" data-db-app data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-view-id="{{ active_view['id'] }}" data-csrf="{{ csrf_token() }}">
+  <div class="db-app" data-db-app data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-app-name="{{ app['name'] }}" data-slug="{{ app['slug'] }}" data-view-id="{{ active_view['id'] }}" data-csrf="{{ csrf_token() }}">
     <header class="db-header">
-      <div class="db-heading">
-        <span class="kb-page-icon">{{ icon(database['icon'], 24) }}</span>
-        <h1>{{ database['title'] }}</h1>
+      <div class="db-heading" data-database-header>
+        <label class="sr-only" for="database-icon">{{ t('databases.icon') }}</label>
+        <select id="database-icon" class="input inline-title-icon" data-database-field="icon"{% if not can_write %} disabled{% endif %}>
+          {% set icon_names = ['database', 'note', 'book', 'folder', 'star', 'task', 'idea', 'layers', 'grid'] %}
+          {% for icon_name in icon_names %}
+            <option value="{{ icon_name }}"{% if database['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
+          {% endfor %}
+          {% if database['icon'] not in icon_names %}
+            <option value="{{ database['icon'] }}" selected>{{ database['icon']|title }}</option>
+          {% endif %}
+        </select>
+        <label class="sr-only" for="database-title">{{ t('databases.name') }}</label>
+        <input id="database-title" class="inline-title-input" name="title" type="text" maxlength="120" value="{{ database['title'] }}" data-database-field="title"{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
         <span class="badge">{{ t('databases.database') }}</span>
+        <span class="muted db-header-status" data-database-status role="status" aria-live="polite"></span>
       </div>
       <div class="db-header-actions">
         {% if can_write %}

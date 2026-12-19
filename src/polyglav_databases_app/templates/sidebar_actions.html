@@ -1,2 +1,7 @@
 {% from "components/icons.html" import icon %}
-<a class="icon-button" href="/a/{{ slug }}/databases" aria-label="{{ t('databases.open') }}" title="{{ t('databases.open') }}">{{ icon('plus', 14) }}</a>
+{% if can_write %}
+  <form class="inline-form" method="post" action="/a/{{ slug }}/databases">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="icon-button" type="submit" aria-label="{{ t('databases.new') }}" title="{{ t('databases.new') }}">{{ icon('plus', 14) }}</button>
+  </form>
+{% endif %}

@@ -5,6 +5,7 @@ import datetime as dt
 from typing import Any
 
 from flask import Blueprint, abort, flash, redirect, render_template, request
+from polyglav_hub.i18n import t
 
 from polyglav_databases import queries, references, revisions, services, trash
 from polyglav_hub.auth import client_ip, current_user, user_agent
@@ -187,11 +188,12 @@ def create_database(slug: str):
     app_data, _membership = load_web_app(connection, slug, "content.write")
     try:
         with transaction(connection):
+            title = str(request.form.get("title") or "").strip() or t("databases.untitled")
             database = services.create_database(
                 connection,
                 app_data["id"],
                 user["id"],
-                request.form.get("title"),
+                title,
                 icon=request.form.get("icon") or "database",
                 description=request.form.get("description") or "",
             )

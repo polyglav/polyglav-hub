@@ -13,6 +13,10 @@ from polyglav_pages_app.web import build_tree, pages_app_web
 
 def _landing(context):
     app_data = context.get("app") or {}
+    membership = context.get("membership") or {}
+    from polyglav_hub.domain.permissions import can
+
+    can_write = can(str(membership.get("role") or ""), "content.write")
     app_id = str(app_data.get("id") or "")
     pages_list = []
     if app_id:
@@ -25,6 +29,7 @@ def _landing(context):
             "pages_app/landing.html",
             slug=str(app_data.get("slug") or ""),
             pages_list=pages_list,
+            can_write=can_write,
         )
     )
 
@@ -62,10 +67,14 @@ def _sidebar_actions(context):
     slug = str(context.get("slug") or "")
     if not slug:
         return ""
+    membership = context.get("membership") or {}
+    from polyglav_hub.domain.permissions import can
+
     return Markup(
         render_template(
             "pages_app/sidebar_actions.html",
             slug=slug,
+            can_write=can(str(membership.get("role") or ""), "content.write"),
         )
     )
 
