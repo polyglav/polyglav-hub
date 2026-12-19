@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
 {% block title %}{{ t('databases.history') }} - {{ record['title'] }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}">{{ record['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('databases.history') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}

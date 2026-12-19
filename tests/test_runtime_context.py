@@ -171,6 +171,10 @@ def test_slot_and_component_registries_escape_and_cleanup() -> None:
     assert [item["key"] for item in providers] == ["alpha.nav", "beta.nav"]
     rendered = registry.render_slot("app_nav", {"label": "<unsafe>"})
     assert rendered == Markup("<span>Alpha</span>&lt;b&gt;&lt;unsafe&gt;&lt;/b&gt;")
+    assert registry.render_slot(
+        "app_nav", {"label": "<unsafe>"}, package_keys={"beta"}
+    ) == Markup("&lt;b&gt;&lt;unsafe&gt;&lt;/b&gt;")
+    assert registry.render_slot("app_nav", {"label": "x"}, package_keys=set()) == Markup("")
     assert registry.render_component("block_editor", {"title": "Page"}) == Markup(
         "<div>Page</div>"
     )

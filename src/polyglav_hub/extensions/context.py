@@ -153,11 +153,18 @@ class ExtensionRegistry:
     def slot_providers(self, name: str) -> list[dict[str, Any]]:
         return list(self.slots.get(name, []))
 
-    def render_slot(self, name: str, context: Mapping[str, Any] | None = None) -> Markup:
+    def render_slot(
+        self,
+        name: str,
+        context: Mapping[str, Any] | None = None,
+        *,
+        package_keys: set[str] | None = None,
+    ) -> Markup:
         rendered = [
             self._render_provider(entry["provider"], dict(context or {}))
             for entry in self.slots.get(name, [])
             if self.is_package_active(entry["package_key"])
+            and (package_keys is None or entry["package_key"] in package_keys)
         ]
         return Markup("").join(rendered)
 

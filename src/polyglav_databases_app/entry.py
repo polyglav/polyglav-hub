@@ -58,8 +58,18 @@ def _sidebar(context):
     )
 
 
+def _head(context):
+    slug = str(context.get("slug") or "")
+    if not slug:
+        return ""
+    return Markup(
+        f'<link rel="stylesheet" href="/a/{slug}/packages/databases-app/static/databases-app.css">'
+    )
+
+
 def register(context) -> None:
     context.add_blueprint(databases_app_web)
     context.add_template_namespace("databases_app", Path(__file__).parent / "templates")
     context.add_slot("app_landing", _landing, key="databases-app.landing")
     context.add_slot("app_sidebar", _sidebar, key="databases-app.sidebar")
+    context.add_slot("app_head", _head, key="databases-app.head")

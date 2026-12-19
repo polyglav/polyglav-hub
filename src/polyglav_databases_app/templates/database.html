@@ -3,7 +3,6 @@
 {% from "databases_app/_macros.html" import render_value, record_editor %}
 {% from "components/comments_panel.html" import comments_panel %}
 {% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.css">{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block scripts %}

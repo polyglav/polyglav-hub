@@ -101,7 +101,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 ### App Landing And Sidebar
 
-- Each app definition supplies a landing route and sidebar content through UI slots. Hub chrome stays consistent.
+- Each app definition supplies a landing route, sidebar content, and package styles through UI slots. Slot providers render only for packages in the active app dependency closure; hub chrome stays consistent.
 - App navigation items use icon and label with an active state on the matching route.
 - App overflow menus and settings links are app-specific.
 - Reusable editing surfaces such as block drag-and-drop come from module UI components and are composed by product apps.

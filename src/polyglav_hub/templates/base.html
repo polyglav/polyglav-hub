@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   {% block head %}{% endblock %}
+  {{ extension_slot('app_head', {'slug': app['slug']}) if app else '' }}
   <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
 </head>
 <body>

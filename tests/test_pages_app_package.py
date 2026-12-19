@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import polyglav_blocks
+import polyglav_databases
+import polyglav_databases_app
 import polyglav_pages
 import polyglav_pages_app
 from polyglav_hub.db import transaction
@@ -74,3 +76,49 @@ def test_pages_app_package_declares_navigation_and_renders_landing(app, client, 
     assert "1 page in this app." in populated_html
     definition = app.extensions["extensions"].get_active_contribution("tools", "pages.get")
     assert definition is not None or owner["id"]
+
+
+def test_app_slots_are_scoped_to_each_app_dependency_closure(
+    app, client, db, monkeypatch
+) -> None:
+    monkeypatch.setattr(discovery.importlib.metadata, "entry_points", lambda **kwargs: [])
+    result = sync_catalog(
+        db,
+        [
+            str(FIXTURE_PACKAGES),
+            str(Path(polyglav_blocks.__file__).parent),
+            str(Path(polyglav_pages.__file__).parent),
+            str(Path(polyglav_pages_app.__file__).parent),
+            str(Path(polyglav_databases.__file__).parent),
+            str(Path(polyglav_databases_app.__file__).parent),
+        ],
+        kernel_version="0.9.0",
+    )
+    assert result["errors"] == []
+    with app.app_context():
+        load_extensions(app)
+    csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
+    owner = client.post(
+        "/api/v1/auth/register",
+        json={"email": "owner@example.com", "password": "a long password", "display_name": "Owner"},
+        headers={"X-CSRF-Token": csrf},
+    ).get_json()["data"]["user"]
+    with transaction(db):
+        install_from_catalog(db, owner["id"], "pages")
+        install_from_catalog(db, owner["id"], "databases")
+
+    pages_html = client.get("/a/pages").get_data(as_text=True)
+    assert "/a/pages/packages/pages-app/static/pages-app.css" in pages_html
+    assert "/a/databases/packages/databases-app/static/databases-app.css" not in pages_html
+    assert "No pages yet" in pages_html
+    assert "No databases yet" not in pages_html
+    assert "New database" not in pages_html
+    tree_html = client.get("/a/pages/pages").get_data(as_text=True)
+    assert "/a/pages/packages/pages-app/static/pages-app.css" in tree_html
+    assert "No databases yet" not in tree_html
+
+    databases_html = client.get("/a/databases").get_data(as_text=True)
+    assert "/a/databases/packages/databases-app/static/databases-app.css" in databases_html
+    assert "/a/pages/packages/pages-app/static/pages-app.css" not in databases_html
+    assert "No databases yet" in databases_html
+    assert "No pages yet" not in databases_html

@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from flask import Flask
+from flask import Flask, g
 from jinja2 import ChoiceLoader
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -151,16 +151,32 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
         lambda package_key: package_is_active(get_db(), package_key)
     )
 
+    def slot_package_keys(app_data: dict[str, Any] | None) -> set[str] | None:
+        if not app_data or not app_data.get("id"):
+            return None
+        app_id = str(app_data["id"])
+        cached = getattr(g, "_extension_slot_packages", None)
+        if isinstance(cached, tuple) and cached[0] == app_id:
+            return cached[1]
+        from .extensions.dependencies import app_package_keys
+
+        keys = app_package_keys(get_db(), app_id)
+        g._extension_slot_packages = (app_id, keys)
+        return keys
+
     def extension_slot(name: str, extra: dict[str, Any] | None = None):
+        app_data = current_app_instance()
         context = {
-            "app": current_app_instance(),
+            "app": app_data,
             "membership": current_membership(),
             "user": current_user(),
             "route": {},
         }
         if extra:
             context.update(extra)
-        return app.extensions["extensions"].render_slot(name, context)
+        return app.extensions["extensions"].render_slot(
+            name, context, package_keys=slot_package_keys(app_data)
+        )
 
     def extension_component(name: str, extra: dict[str, Any] | None = None):
         context = {

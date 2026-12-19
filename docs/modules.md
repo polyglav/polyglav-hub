@@ -187,7 +187,7 @@ Package static assets live only under the package root `static` directory. `/pac
 
 Modules and apps contribute server-rendered Jinja templates, plain CSS using the design tokens, and small ES modules. No build step or CDN assets are allowed.
 
-- Shell placement: the hub owns the top-level layout, sidebar header, topbar, user menu, and assistant surfaces. Apps supply sidebar navigation, sidebar content, and page bodies through slots.
+- Shell placement: the hub owns the top-level layout, sidebar header, topbar, user menu, and assistant surfaces. Apps supply sidebar navigation, sidebar content, page bodies, and package stylesheets through slots scoped to packages in the active app dependency closure.
 - App sidebar: app navigation and app sidebar content show only app-specific items. Hub-level actions remain in the shell header and user menu.
 - Hub-level pages hide app switching and keep app context empty.
 - Reusable UI belongs to modules. The Blocks module provides the drag-and-drop editor and block controls. Apps compose those components and do not implement duplicate editors.

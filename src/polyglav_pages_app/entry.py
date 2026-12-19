@@ -58,8 +58,18 @@ def _sidebar(context):
     )
 
 
+def _head(context):
+    slug = str(context.get("slug") or "")
+    if not slug:
+        return ""
+    return Markup(
+        f'<link rel="stylesheet" href="/a/{slug}/packages/pages-app/static/pages-app.css">'
+    )
+
+
 def register(context) -> None:
     context.add_blueprint(pages_app_web)
     context.add_template_namespace("pages_app", Path(__file__).parent / "templates")
     context.add_slot("app_landing", _landing, key="pages-app.landing")
     context.add_slot("app_sidebar", _sidebar, key="pages-app.sidebar")
+    context.add_slot("app_head", _head, key="pages-app.head")
