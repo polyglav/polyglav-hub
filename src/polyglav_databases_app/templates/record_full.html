@@ -3,7 +3,7 @@
 {% from "databases_app/_macros.html" import record_editor %}
 {% from "components/comments_panel.html" import comments_panel %}
 {% block title %}{{ record['title'] if record else t('databases.new_record') }} - {{ database['title'] }}{% endblock %}
-{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ record['title'] if record else t('databases.new_record') }}</span>{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ record['title'] if record else t('databases.new_record') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
   {% set can_moderate = membership['role'] in ['owner', 'admin'] %}

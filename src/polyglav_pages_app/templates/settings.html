@@ -2,7 +2,7 @@
 {% from "components/icons.html" import icon %}
 {% from "components/icon_picker.html" import icon_picker %}
 {% block title %}{{ t('pages.settings') }} - {{ page['title'] }}{% endblock %}
-{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.settings') }}</span>{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.settings') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
   <div class="kb-main">

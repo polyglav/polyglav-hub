@@ -66,8 +66,7 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert f'href="/a/databases/databases/{database_id}"' in populated
     assert "app-card-header" in populated
     assert "1 database in this app." in populated
-    index_html = client.get("/a/databases/databases").get_data(as_text=True)
-    assert f"/a/databases/databases/{database_id}/delete" not in index_html
+    assert client.get("/a/databases/databases").status_code == 405
     detail_html = client.get(f"/a/databases/databases/{database_id}").get_data(as_text=True)
     assert "Archive database" in detail_html
     assert f"/a/databases/databases/{database_id}/delete" in detail_html
@@ -89,9 +88,9 @@ def test_databases_app_creates_untitled_database_and_edits_header_inline(
     app, client, db, monkeypatch
 ) -> None:
     app_row, _owner, csrf = _setup(app, client, db, monkeypatch)
-    index_html = client.get("/a/databases/databases").get_data(as_text=True)
-    assert 'id="database-title"' not in index_html
-    assert "db-create-form" not in index_html
+    landing_html = client.get("/a/databases").get_data(as_text=True)
+    assert 'id="database-title"' not in landing_html
+    assert "db-create-form" not in landing_html
     created = client.post(
         "/a/databases/databases",
         data={"_csrf": csrf},

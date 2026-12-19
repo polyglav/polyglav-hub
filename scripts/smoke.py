@@ -920,16 +920,15 @@ def run_smoke() -> int:
             code, pages_landing = raw_request(client, "GET", "/a/pages")
             if code != 200 or "New page" not in pages_landing or "No pages yet" not in pages_landing:
                 raise RuntimeError(f"Pages app landing failed: {code}")
-            code, pages_tree_html = raw_request(client, "GET", "/a/pages/pages")
-            if code != 200 or "New page" not in pages_tree_html:
-                raise RuntimeError(f"Pages app tree screen failed: {code}")
-            tree_csrf = form_csrf(pages_tree_html)
+            code, pages_removed = raw_request(client, "GET", "/a/pages/pages")
+            if code != 405:
+                raise RuntimeError(f"Pages duplicate index should be removed: {code}")
             code, created_page_html = raw_request(
                 client,
                 "POST",
                 "/a/pages/pages",
                 {
-                    "_csrf": tree_csrf,
+                    "_csrf": form_csrf(pages_landing),
                     "title": "Smoke product page",
                     "parent_id": "",
                 },
@@ -1075,9 +1074,9 @@ def run_smoke() -> int:
             )
             if imported_product_pages[0] != 200 or len(imported_product_pages[1]["data"]["pages"]) != 2:
                 raise RuntimeError(f"Imported Pages app data missing: {imported_product_pages}")
-            code, imported_tree = raw_request(client, "GET", "/a/pages/pages")
-            if code != 200 or "Smoke product page" not in imported_tree:
-                raise RuntimeError(f"Imported Pages app web tree failed: {code}")
+            code, imported_landing = raw_request(client, "GET", "/a/pages")
+            if code != 200 or "Smoke product page" not in imported_landing:
+                raise RuntimeError(f"Imported Pages app landing failed: {code}")
             print("PASS Pages app screens, comments, history, archive, and uninstall")
 
             installed_databases = client.post(
@@ -1090,18 +1089,14 @@ def run_smoke() -> int:
             if code != 200 or "New database" not in db_landing:
                 raise RuntimeError(f"Databases app landing failed: {code}")
             code, db_index = raw_request(client, "GET", "/a/databases/databases")
-            if (
-                code != 200
-                or "No databases yet" not in db_index
-                or 'id="database-title"' in db_index
-            ):
-                raise RuntimeError(f"Databases app index failed: {code}")
+            if code != 405:
+                raise RuntimeError(f"Databases duplicate index should be removed: {code}")
             code, db_created_page = raw_request(
                 client,
                 "POST",
                 "/a/databases/databases",
                 {
-                    "_csrf": form_csrf(db_index),
+                    "_csrf": form_csrf(db_landing),
                     "title": "Smoke recipes",
                     "description": "Smoke database",
                 },

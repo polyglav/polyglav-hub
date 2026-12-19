@@ -163,20 +163,6 @@ def _board_context(
     return {"groups": groups}
 
 
-@databases_app_web.get("/a/<slug>/databases")
-@web_login_required
-def index(slug: str):
-    user = current_user()
-    assert user is not None
-    connection = get_db()
-    app_data, membership = load_web_app(connection, slug, "app.read")
-    return render_template(
-        "databases_app/index.html",
-        app=app_data,
-        membership=membership,
-        databases=services.list_databases(connection, app_data["id"]),
-        can_write=can(str(membership["role"]), "content.write"),
-    )
 
 
 @databases_app_web.post("/a/<slug>/databases")
@@ -207,7 +193,7 @@ def create_database(slug: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect(f"/a/{slug}/databases")
+        return redirect(f"/a/{slug}")
     return redirect(f"/a/{slug}/databases/{database['id']}")
 
 
@@ -233,7 +219,7 @@ def delete_database(slug: str, database_id: str):
         flash(error.message, "error")
     else:
         flash("Database moved to Trash.", "success")
-    return redirect(f"/a/{slug}/databases")
+    return redirect(f"/a/{slug}")
 
 
 def _record_page_context(

@@ -98,21 +98,6 @@ def _audit(connection, user_id: str, action: str, entity_id: str, app_id: str, d
     )
 
 
-@pages_app_web.get("/a/<slug>/pages")
-@web_login_required
-def tree(slug: str):
-    connection = get_db()
-    app_data, membership = load_web_app(connection, slug, "app.read")
-    pages_list = pages.list_pages(connection, app_data["id"])
-    return render_template(
-        "pages_app/tree.html",
-        app=app_data,
-        membership=membership,
-        pages=pages_list,
-        nodes=build_tree(pages_list),
-        selected_parent=str(request.args.get("parent") or ""),
-        can_write=can(str(membership["role"]), "content.write"),
-    )
 
 
 def mention_users(connection, app_id: str) -> list[dict[str, Any]]:
@@ -220,7 +205,7 @@ def create(slug: str):
             _audit(connection, user["id"], "page.created", page["id"], app_data["id"])
     except ApiError as error:
         flash(error.message, "error")
-        return redirect(f"/a/{slug}/pages")
+        return redirect(f"/a/{slug}")
     return redirect(f"/a/{slug}/pages/{page['id']}")
 
 
@@ -257,7 +242,7 @@ def move(slug: str, page_id: str):
                 )
     except ApiError as error:
         flash(error.message, "error")
-    return redirect(f"/a/{slug}/pages")
+    return redirect(f"/a/{slug}")
 
 
 @pages_app_web.post("/a/<slug>/pages/<page_id>/delete")
@@ -280,7 +265,7 @@ def delete(slug: str, page_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-    return redirect(f"/a/{slug}/pages")
+    return redirect(f"/a/{slug}")
 
 
 @pages_app_web.get("/a/<slug>/pages/<page_id>/backlinks")

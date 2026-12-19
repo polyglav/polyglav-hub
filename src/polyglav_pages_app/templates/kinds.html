@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t('pages.kinds') }} - {{ app['name'] }}{% endblock %}
-{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.kinds') }}</span>{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.kinds') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
   <div class="page-header"><div class="page-header-copy"><h1>{{ t('pages.kinds') }}</h1><p>{{ t('pages.kinds_description') }}</p></div></div>

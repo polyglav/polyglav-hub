@@ -4,7 +4,6 @@
   {% if pages_list %}
     <div class="landing-toolbar">
       <span class="muted">{% if pages_list|length == 1 %}{{ t('pages.count_one', count=1) }}{% else %}{{ t('pages.count_other', count=pages_list|length) }}{% endif %}</span>
-      <a class="button button-sm" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
     </div>
     <div class="card-grid">
       {% for page in pages_list %}
@@ -23,8 +22,6 @@
           <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
           <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('pages.new') }}</span></button>
         </form>
-      {% else %}
-        <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
       {% endif %}
     </div>
   {% endif %}

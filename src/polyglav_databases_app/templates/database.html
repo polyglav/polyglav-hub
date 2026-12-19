@@ -5,7 +5,7 @@
 {% from "components/popover.html" import popover %}
 {% from "components/icon_picker.html" import icon_picker %}
 {% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
-{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block scripts %}
   <script type="module" src="/a/{{ app['slug'] }}/packages/databases-app/static/databases-app.js"></script>

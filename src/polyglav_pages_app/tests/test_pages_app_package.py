@@ -120,9 +120,7 @@ def test_app_slots_are_scoped_to_each_app_dependency_closure(
     assert "No pages yet" in pages_html
     assert "No databases yet" not in pages_html
     assert "New database" not in pages_html
-    tree_html = client.get("/a/pages/pages").get_data(as_text=True)
-    assert "/a/pages/packages/pages-app/static/pages-app.css" in tree_html
-    assert "No databases yet" not in tree_html
+    assert client.get("/a/pages/pages").status_code == 405
 
     databases_html = client.get("/a/databases").get_data(as_text=True)
     assert "/a/databases/packages/databases-app/static/databases-app.css" in databases_html
@@ -135,9 +133,9 @@ def test_pages_app_creates_untitled_page_directly_and_opens_editor(
     app, client, db, monkeypatch
 ) -> None:
     app_row, _owner, csrf = _setup(app, client, db, monkeypatch)
-    tree = client.get("/a/pages/pages").get_data(as_text=True)
-    assert 'id="new-title"' not in tree
-    assert "kb-create" not in tree
+    landing = client.get("/a/pages").get_data(as_text=True)
+    assert 'id="new-title"' not in landing
+    assert 'action="/a/pages/pages"' in landing
     created = client.post(
         "/a/pages/pages",
         data={"_csrf": csrf},

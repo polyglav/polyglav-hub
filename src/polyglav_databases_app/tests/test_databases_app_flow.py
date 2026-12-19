@@ -47,14 +47,15 @@ def _setup(app, client, db, monkeypatch):
 
 def test_databases_app_index_creation_views_record_modes_and_designer(app, client, db, monkeypatch) -> None:
     app_row, owner, csrf = _setup(app, client, db, monkeypatch)
-    index_page = client.get("/a/databases/databases")
-    assert index_page.status_code == 200
-    index_html = index_page.get_data(as_text=True)
-    assert "No databases yet" in index_html
-    assert "/a/databases/packages/databases-app/static/databases-app.css" in index_html
+    landing = client.get("/a/databases")
+    assert landing.status_code == 200
+    landing_html = landing.get_data(as_text=True)
+    assert "No databases yet" in landing_html
+    assert "/a/databases/packages/databases-app/static/databases-app.css" in landing_html
+    assert client.get("/a/databases/databases").status_code == 405
     created = client.post(
         "/a/databases/databases",
-        data={"_csrf": _csrf(index_html), "title": "Recipes", "description": "Food"},
+        data={"_csrf": _csrf(landing_html), "title": "Recipes", "description": "Food"},
         follow_redirects=False,
     )
     assert created.status_code == 302

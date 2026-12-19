@@ -48,11 +48,12 @@ def _setup(app, client, db, monkeypatch):
 
 def test_pages_app_tree_create_nest_move_and_delete(app, client, db, monkeypatch) -> None:
     _setup(app, client, db, monkeypatch)
-    tree_page = client.get("/a/pages/pages")
-    assert tree_page.status_code == 200
-    html = tree_page.get_data(as_text=True)
+    landing = client.get("/a/pages")
+    assert landing.status_code == 200
+    html = landing.get_data(as_text=True)
     assert "No pages yet" in html
     csrf = _csrf(html)
+    assert client.get("/a/pages/pages").status_code == 405
     created = client.post(
         "/a/pages/pages",
         data={"_csrf": csrf, "title": "Root <script>", "parent_id": ""},
@@ -67,22 +68,21 @@ def test_pages_app_tree_create_nest_move_and_delete(app, client, db, monkeypatch
         follow_redirects=False,
     )
     child_id = created_child.headers["Location"].rsplit("/", 1)[-1]
-    listed = client.get("/a/pages/pages")
+    listed = client.get("/a/pages")
     text = listed.get_data(as_text=True)
     assert "Root &lt;script&gt;" in text
     assert "<script>" not in text
     assert "/a/pages/pages/" + child_id in text
-    assert "data-kb-node" in text
     assert "Child" in text
     moved = client.post(
         f"/a/pages/pages/{child_id}/move",
-        data={"_csrf": _csrf(text), "direction": "up"},
+        data={"_csrf": csrf, "direction": "up"},
         follow_redirects=True,
     )
     assert moved.status_code == 200
     deleted = client.post(
         f"/a/pages/pages/{child_id}/delete",
-        data={"_csrf": _csrf(text)},
+        data={"_csrf": csrf},
         follow_redirects=True,
     )
     assert deleted.status_code == 200

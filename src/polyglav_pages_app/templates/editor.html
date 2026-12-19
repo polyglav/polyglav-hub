@@ -7,7 +7,7 @@
 {% block head %}
   <link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">
 {% endblock %}
-{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ page['title'] }}</span>{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ page['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
   <div class="kb-main pages-editor" data-page-editor data-app-id="{{ app['id'] }}" data-page-id="{{ page['id'] }}" data-api-app="{{ app['id'] }}" data-csrf="{{ csrf_token() }}" data-blocks-editor-url="/a/{{ app['slug'] }}/packages/blocks/static/blocks-editor.js">
