@@ -856,3 +856,40 @@ textarea:focus {
   height: 14px;
   margin-left: auto;
 }
+
+.icon-picker {
+  display: inline-flex;
+}
+
+.icon-picker-trigger {
+  border: 1px solid transparent;
+}
+
+.icon-picker-menu {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  min-width: 190px;
+  padding: var(--space-2);
+}
+
+.icon-picker-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-picker-option:hover,
+.icon-picker-option:focus-visible,
+.icon-picker-option.is-selected {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+}

@@ -106,6 +106,9 @@ def test_databases_app_creates_untitled_database_and_edits_header_inline(
     assert "Untitled database" in html
     assert 'data-database-field="title"' in html
     assert 'data-database-field="icon"' in html
+    assert "data-icon-picker" in html
+    assert "data-icon-choice" in html
+    assert '<select id="database-icon"' not in html
     assert 'data-database-status' in html
     assert 'class="inline-title-input"' in html
     assert app_row["slug"] == "databases"

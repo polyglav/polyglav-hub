@@ -168,6 +168,8 @@ These surfaces arrive with the chat and assistant module.
 
 ## Shared Components
 
+- Icon selectors use a reusable popup icon picker with a trigger, icon grid, selected state, hidden form field, outside-click close, and keyboard focus return.
+
 - Buttons: default, primary, ghost, danger, small, disabled, and icon-only.
 - Form controls: text, email, password, search, select, textarea, checkbox, radio, file, field label, hint, and error text.
 - Cards, widgets, list items, tables, badges, avatars, tabs, toolbars, search tabs, and code spans.

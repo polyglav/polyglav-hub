@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
+{% from "components/icon_picker.html" import icon_picker %}
 {% block title %}{{ t('pages.settings') }} - {{ page['title'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('pages.settings') }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
@@ -18,15 +19,8 @@
             <input class="input" id="settings-title" name="title" type="text" required maxlength="200" value="{{ page['title'] }}">
           </div>
           <div class="field">
-            <label for="settings-icon">{{ t('pages.icon') }}</label>
-            <select class="input" id="settings-icon" name="icon">
-              {% for icon_name in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
-                <option value="{{ icon_name }}"{% if page['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
-              {% endfor %}
-              {% if page['icon'] not in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
-                <option value="{{ page['icon'] }}" selected>{{ page['icon']|title }}</option>
-              {% endif %}
-            </select>
+            <span>{{ t('pages.icon') }}</span>
+            {{ icon_picker('icon', page['icon'], t('pages.icon'), '', 'settings-icon', not can_write) }}
           </div>
           <div class="field">
             <label for="settings-parent">{{ t('pages.parent') }}</label>

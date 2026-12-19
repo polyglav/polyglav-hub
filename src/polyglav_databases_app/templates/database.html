@@ -3,6 +3,7 @@
 {% from "databases_app/_macros.html" import render_value, record_editor %}
 {% from "components/comments_panel.html" import comments_panel %}
 {% from "components/popover.html" import popover %}
+{% from "components/icon_picker.html" import icon_picker %}
 {% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
@@ -17,16 +18,7 @@
   <div class="db-app" data-db-app data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-app-name="{{ app['name'] }}" data-slug="{{ app['slug'] }}" data-view-id="{{ active_view['id'] }}" data-csrf="{{ csrf_token() }}">
     <header class="db-header">
       <div class="db-heading" data-database-header>
-        <label class="sr-only" for="database-icon">{{ t('databases.icon') }}</label>
-        <select id="database-icon" class="input inline-title-icon" data-database-field="icon"{% if not can_write %} disabled{% endif %}>
-          {% set icon_names = ['database', 'note', 'book', 'folder', 'star', 'task', 'idea', 'layers', 'grid'] %}
-          {% for icon_name in icon_names %}
-            <option value="{{ icon_name }}"{% if database['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
-          {% endfor %}
-          {% if database['icon'] not in icon_names %}
-            <option value="{{ database['icon'] }}" selected>{{ database['icon']|title }}</option>
-          {% endif %}
-        </select>
+        {{ icon_picker('icon', database['icon'], t('databases.icon'), 'data-database-field', 'database-icon', not can_write) }}
         <label class="sr-only" for="database-title">{{ t('databases.name') }}</label>
         <input id="database-title" class="inline-title-input" name="title" type="text" maxlength="120" value="{{ database['title'] }}" data-database-field="title"{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
         <span class="badge">{{ t('databases.database') }}</span>

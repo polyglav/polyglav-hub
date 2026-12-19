@@ -1,0 +1,15 @@
+{% from "components/icons.html" import icon %}
+{% macro icon_picker(field, value, label, data_attr='', input_id='', disabled=False) -%}
+{% set icon_names = ['note', 'book', 'folder', 'star', 'task', 'idea', 'database', 'layers', 'grid'] %}
+<div class="icon-picker" data-icon-picker>
+  <input type="hidden" name="{{ field }}" value="{{ value }}" data-icon-picker-input{% if data_attr %} {{ data_attr }}="{{ field }}"{% endif %}{% if input_id %} id="{{ input_id }}"{% endif %}{% if disabled %} disabled{% endif %}>
+  <details class="popover" data-popover>
+    <summary class="icon-button icon-picker-trigger" aria-label="{{ label }}" title="{{ label }}">{{ icon(value or 'note', 18) }}</summary>
+    <div class="menu popover-menu icon-picker-menu" role="listbox" aria-label="{{ label }}">
+      {% for icon_name in icon_names %}
+        <button type="button" class="icon-picker-option{% if icon_name == value %} is-selected{% endif %}" role="option" data-icon-choice="{{ icon_name }}" aria-selected="{{ 'true' if icon_name == value else 'false' }}" aria-label="{{ icon_name|title }}" title="{{ icon_name|title }}">{{ icon(icon_name, 18) }}</button>
+      {% endfor %}
+    </div>
+  </details>
+</div>
+{%- endmacro %}

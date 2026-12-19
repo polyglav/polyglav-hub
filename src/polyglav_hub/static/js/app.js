@@ -25,6 +25,27 @@ function closeDialogs() {
 }
 
 document.addEventListener("click", (event) => {
+  const option = event.target.closest("[data-icon-choice]");
+  if (!option) return;
+  const picker = option.closest("[data-icon-picker]");
+  const input = picker?.querySelector("[data-icon-picker-input]");
+  const summary = picker?.querySelector("summary");
+  if (!picker || !input || !summary) return;
+  const value = option.dataset.iconChoice || "";
+  input.value = value;
+  const svg = option.querySelector("svg")?.cloneNode(true);
+  if (svg) summary.replaceChildren(svg);
+  for (const choice of picker.querySelectorAll("[data-icon-choice]")) {
+    const selected = choice === option;
+    choice.classList.toggle("is-selected", selected);
+    choice.setAttribute("aria-selected", String(selected));
+  }
+  picker.querySelector("details")?.removeAttribute("open");
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+  summary.focus();
+});
+
+document.addEventListener("click", (event) => {
   const scopeButton = event.target.closest("[data-search-scope]");
   if (!scopeButton) return;
   const popover = scopeButton.closest(".search-popover");

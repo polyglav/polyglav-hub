@@ -79,3 +79,11 @@ def test_pages_editor_renders_metadata_blocks_and_autosave_script(app, client, d
     assert snapshot.status_code == 201
     assert owner["id"] and block["id"]
     assert re.search("data-csrf", html)
+
+
+def test_pages_editor_and_settings_use_icon_picker() -> None:
+    editor = (Path(polyglav_pages_app.__file__).parent / "templates" / "editor.html").read_text(encoding="utf-8")
+    settings = (Path(polyglav_pages_app.__file__).parent / "templates" / "settings.html").read_text(encoding="utf-8")
+    assert "icon_picker" in editor and "data-page-field" in editor
+    assert "icon_picker" in settings
+    assert "<select" not in editor.split("page-title-inline", 1)[0]

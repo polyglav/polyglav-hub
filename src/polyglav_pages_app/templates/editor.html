@@ -2,6 +2,7 @@
 {% from "blocks/editor.html" import block_editor %}
 {% from "components/comments_panel.html" import comments_panel %}
 {% from "components/icons.html" import icon %}
+{% from "components/icon_picker.html" import icon_picker %}
 {% block title %}{{ page['title'] }} - {{ app['name'] }}{% endblock %}
 {% block head %}
   <link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">
@@ -13,15 +14,7 @@
     <article class="kb-page" data-page-card>
       <header class="kb-page-header">
         <div class="kb-page-heading">
-          <label class="sr-only" for="page-icon">{{ t('pages.icon') }}</label>
-          <select id="page-icon" class="input inline-title-icon" name="icon" data-page-field="icon"{% if not can_write %} disabled{% endif %}>
-            {% for icon_name in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
-              <option value="{{ icon_name }}"{% if page['icon'] == icon_name %} selected{% endif %}>{{ icon_name|title }}</option>
-            {% endfor %}
-            {% if page['icon'] not in ['note', 'book', 'folder', 'star', 'task', 'idea'] %}
-              <option value="{{ page['icon'] }}" selected>{{ page['icon']|title }}</option>
-            {% endif %}
-          </select>
+          {{ icon_picker('icon', page['icon'], t('pages.icon'), 'data-page-field', 'page-icon', not can_write) }}
           <label class="sr-only" for="page-title-inline">{{ t('pages.title_label') }}</label>
           <input id="page-title-inline" class="inline-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
         </div>
