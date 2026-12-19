@@ -33,7 +33,8 @@ def test_rendered_shell_pages_have_landmarks_labels_and_focus_support(
     login_html = client.get("/login").get_data(as_text=True)
     assert '<main id="main-content"' in login_html
     assert 'class="skip-link" href="#main-content"' in login_html
-    assert 'data-theme-toggle' in login_html
+    assert 'data-theme-toggle' not in login_html
+    assert 'class="brand"' in login_html
     assert "<label for=\"email\">" in login_html
     assert "<label for=\"password\">" in login_html
     assert "aria-label" in login_html

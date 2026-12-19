@@ -15,12 +15,9 @@
 <body>
   <a class="skip-link" href="#main-content">{{ t('nav.skip') }}</a>
   <div class="auth-page">
-    <main id="main-content" class="auth-card" tabindex="-1">
+    <main id="main-content" class="auth-card" tabindex="-1" aria-label="{{ t('app.name') }}">
       <a class="brand" href="/">{{ logo(24) }}<span>{{ t('app.name') }}</span></a>
-      <div class="spread">
-        <h1>{% block heading %}{{ t('auth.sign_in') }}{% endblock %}</h1>
-        <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}">{{ icon('sun') }}</button>
-      </div>
+      <h1>{% block heading %}{{ t('auth.sign_in') }}{% endblock %}</h1>
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
           <div class="alert alert-{{ category }}" role="status">{{ message }}</div>

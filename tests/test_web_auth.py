@@ -20,7 +20,7 @@ def test_login_screen_and_root_redirect(client: FlaskClient, db) -> None:
     assert login.status_code == 200
     html = login.get_data(as_text=True)
     assert "Sign in" in html
-    assert "data-theme-toggle" in html
+    assert "data-theme-toggle" not in html
     assert 'action="/login"' in html
     assert "polyglav_hub_csrf" in response.headers.get("Set-Cookie", "")
     assert "style=" not in html

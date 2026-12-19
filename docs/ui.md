@@ -68,7 +68,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 ### Auth
 
-- Centered card with logo brand link, theme toggle, title, and form.
+- Centered card with inline logo and brand name link, title, and form. No theme toggle on auth screens.
 - Sign in fields: email and password with demo-free empty defaults and autocomplete hints.
 - Register fields: display name, email, password, confirmation, and password hint text.
 - Login and register forms switch through separate routes. Errors render in alert regions.
