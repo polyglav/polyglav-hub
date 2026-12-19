@@ -78,7 +78,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 
 - Header: title Home, short description, All apps button, and Edit widgets button.
 - Content is a 12-column responsive dashboard grid of user-selected widgets.
-- Built-in widgets use real available data: Continue for installed accessible apps, Needs attention for manageable pending access requests, and Account summary. Widgets from modules such as notifications, comments, and chat are registered when those modules are active.
+- Built-in widgets use real available data: Continue for installed accessible apps, Needs attention for manageable pending access requests, Notifications by app grouped from the user inbox, Open comment threads from accessible apps, and Account summary. Widgets from other modules such as chat are registered when those modules are active.
 - Widgets support enabled state and width spans of one third, half, or full width.
 - Empty state when no widgets are enabled links to widget editing.
 

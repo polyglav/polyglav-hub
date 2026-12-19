@@ -34,6 +34,8 @@ def test_dashboard_layout_api_validation_and_persistence(
     assert [item["key"] for item in data["widgets"]] == [
         "continue",
         "access_requests",
+        "notifications",
+        "comments",
         "account",
     ]
     assert all(item["enabled"] for item in data["widgets"])
@@ -55,6 +57,8 @@ def test_dashboard_layout_api_validation_and_persistence(
         ("account", True, 4),
         ("continue", True, 12),
         ("access_requests", False, 6),
+        ("notifications", False, 6),
+        ("comments", False, 6),
     ]
     for body in (
         {"widgets": "bad"},
@@ -98,6 +102,62 @@ def test_dashboard_widget_content_is_scoped(app: Flask, db) -> None:
     assert [item["id"] for item in apps["apps"]] == [app_one["id"]]
     requests = widget_content(db, owner, "access_requests")
     assert requests["requests"][0]["email"] == "requester@example.com"
+    with transaction(db):
+        db.execute(
+            """
+            INSERT INTO notifications
+                (id, app_id, user_id, type, title, body, url, actor_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "notif-dashboard-1",
+                app_one["id"],
+                owner["id"],
+                "test",
+                "Notice",
+                "",
+                "",
+                requester["id"],
+                "2026-12-19T10:00:00+00:00",
+            ),
+        )
+        db.execute(
+            """
+            INSERT INTO comments
+                (id, app_id, target_type, target_id, anchor_json, author_id,
+                 body, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "comment-dashboard-1",
+                app_one["id"],
+                "pages.page",
+                "page-1",
+                "{}",
+                requester["id"],
+                "Please check this",
+                "open",
+                "2026-12-19T10:00:00+00:00",
+                "2026-12-19T10:00:00+00:00",
+            ),
+        )
+    groups = widget_content(db, owner, "notifications")
+    assert groups == {
+        "kind": "notifications",
+        "groups": [
+            {"app_slug": "pages", "app_name": "Pages", "total": 2, "unread": 2}
+        ],
+    }
+    threads = widget_content(db, owner, "comments")
+    assert threads["kind"] == "comments"
+    assert len(threads["threads"]) == 1
+    thread = threads["threads"][0]
+    assert thread["app_slug"] == "pages"
+    assert thread["app_name"] == "Pages"
+    assert thread["author"] == "Requester"
+    assert thread["body"] == "Please check this"
+    assert thread["title"] == "pages.page"
+    assert thread["url"] == "/a/pages"
     assert widget_content(db, owner, "account")["user"]["id"] == owner["id"]
 
 

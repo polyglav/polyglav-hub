@@ -70,6 +70,7 @@
   "home.back_home": "Back to Home",
   "home.reset_widgets": "Reset widgets",
   "home.reset_confirm": "Reset Home widgets to defaults?",
+  "home.notifications_count": "{unread} unread of {total}",
   "common.yes": "Yes",
   "common.no": "No",
   "apps.install": "Install app",

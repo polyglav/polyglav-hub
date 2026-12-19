@@ -29,6 +29,22 @@ BUILTIN_WIDGETS: tuple[dict[str, Any], ...] = (
         "source": "kernel",
     },
     {
+        "key": "notifications",
+        "title": "Notifications by app",
+        "description": "Unread and total notifications grouped by app.",
+        "icon": "bell",
+        "default_span": 6,
+        "source": "kernel",
+    },
+    {
+        "key": "comments",
+        "title": "Open comment threads",
+        "description": "Recent top-level comments that are still open.",
+        "icon": "message-circle",
+        "default_span": 6,
+        "source": "kernel",
+    },
+    {
         "key": "account",
         "title": "Account",
         "description": "Your profile, app roles, and shortcuts.",
@@ -278,6 +294,97 @@ def pending_access_requests(
     ]
 
 
+def notification_app_groups(
+    connection: sqlite3.Connection,
+    user_id: str,
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        """
+        SELECT COALESCE(apps.slug, '') AS app_slug,
+               COALESCE(apps.name, '') AS app_name,
+               COUNT(*) AS total,
+               SUM(CASE WHEN notifications.read_at IS NULL THEN 1 ELSE 0 END) AS unread
+        FROM notifications
+        LEFT JOIN apps ON apps.id = notifications.app_id
+        WHERE notifications.user_id = ?
+        GROUP BY notifications.app_id, apps.slug, apps.name
+        ORDER BY unread DESC, total DESC, app_name ASC
+        """,
+        (user_id,),
+    ).fetchall()
+    return [
+        {
+            "app_slug": str(row["app_slug"]),
+            "app_name": str(row["app_name"]),
+            "total": int(row["total"] or 0),
+            "unread": int(row["unread"] or 0),
+        }
+        for row in rows
+    ]
+
+
+def open_comment_threads(
+    connection: sqlite3.Connection,
+    user_id: str,
+    *,
+    registry: Any | None = None,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    rows = connection.execute(
+        """
+        SELECT comments.id, comments.app_id, comments.target_type, comments.target_id,
+               comments.body, comments.created_at,
+               apps.name AS app_name, apps.slug AS app_slug,
+               users.display_name AS author_name
+        FROM comments
+        JOIN apps ON apps.id = comments.app_id
+        JOIN memberships ON memberships.app_id = comments.app_id
+            AND memberships.user_id = ?
+        JOIN users ON users.id = comments.author_id
+        WHERE comments.parent_id IS NULL
+          AND comments.status = 'open'
+          AND comments.deleted_at IS NULL
+          AND apps.disabled_at IS NULL
+        ORDER BY comments.created_at DESC, comments.rowid DESC
+        LIMIT ?
+        """,
+        (user_id, max(1, min(int(limit), 20))),
+    ).fetchall()
+    threads = []
+    for row in rows:
+        app_id = str(row["app_id"])
+        target_type = str(row["target_type"])
+        target_id = str(row["target_id"])
+        title = target_type
+        url = ""
+        if registry is not None:
+            record = registry.get_active_contribution("comment_targets", target_type)
+            handler = record.get("value") if record else None
+            if isinstance(handler, dict):
+                try:
+                    title = str(handler["title"](connection, app_id, target_id) or title)
+                    url = str(handler["url"](connection, app_id, target_id) or "")
+                except Exception:  # noqa: BLE001 - widget falls back to target metadata
+                    title = target_type
+                    url = ""
+        body = str(row["body"] or "")
+        if len(body) > 120:
+            body = body[:117] + "..."
+        threads.append(
+            {
+                "id": str(row["id"]),
+                "app_name": str(row["app_name"]),
+                "app_slug": str(row["app_slug"]),
+                "author": str(row["author_name"]),
+                "body": body,
+                "created_at": str(row["created_at"]),
+                "title": title,
+                "url": url or f"/a/{row['app_slug']}",
+            }
+        )
+    return threads
+
+
 def widget_content(
     connection: sqlite3.Connection,
     user: dict[str, Any],
@@ -289,6 +396,16 @@ def widget_content(
         return {"kind": "apps", "apps": list_apps_for_user(connection, user["id"])}
     if widget_key == "access_requests":
         return {"kind": "access_requests", "requests": pending_access_requests(connection, user["id"])}
+    if widget_key == "notifications":
+        return {
+            "kind": "notifications",
+            "groups": notification_app_groups(connection, user["id"]),
+        }
+    if widget_key == "comments":
+        return {
+            "kind": "comments",
+            "threads": open_comment_threads(connection, user["id"], registry=registry),
+        }
     if widget_key == "account":
         return {"kind": "account", "user": user}
     if registry is not None:

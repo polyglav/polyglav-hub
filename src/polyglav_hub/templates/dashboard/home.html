@@ -22,6 +22,8 @@
             <span class="widget-title">{{ icon(widget['icon']) }}<h2>{{ widget['title'] }}</h2></span>
             {% if widget['key'] == 'continue' %}
               <a class="widget-link" href="/apps">{{ t('nav.all_apps') }}</a>
+            {% elif widget['key'] == 'notifications' %}
+              <a class="widget-link" href="/notifications">{{ t('notifications.title') }}</a>
             {% elif widget['key'] == 'account' %}
               <a class="widget-link" href="/profile">{{ t('nav.profile') }}</a>
             {% endif %}
@@ -55,6 +57,35 @@
                 </ul>
               {% else %}
                 <p class="muted">{{ t('home.no_attention') }}</p>
+              {% endif %}
+            {% elif widget['content']['kind'] == 'notifications' %}
+              {% if widget['content']['groups'] %}
+                <ul class="stat-list">
+                  {% for item in widget['content']['groups'] %}
+                    <li>
+                      <a class="stat-row{% if item['unread'] %} is-unread{% endif %}" href="/notifications">
+                        <span class="stat-label">{{ icon('bell') }}<span class="stat-copy"><span class="stat-label">{{ item['app_name'] or t('notifications.hub') }}</span><small>{{ t('home.notifications_count', unread=item['unread'], total=item['total']) }}</small></span></span>
+                        <span class="stat-count">{{ item['unread'] }}</span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="muted">{{ t('notifications.empty') }}</p>
+              {% endif %}
+            {% elif widget['content']['kind'] == 'comments' %}
+              {% if widget['content']['threads'] %}
+                <ul class="stat-list">
+                  {% for item in widget['content']['threads'] %}
+                    <li>
+                      <a class="stat-row" href="{{ item['url'] }}">
+                        <span class="stat-label">{{ icon('message-circle') }}<span class="stat-copy"><span class="stat-label">{{ item['author'] }} · {{ item['title'] }}</span><small>{{ item['body'] }}</small></span></span>
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="muted">{{ t('comments.empty') }}</p>
               {% endif %}
             {% elif widget['content']['kind'] == 'account' %}
               <ul class="stat-list">

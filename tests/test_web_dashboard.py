@@ -50,6 +50,8 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     edit_html = edit.get_data(as_text=True)
     assert 'name="enabled-continue"' in edit_html
     assert 'name="span-continue"' in edit_html
+    assert 'name="enabled-notifications"' in edit_html
+    assert 'name="enabled-comments"' in edit_html
     assert "style=" not in edit_html
     token = _csrf(edit_html)
     saved = client.post(
@@ -71,6 +73,8 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     assert 'data-widget="continue"' in updated
     assert 'data-widget="account"' in updated
     assert 'data-widget="access_requests"' not in updated
+    assert 'data-widget="notifications"' not in updated
+    assert 'data-widget="comments"' not in updated
     edit_again = client.get("/home/edit").get_data(as_text=True)
     assert "Reset widgets" in edit_again
     token = _csrf(edit_again)
@@ -78,6 +82,8 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     assert reset.status_code == 302
     restored = client.get("/home").get_data(as_text=True)
     assert 'data-widget="access_requests"' in restored
+    assert 'data-widget="notifications"' in restored
+    assert 'data-widget="comments"' in restored
 
 
 def test_home_shows_scoped_real_data_and_escapes_content(
@@ -102,11 +108,54 @@ def test_home_shows_scoped_real_data_and_escapes_content(
             },
         )
         request_app_access(db, installed["id"], other["id"], "<b>Please</b>")
+        db.execute(
+            """
+            INSERT INTO notifications
+                (id, app_id, user_id, type, title, body, url, actor_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "notif-home-1",
+                installed["id"],
+                owner_id,
+                "test",
+                "<b>Notice</b>",
+                "",
+                "",
+                other["id"],
+                "2026-12-19T10:00:00+00:00",
+            ),
+        )
+        db.execute(
+            """
+            INSERT INTO comments
+                (id, app_id, target_type, target_id, anchor_json, author_id,
+                 body, status, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "comment-home-1",
+                installed["id"],
+                "pages.page",
+                "page-1",
+                "{}",
+                other["id"],
+                "<script>C</script>",
+                "open",
+                "2026-12-19T10:00:00+00:00",
+                "2026-12-19T10:00:00+00:00",
+            ),
+        )
     home = client.get("/home").get_data(as_text=True)
     assert "&lt;script&gt;alert(1)&lt;/script&gt;Pages" in home
     assert "<script>alert(1)</script>" not in home
     assert "other@example.com" in home
     assert "&lt;b&gt;Please&lt;/b&gt;" in home
     assert "<b>Please</b>" not in home
+    assert "Notifications by app" in home
+    assert "Open comment threads" in home
+    assert "&lt;script&gt;C&lt;/script&gt;" in home
+    assert "<script>C</script>" not in home
+    assert "2 unread of 2" in home
     assert f"/a/{installed['slug']}" in home
     assert requester == owner_id
