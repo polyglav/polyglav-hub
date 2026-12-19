@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Fixed package asset access and dependency report closure.
 - Moved package tests into package folders.
 - Changed page and database creation flow.
 - Changed Pages and Databases sidebar and landing layout.

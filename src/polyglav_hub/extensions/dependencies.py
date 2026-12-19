@@ -40,6 +40,32 @@ def app_declares_module(
     return module_key in dependency_map(connection, "app", app_id)
 
 
+def app_module_constraints(
+    connection: sqlite3.Connection,
+    app_id: str,
+    definition: Mapping[str, Any] | None = None,
+) -> dict[str, str]:
+    """Return direct and transitive module constraints for an installed app."""
+    constraints: dict[str, str] = {}
+    if definition is not None:
+        constraints.update(
+            {str(key): str(value) for key, value in (definition.get("depends_on") or {}).items()}
+        )
+    constraints.update(dependency_map(connection, "app", app_id))
+    pending = list(constraints)
+    seen: set[str] = set()
+    while pending:
+        module_key = str(pending.pop())
+        if module_key in seen:
+            continue
+        seen.add(module_key)
+        for dependency_key, constraint in dependency_map(connection, "module", module_key).items():
+            if dependency_key not in constraints:
+                constraints[dependency_key] = constraint
+                pending.append(dependency_key)
+    return constraints
+
+
 def app_package_keys(
     connection: sqlite3.Connection,
     app_id: str,
@@ -385,7 +411,7 @@ def installed_app_package_diagnostics(
     errors.extend(
         requirements_diagnostics(
             connection,
-            dependency_map(connection, "app", app_id),
+            app_module_constraints(connection, app_id, definition),
         )
     )
     return errors
@@ -413,10 +439,10 @@ def app_package_report(connection: sqlite3.Connection, app_id: str) -> dict[str,
     app_row = require_app(connection, app_id)
     definition = get_app_definition(connection, str(app_row["definition_key"]))
     package = get_package(connection, definition["package_key"]) if definition else None
-    snapshot = dependency_map(connection, "app", app_id)
+    constraints = app_module_constraints(connection, app_id, definition)
     modules: list[dict[str, Any]] = []
     reverse: list[dict[str, Any]] = []
-    for module_key, constraint in sorted(snapshot.items()):
+    for module_key, constraint in sorted(constraints.items()):
         module = get_module(connection, module_key)
         try:
             compatible = satisfies(module["version"], constraint) if module is not None else False

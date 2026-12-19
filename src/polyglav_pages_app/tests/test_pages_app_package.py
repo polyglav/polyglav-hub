@@ -53,7 +53,10 @@ def test_pages_app_package_declares_navigation_and_renders_landing(app, client, 
     }
     assert definition_data["nav"] == []
     assert client.get("/a/pages/packages/blocks/static/blocks.css").status_code == 200
+    assert client.get("/a/pages/packages/blocks/static/blocks-editor.js").status_code == 200
     assert client.get("/a/pages/packages/pages-app/static/pages-app.css").status_code == 200
+    report = client.get(f"/api/v1/apps/{app_row['id']}/packages").get_json()["data"]
+    assert sorted(item["key"] for item in report["modules"]) == ["blocks", "pages"]
     landing = client.get("/a/pages")
     assert landing.status_code == 200
     html = landing.get_data(as_text=True)

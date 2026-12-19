@@ -9,7 +9,8 @@ from ..db import get_db
 from ..domain.apps import get_app_by_slug, require_app
 from ..domain.permissions import app_access
 from ..errors import ApiError
-from ..extensions.catalog import dependency_map, get_app_definition, get_module, get_package
+from ..extensions.catalog import get_package
+from ..extensions.dependencies import app_package_keys
 from ..extensions.runtime import package_is_active
 
 package_assets = Blueprint("package_assets", __name__)
@@ -20,16 +21,8 @@ def _package_used_by_app(
     app_id: str,
     package_key: str,
 ) -> bool:
-    app_row = require_app(connection, app_id)
-    definition = get_app_definition(connection, str(app_row["definition_key"]))
-    if definition is not None and definition["package_key"] == package_key:
-        return True
-    for module_key in dependency_map(connection, "app", app_id):
-        module = get_module(connection, module_key)
-        if module is not None and module["package_key"] == package_key:
-            return True
-    return False
-
+    require_app(connection, app_id)
+    return package_key in app_package_keys(connection, app_id)
 
 def _serve(package_key: str, filename: str):
     connection = get_db()
