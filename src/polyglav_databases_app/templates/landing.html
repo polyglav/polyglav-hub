@@ -1,11 +1,33 @@
-<div class="card stack db-landing">
-  <div class="spread">
+{% from "components/icons.html" import icon %}
+<section class="db-landing" aria-label="{{ t('databases.title') }}">
+  <div class="db-landing-header">
     <div>
-      <h2>Databases</h2>
+      <h2>{{ t('databases.title') }}</h2>
       <p class="muted">
-        {% if database_count %}{{ database_count }} database{{ '' if database_count == 1 else 's' }} in this app.{% else %}No databases yet.{% endif %}
+        {% if databases|length == 1 %}{{ t('databases.count_one', count=1) }}{% else %}{{ t('databases.count_other', count=databases|length) }}{% endif %}
       </p>
     </div>
-    <a class="button button-primary" href="/a/{{ slug }}/databases">Open databases</a>
+    <a class="button button-primary" href="/a/{{ slug }}/databases">{{ t('databases.open') }}</a>
   </div>
-</div>
+  {% if databases %}
+    <div class="db-landing-grid">
+      {% for database in databases %}
+        <a class="db-landing-card" href="/a/{{ slug }}/databases/{{ database['id'] }}">
+          <span class="kb-page-icon">{{ icon(database['icon'] or 'database', 20) }}</span>
+          <span class="db-landing-copy">
+            <strong>{{ database['title'] }}</strong>
+            {% if database['description'] %}<span class="muted">{{ database['description'] }}</span>{% endif %}
+            <span class="faint">{{ database['record_count'] }} {{ t('databases.records') }} · {{ database['attribute_count'] }} {{ t('databases.fields') }} · {{ database['view_count'] }} {{ t('databases.views') }}</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="app-card-icon">{{ icon('database', 20) }}</span>
+      <h2>{{ t('databases.empty') }}</h2>
+      <p class="muted">{{ t('databases.empty_body') }}</p>
+      <a class="button button-primary" href="/a/{{ slug }}/databases">{{ t('databases.open') }}</a>
+    </div>
+  {% endif %}
+</section>

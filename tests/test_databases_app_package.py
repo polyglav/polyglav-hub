@@ -50,7 +50,21 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     html = landing.get_data(as_text=True)
     assert 'href="/a/databases/databases"' in html
     assert "Open databases" in html
-    assert "No databases yet." in html
+    assert "No databases yet" in html
+    assert "db-landing-card" not in html
+    created = client.post(
+        f"/api/v1/apps/{app_row['id']}/databases",
+        json={"title": "Recipes <script>", "description": "Food"},
+        headers={"X-CSRF-Token": _csrf},
+    )
+    assert created.status_code == 201
+    database_id = created.get_json()["data"]["database"]["id"]
+    populated = client.get("/a/databases").get_data(as_text=True)
+    assert "Recipes &lt;script&gt;" in populated
+    assert "<script>" not in populated
+    assert f'href="/a/databases/databases/{database_id}"' in populated
+    assert "db-landing-card" in populated
+    assert "1 database in this app." in populated
     assert client.get("/a/databases/packages/databases-app/static/databases-app.css").status_code == 200
     assert client.get("/a/databases/packages/databases-app/static/databases-app.js").status_code == 200
     assert owner["id"]

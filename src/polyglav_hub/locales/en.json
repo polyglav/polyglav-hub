@@ -372,6 +372,8 @@
   "pages.save_page": "Save page",
   "nav.trash": "Trash",
   "databases.title": "Databases",
+  "databases.count_one": "{count} database in this app.",
+  "databases.count_other": "{count} databases in this app.",
   "databases.open": "Open databases",
   "databases.index_description": "Structured databases and records in this app.",
   "databases.new": "New database",

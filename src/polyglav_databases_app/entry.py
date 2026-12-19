@@ -14,17 +14,17 @@ from polyglav_databases_app.web import databases_app_web
 def _landing(context):
     app_data = context.get("app") or {}
     app_id = str(app_data.get("id") or "")
-    count = 0
+    databases = []
     if app_id:
         try:
-            count = len(services.list_databases(get_db(), app_id))
+            databases = services.list_databases(get_db(), app_id)
         except Exception:  # noqa: BLE001 - landing remains usable
-            count = 0
+            databases = []
     return Markup(
         render_template(
             "databases_app/landing.html",
             slug=str(app_data.get("slug") or ""),
-            database_count=count,
+            databases=databases,
         )
     )
 
