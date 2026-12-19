@@ -1,16 +1,11 @@
 {% from "components/icons.html" import icon %}
 {% from "components/card.html" import card %}
-<section class="db-landing" aria-label="{{ t('databases.title') }}">
-  <div class="db-landing-header">
-    <div>
-      <h2>{{ t('databases.title') }}</h2>
-      <p class="muted">
-        {% if databases|length == 1 %}{{ t('databases.count_one', count=1) }}{% else %}{{ t('databases.count_other', count=databases|length) }}{% endif %}
-      </p>
-    </div>
-    <a class="button button-primary" href="/a/{{ slug }}/databases">{{ t('databases.open') }}</a>
-  </div>
+<section class="landing-section stack" aria-label="{{ t('databases.title') }}">
   {% if databases %}
+    <div class="landing-toolbar">
+      <span class="muted">{% if databases|length == 1 %}{{ t('databases.count_one', count=1) }}{% else %}{{ t('databases.count_other', count=databases|length) }}{% endif %}</span>
+      <a class="button button-sm" href="/a/{{ slug }}/databases">{{ t('databases.open') }}</a>
+    </div>
     <div class="card-grid">
       {% for database in databases %}
         {% call card(database['icon'], database['title'], database['description'], href='/a/' ~ slug ~ '/databases/' ~ database['id']) %}

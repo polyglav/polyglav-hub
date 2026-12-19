@@ -1,19 +1,12 @@
 {% from "components/icons.html" import icon %}
-<nav class="sidebar-section db-sidebar" aria-label="{{ t('databases.title') }}">
-  <div class="spread">
-    <span class="section-label">{{ t('databases.title') }}</span>
-    <a class="icon-button" href="/a/{{ slug }}/databases" aria-label="{{ t('databases.open') }}" title="{{ t('databases.open') }}">{{ icon('plus', 14) }}</a>
-  </div>
+<nav class="db-sidebar" aria-label="{{ t('databases.title') }}">
   {% if databases %}
-    <ul class="db-sidebar-list">
+    <ul class="sidebar-nav-list">
       {% for database in databases %}
-        <li><a class="db-sidebar-link" href="/a/{{ slug }}/databases/{{ database['id'] }}"{% if database['id'] == current_id %} aria-current="page"{% endif %}>{{ icon(database['icon'], 14) }}<span>{{ database['title'] }}</span></a></li>
+        <li><a class="sidebar-link" href="/a/{{ slug }}/databases/{{ database['id'] }}"{% if database['id'] == current_id %} aria-current="page"{% endif %}>{{ icon(database['icon'], 14) }}<span>{{ database['title'] }}</span></a></li>
       {% endfor %}
     </ul>
   {% else %}
-    <p class="muted">{{ t('databases.empty_sidebar') }}</p>
-  {% endif %}
-  {% if can_write %}
-    <a class="button button-sm" href="/a/{{ slug }}/databases">{{ icon('plus', 14) }}<span>{{ t('databases.new') }}</span></a>
+    <p class="muted sidebar-empty">{{ t('databases.empty_sidebar') }}</p>
   {% endif %}
 </nav>

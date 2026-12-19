@@ -1,16 +1,11 @@
 {% from "components/icons.html" import icon %}
 {% from "components/card.html" import card %}
-<section class="kb-landing" aria-label="{{ t('pages.title') }}">
-  <div class="kb-landing-header">
-    <div>
-      <h2>{{ t('pages.title') }}</h2>
-      <p class="muted">
-        {% if pages_list|length == 1 %}{{ t('pages.count_one', count=1) }}{% else %}{{ t('pages.count_other', count=pages_list|length) }}{% endif %}
-      </p>
-    </div>
-    <a class="button button-primary" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
-  </div>
+<section class="landing-section stack" aria-label="{{ t('pages.title') }}">
   {% if pages_list %}
+    <div class="landing-toolbar">
+      <span class="muted">{% if pages_list|length == 1 %}{{ t('pages.count_one', count=1) }}{% else %}{{ t('pages.count_other', count=pages_list|length) }}{% endif %}</span>
+      <a class="button button-sm" href="/a/{{ slug }}/pages">{{ t('pages.open') }}</a>
+    </div>
     <div class="card-grid">
       {% for page in pages_list %}
         {% call card(page['icon'], page['title'], t('pages.updated') ~ ' ' ~ page['updated_at'], href='/a/' ~ slug ~ '/pages/' ~ page['id']) %}

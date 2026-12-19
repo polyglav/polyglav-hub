@@ -60,21 +60,24 @@
       {% if app %}
         <nav class="nav" id="app-nav" aria-label="{{ t('nav.app') }}">{% block app_nav %}{% endblock %}</nav>
         <div class="sidebar-section">
-          <div class="spread">
+          <div class="spread sidebar-section-header">
             <span class="section-label">{{ app['name'] }}</span>
-            <details class="popover section-menu" data-popover>
-              <summary class="icon-button" aria-label="{{ t('nav.open_menu') }}" title="{{ t('nav.open_menu') }}">{{ icon('ellipsis') }}</summary>
-              <div class="menu popover-menu popover-menu-end">
-                {% if can('app.settings.manage') %}
-                  <a href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>
-                {% endif %}
-                {% if can('app.members.read') %}
-                  <a href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>
-                {% endif %}
-                <a href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
-                <a href="/a/{{ app['slug'] }}/trash">{{ icon('trash') }}<span>{{ t('nav.trash') }}</span></a>
-              </div>
-            </details>
+            <div class="sidebar-section-actions">
+              {{ extension_slot('app_sidebar_actions', {'slug': app['slug'], 'app': app}) }}
+              <details class="popover section-menu" data-popover>
+                <summary class="icon-button" aria-label="{{ t('nav.open_menu') }}" title="{{ t('nav.open_menu') }}">{{ icon('ellipsis') }}</summary>
+                <div class="menu popover-menu popover-menu-end">
+                  {% if can('app.settings.manage') %}
+                    <a href="/a/{{ app['slug'] }}/settings">{{ icon('settings') }}<span>{{ t('nav.settings_app') }}</span></a>
+                  {% endif %}
+                  {% if can('app.members.read') %}
+                    <a href="/a/{{ app['slug'] }}/access">{{ icon('users') }}<span>{{ t('nav.access') }}</span></a>
+                  {% endif %}
+                  <a href="/a/{{ app['slug'] }}/packages">{{ icon('layers') }}<span>{{ t('nav.packages') }}</span></a>
+                  <a href="/a/{{ app['slug'] }}/trash">{{ icon('trash') }}<span>{{ t('nav.trash') }}</span></a>
+                </div>
+              </details>
+            </div>
           </div>
           {% block sidebar_extra %}{% endblock %}
         </div>

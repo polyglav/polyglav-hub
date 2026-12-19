@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Changed Pages and Databases sidebar and landing layout.
 - Fixed app slot isolation across package dependencies.
 - Moved app cards into shared component.
 - Added topbar search popover and inline search form.

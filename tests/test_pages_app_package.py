@@ -51,6 +51,7 @@ def test_pages_app_package_declares_navigation_and_renders_landing(app, client, 
         "blocks": ">=0.1.0",
         "pages": ">=0.1.0",
     }
+    assert definition_data["nav"] == []
     assert client.get("/a/pages/packages/blocks/static/blocks.css").status_code == 200
     assert client.get("/a/pages/packages/pages-app/static/pages-app.css").status_code == 200
     landing = client.get("/a/pages")
@@ -110,6 +111,9 @@ def test_app_slots_are_scoped_to_each_app_dependency_closure(
     pages_html = client.get("/a/pages").get_data(as_text=True)
     assert "/a/pages/packages/pages-app/static/pages-app.css" in pages_html
     assert "/a/databases/packages/databases-app/static/databases-app.css" not in pages_html
+    assert pages_html.count("sidebar-section-header") == 1
+    assert pages_html.count("sidebar-section-actions") == 1
+    assert 'aria-label="Open pages"' in pages_html
     assert "No pages yet" in pages_html
     assert "No databases yet" not in pages_html
     assert "New database" not in pages_html

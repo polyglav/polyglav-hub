@@ -24,14 +24,7 @@
         "content.write"
       ],
       "settings": {},
-      "nav": [
-        {
-          "key": "databases",
-          "label": "Databases",
-          "route": "/databases",
-          "icon": "database"
-        }
-      ]
+      "nav": []
     }
   ]
 }

@@ -1,13 +1,8 @@
 {% from "pages_app/_tree_macros.html" import render_tree %}
-{% from "components/icons.html" import icon %}
 <nav class="kb-sidebar pages-sidebar" aria-label="{{ t('pages.tree') }}">
-  <div class="spread">
-    <h2>{{ t('pages.title') }}</h2>
-    <a class="icon-button" href="/a/{{ slug }}/pages" aria-label="{{ t('pages.open') }}" title="{{ t('pages.open') }}">{{ icon('plus', 14) }}</a>
-  </div>
   {% if nodes %}
     {{ render_tree(nodes, slug, current_id, can_write, False, 0) }}
   {% else %}
-    <p class="muted">{{ t('pages.empty_sidebar') }}</p>
+    <p class="muted sidebar-empty">{{ t('pages.empty_sidebar') }}</p>
   {% endif %}
 </nav>

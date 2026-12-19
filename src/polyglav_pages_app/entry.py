@@ -58,6 +58,18 @@ def _sidebar(context):
     )
 
 
+def _sidebar_actions(context):
+    slug = str(context.get("slug") or "")
+    if not slug:
+        return ""
+    return Markup(
+        render_template(
+            "pages_app/sidebar_actions.html",
+            slug=slug,
+        )
+    )
+
+
 def _head(context):
     slug = str(context.get("slug") or "")
     if not slug:
@@ -72,4 +84,5 @@ def register(context) -> None:
     context.add_template_namespace("pages_app", Path(__file__).parent / "templates")
     context.add_slot("app_landing", _landing, key="pages-app.landing")
     context.add_slot("app_sidebar", _sidebar, key="pages-app.sidebar")
+    context.add_slot("app_sidebar_actions", _sidebar_actions, key="pages-app.sidebar_actions")
     context.add_slot("app_head", _head, key="pages-app.head")

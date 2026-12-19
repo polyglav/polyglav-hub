@@ -25,14 +25,7 @@
         "content.write"
       ],
       "settings": {},
-      "nav": [
-        {
-          "key": "pages",
-          "label": "Pages",
-          "route": "/pages",
-          "icon": "note"
-        }
-      ]
+      "nav": []
     }
   ]
 }

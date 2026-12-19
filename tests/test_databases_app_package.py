@@ -45,6 +45,7 @@ def test_databases_app_package_navigation_landing_and_assets(app, client, db, mo
     assert app_row["slug"] == "databases"
     definition = get_app_definition(db, "databases")
     assert definition["depends_on"] == {"databases": ">=0.1.0"}
+    assert definition["nav"] == []
     landing = client.get("/a/databases")
     assert landing.status_code == 200
     html = landing.get_data(as_text=True)
