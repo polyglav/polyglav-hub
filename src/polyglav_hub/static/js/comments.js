@@ -1,3 +1,7 @@
+import { loadMessages, t } from "./i18n.js";
+
+await loadMessages("en");
+
 const draftFiles = new WeakMap();
 
 async function request(panel, method, path, body, csrf) {
@@ -8,7 +12,7 @@ async function request(panel, method, path, body, csrf) {
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload?.error?.message || "Comment request failed");
+    throw new Error(payload?.error?.message || t("comments.request_failed"));
   }
   return response.json();
 }
@@ -48,7 +52,7 @@ function syncComposer(form) {
       remove.type = "button";
       remove.className = "comment-chip-remove";
       remove.dataset.removeCommentFile = String(index);
-      remove.setAttribute("aria-label", `Remove ${file.name}`);
+      remove.setAttribute("aria-label", t("comments.remove_attachment", "Remove {name}", { name: file.name }));
       remove.textContent = "×";
       chip.append(name, remove);
       chips.append(chip);
@@ -68,7 +72,7 @@ async function uploadAttachments(panel, form, csrf) {
       body: data,
     });
     const payload = await upload.json().catch(() => ({}));
-    if (!upload.ok) throw new Error(payload?.error?.message || "Attachment upload failed");
+    if (!upload.ok) throw new Error(payload?.error?.message || t("comments.upload_failed"));
     ids.push(payload.data.file.id);
   }
   return ids;
@@ -156,7 +160,7 @@ document.addEventListener("submit", async (event) => {
         { body: editForm.querySelector('textarea[name="body"]').value },
         csrf,
       );
-      status(panel, "Comment updated");
+      status(panel, t("comments.updated"));
       window.location.reload();
       return;
     }
@@ -169,7 +173,7 @@ document.addEventListener("submit", async (event) => {
     };
     if (form.dataset.parentId) body.parent_id = form.dataset.parentId;
     await request(panel, "POST", "/comments", body, csrf);
-    status(panel, form.dataset.parentId ? "Reply added" : "Comment added");
+    status(panel, t(form.dataset.parentId ? "comments.reply_added" : "comments.added"));
     window.location.reload();
   } catch (error) {
     status(panel, error.message);
@@ -207,16 +211,16 @@ document.addEventListener("click", async (event) => {
         { resolved: button.dataset.resolved === "true" },
         csrf,
       );
-      status(panel, "Comment state updated");
+      status(panel, t("comments.state_updated"));
       window.location.reload();
     } else if (event.target.closest("[data-comment-delete]")) {
       await request(panel, "DELETE", `/comments/${commentId}`, undefined, csrf);
-      status(panel, "Comment deleted");
+      status(panel, t("comments.deleted"));
       window.location.reload();
     } else if (event.target.closest("[data-comment-detach]")) {
       const fileId = event.target.closest("[data-comment-detach]").dataset.commentDetach;
       await request(panel, "DELETE", `/comments/${commentId}/attachments/${fileId}`, undefined, csrf);
-      status(panel, "Attachment removed");
+      status(panel, t("comments.attachment_removed"));
       window.location.reload();
     }
   } catch (error) {

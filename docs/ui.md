@@ -200,9 +200,9 @@ These surfaces arrive with the chat and assistant module.
 
 ## Centralized Strings
 
-- Kernel Python and shared JavaScript read user-facing messages from centralized locale catalogs.
+- Kernel Python and shared JavaScript read user-facing messages from the centralized locale catalog.
 - Templates pass translated strings for labels and messages where server rendering is used.
-- App and module text follows the same pattern in their own locale files.
+- Bundled package scripts load the same catalog through the shared i18n module instead of embedding user-facing English status, error, or confirmation strings.
 - English is the initial locale. Layouts tolerate longer translations without clipping controls.
 
 

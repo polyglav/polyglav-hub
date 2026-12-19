@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Moved client status messages into locale catalog.
 - Added hub notifications and comments widgets.
 - Added database archive action to database menu.
 - Changed Databases app landing.

@@ -1,3 +1,7 @@
+import { loadMessages, t } from "/static/js/i18n.js";
+
+await loadMessages("en");
+
 const root = document.querySelector("[data-page-editor]");
 const statusNode = () => root?.querySelector("[data-block-status]");
 const timing = new Map();
@@ -19,15 +23,15 @@ async function api(method, path, body) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload?.error?.message || "Page request failed");
+  if (!response.ok) throw new Error(payload?.error?.message || t("pages.request_failed"));
   return payload;
 }
 
 function updateMeta(page, revision) {
   const updatedNode = root.querySelector("[data-page-updated]");
-  if (updatedNode) updatedNode.textContent = `Updated ${page.updated_at}`;
+  if (updatedNode) updatedNode.textContent = `${t("pages.updated")} ${page.updated_at}`;
   const versionNode = root.querySelector("[data-page-version]");
-  if (versionNode && revision) versionNode.textContent = `Version ${revision.revision_number}`;
+  if (versionNode && revision) versionNode.textContent = `${t("pages.version")} ${revision.revision_number}`;
 }
 
 function updateTreeTitle(title) {
@@ -47,10 +51,10 @@ async function saveField(field, value) {
   if (field === "title" && !value.trim()) {
     const input = root.querySelector("[data-page-field='title']");
     if (input) input.value = currentTitle;
-    status("Title is required");
+    status(t("pages.title_required"));
     return;
   }
-  status("Saving...");
+  status(t("pages.saving"));
   saveChain = saveChain.then(async () => {
     try {
       const updated = await api("PATCH", `/pages/${root.dataset.pageId}`, { [field]: value });
@@ -66,7 +70,7 @@ async function saveField(field, value) {
         reason: "autosave",
       });
       updateMeta(page, snapshot?.data?.revision);
-      status("Saved");
+      status(t("pages.saved"));
     } catch (error) {
       status(error.message);
     }
@@ -77,7 +81,7 @@ async function saveField(field, value) {
 function scheduleSave(input) {
   const field = input.dataset.pageField;
   window.clearTimeout(timing.get(field));
-  status("Unsaved changes");
+  status(t("pages.unsaved"));
   timing.set(
     field,
     window.setTimeout(() => saveField(field, input.value), 600),
@@ -146,13 +150,13 @@ function openBlockComments(blockId, button) {
   const header = document.createElement("div");
   header.className = "block-comment-popover-header";
   const title = document.createElement("strong");
-  title.textContent = "Block comments";
+  title.textContent = t("pages.block_comments");
   const close = document.createElement("button");
   close.type = "button";
   close.className = "icon-button";
   close.dataset.closeBlockComments = "";
-  close.setAttribute("aria-label", "Close block comments");
-  close.title = "Close";
+  close.setAttribute("aria-label", t("pages.close_block_comments"));
+  close.title = t("pages.close");
   close.textContent = "×";
   header.append(title, close);
   const fragment = template.content.cloneNode(true);
@@ -211,7 +215,7 @@ if (root) {
     import(editorUrl).then((module) => {
       module.initBlockEditors(root);
     }).catch(() => {
-      status("Block editor failed to load");
+      status(t("pages.editor_load_failed"));
     });
   }
 }

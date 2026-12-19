@@ -1,3 +1,7 @@
+import { loadMessages, t } from "/static/js/i18n.js";
+
+await loadMessages("en");
+
 const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   grip: '<circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/>',
@@ -75,7 +79,7 @@ function bindEditor(editor) {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(payload?.error?.message || "Block request failed");
+      throw new Error(payload?.error?.message || t("blocks.request_failed"));
     }
     return payload;
   }
@@ -219,19 +223,19 @@ function bindEditor(editor) {
     content.contentEditable = canWrite ? "true" : "false";
     content.setAttribute("role", "textbox");
     content.setAttribute("aria-multiline", "true");
-    content.setAttribute("aria-label", `${String(block.type).replace(/_/g, " ")} block`);
+    content.setAttribute("aria-label", t("blocks.type_label", "{type} block", { type: String(block.type).replace(/_/g, " ") }));
     content.spellcheck = block.type !== "code";
     const placeholders = {
-      paragraph: "Type / to insert block",
-      heading: "Heading",
-      task: "To-do",
-      bulleted_list_item: "List item",
-      numbered_list_item: "List item",
-      quote: "Quote",
-      callout: "Callout",
-      code: "Type code",
+      paragraph: t("blocks.placeholder_paragraph"),
+      heading: t("blocks.placeholder_heading"),
+      task: t("blocks.placeholder_todo"),
+      bulleted_list_item: t("blocks.placeholder_list"),
+      numbered_list_item: t("blocks.placeholder_list"),
+      quote: t("blocks.placeholder_quote"),
+      callout: t("blocks.placeholder_callout"),
+      code: t("blocks.placeholder_code"),
     };
-    content.dataset.placeholder = placeholders[block.type] || "Type something...";
+    content.dataset.placeholder = placeholders[block.type] || t("blocks.placeholder_default");
     content.textContent = block.text || "";
     content.dataset.empty = block.text ? "false" : "true";
     return content;
@@ -253,14 +257,14 @@ function bindEditor(editor) {
     if (canWrite) {
       const insert = buttonIcon("plus", 18);
       insert.dataset.blockInsert = block.id;
-      insert.setAttribute("aria-label", "Insert block below");
-      insert.title = "Insert block below";
+      insert.setAttribute("aria-label", t("blocks.insert_below"));
+      insert.title = t("blocks.insert_below");
       const handle = buttonIcon("grip", 18);
       handle.classList.add("kb-block-handle");
       handle.dataset.blockHandle = block.id;
       handle.draggable = true;
-      handle.setAttribute("aria-label", "Drag block to move");
-      handle.title = "Drag to move";
+      handle.setAttribute("aria-label", t("blocks.drag"));
+      handle.title = t("blocks.drag_title");
       gutter.append(insert, handle);
     }
 
@@ -277,7 +281,7 @@ function bindEditor(editor) {
       if (display.missing) {
         linkBox.classList.add("kb-page-link-missing");
         linkBox.dataset.blockLinkMissing = "";
-        linkBox.textContent = "Missing page";
+        linkBox.textContent = t("blocks.missing_page");
       } else if (display.url) {
         const anchor = document.createElement("a");
         anchor.href = display.url;
@@ -292,20 +296,20 @@ function bindEditor(editor) {
         const missing = document.createElement("div");
         missing.className = "kb-file-block kb-file-missing";
         missing.dataset.blockFileMissing = "";
-        missing.textContent = "Missing file";
+        missing.textContent = t("blocks.missing_file");
         body.append(missing);
       } else if (block.type === "image" && display.is_image) {
         const figure = document.createElement("figure");
         figure.className = "kb-image";
         const img = document.createElement("img");
         img.src = display.url || "";
-        img.alt = display.filename || "Image";
+        img.alt = display.filename || t("blocks.image");
         img.loading = "lazy";
         const caption = document.createElement("figcaption");
         const anchor = document.createElement("a");
         anchor.href = display.url || "";
         anchor.dataset.blockFileLink = "";
-        anchor.textContent = display.filename || "Download";
+        anchor.textContent = display.filename || t("blocks.download");
         caption.append(anchor);
         figure.append(img, caption);
         body.append(figure);
@@ -318,7 +322,7 @@ function bindEditor(editor) {
         const anchor = document.createElement("a");
         anchor.href = display.url || `/api/v1/apps/${appId}/files/${properties.file_id || ""}`;
         anchor.dataset.blockFileLink = "";
-        anchor.textContent = "Download";
+        anchor.textContent = t("blocks.download");
         fileBox.append(name, anchor);
         body.append(fileBox);
       }
@@ -330,7 +334,7 @@ function bindEditor(editor) {
         checkbox.dataset.blockTask = "";
         checkbox.checked = Boolean(properties.checked);
         checkbox.disabled = !canWrite;
-        checkbox.setAttribute("aria-label", "Todo done");
+        checkbox.setAttribute("aria-label", t("blocks.todo_done"));
         body.append(checkbox);
       } else if (block.type === "bulleted_list_item") {
         const marker = document.createElement("span");
@@ -354,27 +358,27 @@ function bindEditor(editor) {
       const comment = buttonIcon("comment", 18);
       comment.classList.add("block-comment-button");
       comment.dataset.blockComment = block.id;
-      comment.setAttribute("aria-label", "Comments");
-      comment.title = "Comments";
+      comment.setAttribute("aria-label", t("blocks.comment_button"));
+      comment.title = t("blocks.comment_button");
       comment.setAttribute("aria-expanded", "false");
       aside.append(comment);
     }
     if (canWrite) {
       const menuButton = buttonIcon("ellipsis", 18);
       menuButton.dataset.blockMenu = "";
-      menuButton.setAttribute("aria-label", "Block actions");
+      menuButton.setAttribute("aria-label", t("blocks.actions"));
       menuButton.setAttribute("aria-haspopup", "menu");
       menuButton.setAttribute("aria-expanded", "false");
-      menuButton.title = "Block actions";
+      menuButton.title = t("blocks.actions");
       const menu = document.createElement("div");
       menu.className = "kb-block-menu";
       menu.setAttribute("role", "menu");
       menu.hidden = true;
       for (const [action, iconName, label] of [
-        ["up", "up", "Move up"],
-        ["down", "down", "Move down"],
-        ["duplicate", "copy", "Duplicate"],
-        ["delete", "trash", "Delete"],
+        ["up", "up", t("blocks.move_up_item")],
+        ["down", "down", t("blocks.move_down_item")],
+        ["duplicate", "copy", t("blocks.duplicate_item")],
+        ["delete", "trash", t("blocks.delete_item")],
       ]) {
         const button = document.createElement("button");
         button.type = "button";
@@ -439,7 +443,7 @@ function bindEditor(editor) {
     else list.insertBefore(sibling, item);
     try {
       await reorderBlocks();
-      announce("Blocks reordered");
+      announce(t("blocks.reordered"));
       focusContent(item);
     } catch (error) {
       if (direction === "up") list.insertBefore(sibling, item);
@@ -475,7 +479,7 @@ function bindEditor(editor) {
     if (!blockItems().length) {
       await createBlock({ type: "paragraph", text: "", properties: {} });
     }
-    announce("Block deleted");
+    announce(t("blocks.deleted"));
   }
 
   async function duplicateItem(item) {
@@ -485,7 +489,7 @@ function bindEditor(editor) {
     const content = contentFor(item);
     const text = content ? content.innerText : "";
     await createBlock({ type, text, properties }, item, display);
-    announce("Block duplicated");
+    announce(t("blocks.duplicated"));
   }
 
   async function applySlash(item, option) {
@@ -515,7 +519,7 @@ function bindEditor(editor) {
       } else {
         focusContent(next);
       }
-      announce("Block updated");
+      announce(t("blocks.updated"));
     } catch (error) {
       announce(error.message);
     }
@@ -531,7 +535,7 @@ function bindEditor(editor) {
       const file = input.files?.[0];
       input.remove();
       if (!file) return;
-      announce("Uploading...");
+      announce(t("blocks.uploading"));
       try {
         const data = new FormData();
         data.append("file", file);
@@ -541,7 +545,7 @@ function bindEditor(editor) {
           body: data,
         });
         const uploaded = await upload.json().catch(() => ({}));
-        if (!upload.ok) throw new Error(uploaded?.error?.message || "File upload failed");
+        if (!upload.ok) throw new Error(uploaded?.error?.message || t("blocks.upload_failed"));
         const fileRecord = uploaded.data.file;
         const payload = await request("PATCH", `/blocks/item/${item.dataset.blockId}`, {
           type,
@@ -556,7 +560,7 @@ function bindEditor(editor) {
           url: `/api/v1/apps/${appId}/files/${fileRecord.id}`,
         };
         replaceItem(item, payload.data.block, display);
-        announce("File block added");
+        announce(t("blocks.file_added"));
       } catch (error) {
         announce(error.message);
       }
@@ -582,7 +586,7 @@ function bindEditor(editor) {
         properties: { page_id: pageId },
       });
       replaceItem(item, payload.data.block, display);
-      announce("Page link added");
+      announce(t("blocks.page_link_added"));
     } catch (error) {
       announce(error.message);
     }
@@ -609,7 +613,7 @@ function bindEditor(editor) {
       });
       const next = replaceItem(item, payload.data.block, {});
       focusContent(next);
-      announce("Block updated");
+      announce(t("blocks.updated"));
     } catch (error) {
       announce(error.message);
     }
@@ -643,7 +647,7 @@ function bindEditor(editor) {
     const properties = nextType === "task" ? { checked: false } : {};
     try {
       await createBlock({ type: nextType, text: "", properties }, item, {});
-      announce("Saved");
+      announce(t("blocks.saved"));
     } catch (error) {
       announce(error.message);
     }
@@ -696,7 +700,7 @@ function bindEditor(editor) {
     try {
       if (event.target.closest("[data-block-insert]")) {
         await createBlock({ type: "paragraph", text: "", properties: {} }, item, {});
-        announce("Saved");
+        announce(t("blocks.saved"));
       } else if (event.target.closest("[data-block-menu]")) {
         const button = event.target.closest("[data-block-menu]");
         const menu = button.parentElement.querySelector(".kb-block-menu");
@@ -722,7 +726,7 @@ function bindEditor(editor) {
           properties: { checked: event.target.checked },
         });
         item.dataset.blockProperties = JSON.stringify(payload.data.block.properties || {});
-        announce("Saved");
+        announce(t("blocks.saved"));
       } catch (error) {
         announce(error.message);
       }
@@ -859,7 +863,7 @@ function bindEditor(editor) {
     try {
       await reorderBlocks();
       focusContent(dragging);
-      announce("Blocks reordered");
+      announce(t("blocks.reordered"));
     } catch (error) {
       announce(error.message);
     }

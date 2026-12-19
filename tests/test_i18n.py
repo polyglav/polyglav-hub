@@ -27,3 +27,36 @@ def test_icons_and_logo_render(app: Flask) -> None:
     assert html.count("<svg") == 2
     assert 'aria-hidden="true"' in html
     assert "brand-logo" in html
+
+
+def test_client_scripts_use_centralized_locale_catalog() -> None:
+    import re
+    from pathlib import Path
+
+    catalog = load_catalog()
+    paths = [
+        Path("src/polyglav_hub/static/js/comments.js"),
+        Path("src/polyglav_blocks/static/blocks-editor.js"),
+        Path("src/polyglav_pages_app/static/pages-editor.js"),
+        Path("src/polyglav_databases_app/static/databases-app.js"),
+        Path("src/polyglav_databases_app/static/databases-designer.js"),
+    ]
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        assert "loadMessages" in text, path
+        keys = set(re.findall(r'\bt\(\s*"([a-z0-9_.]+)"', text))
+        assert keys, path
+        assert keys <= set(catalog), (path, sorted(keys - set(catalog)))
+    raw_messages = (
+        "Comment request failed",
+        "Block request failed",
+        "Page request failed",
+        "Enter a number",
+        "Remove this view?",
+        "Delete this record? It will move to Trash.",
+        "Unsaved changes",
+    )
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        for message in raw_messages:
+            assert message not in text, (path, message)

@@ -1,3 +1,7 @@
+import { loadMessages, t } from "/static/js/i18n.js";
+
+await loadMessages("en");
+
 const root = document.querySelector("[data-designer]");
 const appId = root?.dataset.appId;
 const databaseId = root?.dataset.databaseId;
@@ -19,7 +23,7 @@ async function api(method, path, body) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload?.error?.message || "Request failed");
+    throw new Error(payload?.error?.message || t("databases.request_failed"));
   }
   return payload;
 }
@@ -77,7 +81,7 @@ for (const form of root?.querySelectorAll("[data-attribute-edit-form]") || []) {
 }
 for (const button of root?.querySelectorAll("[data-attribute-delete]") || []) {
   button.addEventListener("click", async () => {
-    if (!window.confirm("Remove this field and its values?")) return;
+    if (!window.confirm(t("databases.delete_field_confirm"))) return;
     try {
       await api(
         "DELETE",
@@ -159,7 +163,7 @@ for (const form of root?.querySelectorAll("[data-view-edit-form]") || []) {
 }
 for (const button of root?.querySelectorAll("[data-view-delete]") || []) {
   button.addEventListener("click", async () => {
-    if (!window.confirm("Remove this view?")) return;
+    if (!window.confirm(t("databases.delete_view_confirm"))) return;
     try {
       await api("DELETE", `/databases/${databaseId}/views/${button.dataset.viewDelete}`);
       window.location.reload();

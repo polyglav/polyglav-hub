@@ -1,14 +1,14 @@
 {% from "components/icons.html" import icon %}
 {% macro block_editor(app_id, container_type, container_id, blocks, can_write=False, csrf='', page_id='', block_types=None, block_comments=False, comment_counts=None, page_link_options=None) -%}
 {% set placeholders = {
-  'paragraph': 'Type / to insert block',
-  'heading': 'Heading',
-  'task': 'To-do',
-  'bulleted_list_item': 'List item',
-  'numbered_list_item': 'List item',
-  'quote': 'Quote',
-  'callout': 'Callout',
-  'code': 'Type code'
+  'paragraph': t('blocks.placeholder_paragraph'),
+  'heading': t('blocks.placeholder_heading'),
+  'task': t('blocks.placeholder_todo'),
+  'bulleted_list_item': t('blocks.placeholder_list'),
+  'numbered_list_item': t('blocks.placeholder_list'),
+  'quote': t('blocks.placeholder_quote'),
+  'callout': t('blocks.placeholder_callout'),
+  'code': t('blocks.placeholder_code')
 } %}
 <section class="kb-editor" data-block-editor data-api-app="{{ app_id }}" data-container-type="{{ container_type }}" data-container-id="{{ container_id }}" data-can-write="{{ '1' if can_write else '0' }}" data-csrf="{{ csrf }}" data-block-comments="{{ '1' if block_comments else '0' }}" data-page-link-options="{{ (page_link_options or [])|tojson|forceescape }}" aria-label="{{ t('blocks.editor') }}">
   <input type="hidden" data-block-csrf value="{{ csrf }}">
@@ -70,9 +70,9 @@
                  contenteditable="{{ 'true' if can_write else 'false' }}"
                  role="textbox"
                  aria-multiline="true"
-                 aria-label="{{ block['type'].replace('_', ' ') }} block"
+                 aria-label="{{ t('blocks.type_label', type=block['type'].replace('_', ' ')) }}"
                  spellcheck="{{ 'false' if block['type'] == 'code' else 'true' }}"
-                 data-placeholder="{{ placeholders.get(block['type'], 'Type something...') }}"
+                 data-placeholder="{{ placeholders.get(block['type'], t('blocks.placeholder_default')) }}"
                  data-empty="{{ 'false' if block['text'] else 'true' }}">{{ block['text'] }}</div>
           {% endif %}
         </div>

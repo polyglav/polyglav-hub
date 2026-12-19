@@ -196,7 +196,7 @@ Modules and apps contribute server-rendered Jinja templates, plain CSS using the
 - Scripts are ES modules loaded with `type="module"`. No inline event handlers and no global namespace pollution.
 - All user content is escaped. Agent Markdown renders through a safe subset.
 - Labels, landmarks, keyboard paths, focus states, live regions, dialogs, and reduced motion follow `docs/ui.md`.
-- User-facing strings are centralized in the locale catalog where kernel JavaScript and Python share them.
+- User-facing strings are centralized in the locale catalog where kernel and package JavaScript and Python share them through the shared i18n module.
 
 ## Permission And Tool Rules
 

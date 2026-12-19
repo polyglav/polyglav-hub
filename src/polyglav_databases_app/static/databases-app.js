@@ -1,3 +1,7 @@
+import { loadMessages, t } from "/static/js/i18n.js";
+
+await loadMessages("en");
+
 function jsonScript(root, selector) {
   const node = root?.querySelector(selector);
   if (!node) return null;
@@ -19,7 +23,7 @@ async function dbRequest(appId, path, method, body, csrf) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload?.error?.message || "Request failed");
+    throw new Error(payload?.error?.message || t("databases.request_failed"));
   }
   return payload;
 }
@@ -34,7 +38,7 @@ function initViewControls(root) {
   const config = jsonScript(root, "script[data-view-config]") || {};
   const operators = jsonScript(root, "script[data-filter-operators]") || {};
 
-  async function patchView(patch, statusMessage = "View updated") {
+  async function patchView(patch, statusMessage = t("databases.view_updated")) {
     await dbRequest(
       appId,
       `/databases/${databaseId}/views/${viewId}`,
@@ -82,7 +86,7 @@ function initViewControls(root) {
     filterValue.disabled = ["is_empty", "is_not_empty"].includes(operator);
     if (type === "number") {
       const number = Number(raw);
-      if (!Number.isFinite(number)) throw new Error("Enter a number");
+      if (!Number.isFinite(number)) throw new Error(t("databases.enter_number"));
       return number;
     }
     if (type === "checkbox") {
@@ -94,7 +98,7 @@ function initViewControls(root) {
         if (!parsed || !parsed.app_id || !parsed.page_id) throw new Error();
         return { app_id: String(parsed.app_id), page_id: String(parsed.page_id) };
       } catch (error) {
-        throw new Error("Enter page JSON with app_id and page_id");
+        throw new Error(t("databases.enter_page_json"));
       }
     }
     return raw;
@@ -215,19 +219,19 @@ function initRecordEditors() {
     root.addEventListener("input", (event) => {
       const group = event.target.closest("[data-record-field-group]");
       if (group) group.dataset.dirty = "1";
-      say("Unsaved changes");
+      say(t("databases.unsaved"));
     });
     root.addEventListener("change", (event) => {
       const group = event.target.closest("[data-record-field-group]");
       if (group) group.dataset.dirty = "1";
-      say("Unsaved changes");
+      say(t("databases.unsaved"));
     });
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const title = titleInput?.value.trim() || "";
       if (!title) {
-        say("Title is required");
+        say(t("databases.title_required"));
         titleInput?.focus();
         return;
       }
@@ -240,18 +244,18 @@ function initRecordEditors() {
       }
       const titleChanged = titleInput && titleInput.value !== titleInput.dataset.initial;
       if (!isNew && !titleChanged && Object.keys(values).length === 0) {
-        say("No changes");
+        say(t("databases.no_changes"));
         return;
       }
       const payload = isNew ? { title, values } : { values };
       if (isNew || titleChanged) payload.title = title;
-      say("Saving...");
+      say(t("databases.saving"));
       try {
         const result = isNew
           ? await dbRequest(appId, `/databases/${databaseId}/records`, "POST", payload, csrf)
           : await dbRequest(appId, `/records/${recordId}`, "PATCH", payload, csrf);
         const saved = result.data.record;
-        say("Saved");
+        say(t("databases.saved"));
         if (isNew) {
           if (openMode === "full") {
             window.location.href = `/a/${slug}/databases/${databaseId}/records/${saved.id}`;
@@ -268,7 +272,7 @@ function initRecordEditors() {
 
     root.querySelector("[data-record-delete]")?.addEventListener("click", async () => {
       if (!recordId) return;
-      if (!window.confirm("Delete this record? It will move to Trash.")) return;
+      if (!window.confirm(t("databases.delete_record_confirm"))) return;
       try {
         await dbRequest(appId, `/records/${recordId}`, "DELETE", undefined, csrf);
         window.location.href = `/a/${slug}/databases/${databaseId}?view=${viewId}`;
