@@ -198,7 +198,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.10.0",
+                "kernel_version": ">=0.3.0,<0.11.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -229,7 +229,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.10.0",
+                "kernel_version": ">=0.3.0,<0.11.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -557,8 +557,20 @@ def run_smoke() -> int:
                     "password": "a long smoke password",
                 },
             )
-            if code != 200 or "Continue" not in home_html or "Smoke App" not in home_html:
+            if (
+                code != 200
+                or "Continue" not in home_html
+                or "Smoke App" not in home_html
+                or "Notifications by app" not in home_html
+                or "Open comment threads" not in home_html
+            ):
                 raise RuntimeError(f"Web login or Home failed: {code}")
+            if not (
+                home_html.index("data-theme-toggle")
+                < home_html.index('href="/search"')
+                < home_html.index("notification-popover")
+            ):
+                raise RuntimeError("Web topbar actions are out of order")
             code, apps_html = raw_request(web, "GET", "/apps")
             if code != 200 or "Smoke App" not in apps_html:
                 raise RuntimeError(f"Web Apps page failed: {code}")
@@ -566,8 +578,22 @@ def run_smoke() -> int:
             if code != 200 or "Smoke App" not in catalog_html:
                 raise RuntimeError(f"Web app catalog failed: {code}")
             code, app_html = raw_request(web, "GET", "/a/smoke-app")
-            if code != 200 or "Smoke App" not in app_html:
+            if (
+                code != 200
+                or "Smoke App" not in app_html
+                or "app-switcher-item" not in app_html
+                or "<span>Overview</span>" in app_html
+            ):
                 raise RuntimeError(f"Web app shell failed: {code}")
+            code, locale_js = raw_request(web, "GET", "/static/js/i18n.js")
+            code_json, locale_json = raw_request(web, "GET", "/locale/en.json")
+            if (
+                code != 200
+                or "loadMessages" not in locale_js
+                or code_json != 200
+                or "databases.delete_record_confirm" not in locale_json
+            ):
+                raise RuntimeError(f"Web locale assets failed: {code} {code_json}")
             code, settings_html = raw_request(web, "GET", "/a/smoke-app/settings")
             if code != 200 or "setting-show_header" not in settings_html:
                 raise RuntimeError(f"Web app settings page failed: {code}")
@@ -894,7 +920,7 @@ def run_smoke() -> int:
                 raise RuntimeError(f"Pages app installation failed: {installed_pages}")
             pages_app_id = installed_pages[1]["data"]["app"]["id"]
             code, pages_landing = raw_request(client, "GET", "/a/pages")
-            if code != 200 or "Open pages" not in pages_landing:
+            if code != 200 or "Open pages" not in pages_landing or "No pages yet" not in pages_landing:
                 raise RuntimeError(f"Pages app landing failed: {code}")
             code, pages_tree_html = raw_request(client, "GET", "/a/pages/pages")
             if code != 200 or "New page" not in pages_tree_html:
@@ -912,6 +938,13 @@ def run_smoke() -> int:
             )
             if code != 200 or "Smoke product page" not in created_page_html:
                 raise RuntimeError(f"Pages app page creation failed: {code}")
+            code, pages_landing_populated = raw_request(client, "GET", "/a/pages")
+            if (
+                code != 200
+                or "kb-landing-card" not in pages_landing_populated
+                or "Smoke product page" not in pages_landing_populated
+            ):
+                raise RuntimeError(f"Pages app populated landing failed: {code}")
             pages_base = f"/api/v1/apps/{pages_app_id}"
             code, payload = client.get(pages_base + "/pages")
             if code != 200 or not payload.get("data", {}).get("pages"):
@@ -1073,6 +1106,13 @@ def run_smoke() -> int:
             )
             if code != 200 or "Smoke recipes" not in db_created_page:
                 raise RuntimeError(f"Databases app database creation failed: {code}")
+            code, db_landing_populated = raw_request(client, "GET", "/a/databases")
+            if (
+                code != 200
+                or "db-landing-card" not in db_landing_populated
+                or "Smoke recipes" not in db_landing_populated
+            ):
+                raise RuntimeError(f"Databases app populated landing failed: {code}")
             db_api = f"/api/v1/apps/{databases_app_id}/databases"
             code, payload = client.get(db_api)
             if code != 200 or not payload.get("data", {}).get("databases"):
@@ -1179,7 +1219,13 @@ def run_smoke() -> int:
             code, db_page_html = raw_request(
                 client, "GET", f"/a/databases/databases/{recipes_db}?view={view_ids['Published']}"
             )
-            if code != 200 or "Bread" not in db_page_html or "Soup" in db_page_html:
+            if (
+                code != 200
+                or "Bread" not in db_page_html
+                or "Soup" in db_page_html
+                or "Archive database" not in db_page_html
+                or f"/a/databases/databases/{recipes_db}/delete" not in db_page_html
+            ):
                 raise RuntimeError(f"Databases app table view failed: {code}")
             for name, path, marker in (
                 ("By status", f"/a/databases/databases/{recipes_db}?view={view_ids['By status']}", "db-board"),

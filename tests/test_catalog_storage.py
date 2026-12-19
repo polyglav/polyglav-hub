@@ -30,7 +30,7 @@ def seed_packages(db: sqlite3.Connection) -> tuple[dict, dict]:
             "name": "Blocks",
             "version": "1.2.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.10.0",
+            "kernel_version": ">=0.3.0,<0.11.0",
             "entry": "entry.py:register",
             "modules": [
                 {
@@ -49,7 +49,7 @@ def seed_packages(db: sqlite3.Connection) -> tuple[dict, dict]:
             "name": "Pages App",
             "version": "2.1.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.10.0",
+            "kernel_version": ">=0.3.0,<0.11.0",
             "entry": "entry.py:register",
             "apps": [
                 {
@@ -115,7 +115,7 @@ def test_upserts_preserve_lifecycle_state(db: sqlite3.Connection) -> None:
             "name": "Blocks",
             "version": "1.3.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.10.0",
+            "kernel_version": ">=0.3.0,<0.11.0",
             "entry": "entry.py:register",
             "modules": [{"key": "blocks", "name": "Blocks", "version": "1.3.0"}],
         }), "/tmp/blocks/manifest.json")
@@ -124,7 +124,7 @@ def test_upserts_preserve_lifecycle_state(db: sqlite3.Connection) -> None:
             "name": "Blocks",
             "version": "1.3.0",
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.10.0",
+            "kernel_version": ">=0.3.0,<0.11.0",
             "entry": "entry.py:register",
             "modules": [{"key": "blocks", "name": "Blocks", "version": "1.3.0"}],
         })["modules"][0]

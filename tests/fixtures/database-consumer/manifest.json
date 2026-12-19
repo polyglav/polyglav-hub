@@ -3,7 +3,7 @@
   "name": "Database Consumer App Package",
   "version": "1.0.0",
   "api_version": 1,
-  "kernel_version": ">=0.8.0,<0.10.0",
+  "kernel_version": ">=0.8.0,<0.11.0",
   "description": "Fixture app depending on the bundled Databases module",
   "icon": "database",
   "entry": "entry.py:register",

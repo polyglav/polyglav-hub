@@ -1,6 +1,6 @@
 # Polyglav Hub Plan
 
-Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, the Pages app v0.7.0, the Databases module v0.8.0, and the Databases app v0.9.0 are complete. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
+Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, the Pages app v0.7.0, the Databases module v0.8.0, and the Databases app v0.9.0 are complete. v0.10.0 cleanup work is in progress. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
 
 ## Direction
 
