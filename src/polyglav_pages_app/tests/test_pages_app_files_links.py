@@ -15,7 +15,7 @@ from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_pages import services as pages
 from polyglav_pages.trash import delete_page
 
-FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
+FIXTURE_PACKAGES = Path("tests") / "fixtures" / "packages"
 
 
 def test_pages_app_renders_links_images_files_and_missing_references(app, client, db, monkeypatch) -> None:
@@ -64,7 +64,7 @@ def test_pages_app_renders_links_images_files_and_missing_references(app, client
     assert f"/api/v1/apps/{app_row['id']}/files/{stored['id']}" in html
     assert 'class="kb-image"' in html
     assert "data-page-upload-submit" not in html
-    script = (Path(__file__).parents[1] / "src" / "polyglav_blocks" / "static" / "blocks-editor.js").read_text()
+    script = (Path("src") / "polyglav_blocks" / "static" / "blocks-editor.js").read_text()
     for marker in ("FormData", "/files", "file_id", "data-block-file-link", "blockLinkMissing"):
         assert marker in script
     # Removing references shows explicit missing states instead of broken controls.

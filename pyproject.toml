@@ -71,7 +71,8 @@ polyglav_databases_app = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "src"]
+pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py311"

@@ -15,7 +15,7 @@ from polyglav_hub.migrations import apply_migrations
 
 os.environ.setdefault(
     "POLYGLAV_HUB_CONFIG",
-    str(Path(__file__).parent / "fixtures" / "empty-config.toml"),
+    str(Path(__file__).parent / "tests" / "fixtures" / "empty-config.toml"),
 )
 
 

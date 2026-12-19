@@ -17,8 +17,8 @@ from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_pages import links, revisions, services as pages
 from polyglav_blocks import services as blocks
 
-FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
-CONSUMER_APP = Path(__file__).parent / "fixtures" / "module-consumer"
+FIXTURE_PACKAGES = Path("tests") / "fixtures" / "packages"
+CONSUMER_APP = Path("tests") / "fixtures" / "module-consumer"
 
 
 def _setup(app, client, db, monkeypatch):

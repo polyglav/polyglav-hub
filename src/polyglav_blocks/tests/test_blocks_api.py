@@ -12,7 +12,7 @@ from polyglav_hub.extensions.context import ExtensionContext
 from polyglav_hub.extensions.runtime import load_extensions
 from polyglav_hub.extensions.sync import sync_catalog
 
-FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
+FIXTURE_PACKAGES = Path("tests") / "fixtures" / "packages"
 
 
 def _csrf(client) -> str:

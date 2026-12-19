@@ -19,7 +19,7 @@ from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_pages import services as pages
 from polyglav_pages.trash import delete_page
 
-CONSUMER = Path(__file__).parent / "fixtures" / "database-consumer"
+CONSUMER = Path("tests") / "fixtures" / "database-consumer"
 
 
 def _setup(app, db, monkeypatch):

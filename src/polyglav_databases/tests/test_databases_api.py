@@ -14,8 +14,8 @@ from polyglav_hub.extensions import discovery
 from polyglav_hub.extensions.runtime import load_extensions
 from polyglav_hub.extensions.sync import sync_catalog
 
-FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
-CONSUMER = Path(__file__).parent / "fixtures" / "database-consumer"
+FIXTURE_PACKAGES = Path("tests") / "fixtures" / "packages"
+CONSUMER = Path("tests") / "fixtures" / "database-consumer"
 
 
 def _setup(app, client, db, monkeypatch):

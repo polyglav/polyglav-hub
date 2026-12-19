@@ -18,7 +18,7 @@ from polyglav_hub.extensions.runtime import load_extensions
 from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_pages import services as pages
 
-CONSUMER = Path(__file__).parent / "fixtures" / "database-consumer"
+CONSUMER = Path("tests") / "fixtures" / "database-consumer"
 
 
 def _setup(app, client, db, monkeypatch):

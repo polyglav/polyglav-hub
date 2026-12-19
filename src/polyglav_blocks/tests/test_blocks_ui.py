@@ -8,7 +8,7 @@ import polyglav_blocks
 from polyglav_hub.extensions.context import ExtensionContext, ExtensionRegistry
 from polyglav_hub.extensions.templates import PackageTemplateLoader
 
-KERNEL_TEMPLATES = Path(__file__).parents[1] / "src" / "polyglav_hub" / "templates"
+KERNEL_TEMPLATES = Path("src") / "polyglav_hub" / "templates"
 
 
 def test_blocks_editor_template_and_assets_load_from_package() -> None:

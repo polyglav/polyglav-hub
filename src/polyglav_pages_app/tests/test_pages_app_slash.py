@@ -13,7 +13,7 @@ from polyglav_hub.extensions.runtime import load_extensions
 from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_pages import services as pages
 
-FIXTURE_PACKAGES = Path(__file__).parent / "fixtures" / "packages"
+FIXTURE_PACKAGES = Path("tests") / "fixtures" / "packages"
 
 
 def test_pages_editor_renders_slash_menu_with_all_types_and_keyboard_script(app, client, db, monkeypatch) -> None:
@@ -54,7 +54,7 @@ def test_pages_editor_renders_slash_menu_with_all_types_and_keyboard_script(app,
     page_script = (Path(polyglav_pages_app.__file__).parent / "static" / "pages-editor.js").read_text()
     assert "/a/pages/packages/blocks/static/blocks-editor.js" in html
     assert "blocksEditorUrl" in page_script
-    block_script = (Path(__file__).parents[1] / "src" / "polyglav_blocks" / "static" / "blocks-editor.js").read_text()
+    block_script = (Path("src") / "polyglav_blocks" / "static" / "blocks-editor.js").read_text()
     for marker in (
         "openSlashFor", "ArrowDown", "ArrowUp", "Escape", "aria-selected",
         "applySlash", "data-page-id", "data-slash-type", "markdownShortcuts",

@@ -5,7 +5,7 @@ from pathlib import Path
 import polyglav_pages_app
 
 ROOT = Path(polyglav_pages_app.__file__).parent
-BLOCKS = Path(__file__).parents[1] / "src" / "polyglav_blocks"
+BLOCKS = Path("src") / "polyglav_blocks"
 
 
 def test_pages_editor_integrates_accessible_drag_keyboard_and_task_controls() -> None:
