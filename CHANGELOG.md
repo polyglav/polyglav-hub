@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Changed hub dashboard widgets and editor.
 - Fixed auth branding and removed theme toggle.
 - Added cleanup verification coverage.
 - Moved client status messages into locale catalog.

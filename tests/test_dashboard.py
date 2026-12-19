@@ -32,19 +32,15 @@ def test_dashboard_layout_api_validation_and_persistence(
     data = current.get_json()["data"]
     assert data["customized"] is False
     assert [item["key"] for item in data["widgets"]] == [
-        "continue",
         "access_requests",
-        "notifications",
         "comments",
-        "account",
     ]
     assert all(item["enabled"] for item in data["widgets"])
     saved = client.put(
         "/api/v1/dashboard",
         json={
             "widgets": [
-                {"key": "account", "enabled": True, "span": 4},
-                {"key": "continue", "enabled": True, "span": 12},
+                {"key": "comments", "enabled": True, "span": 12},
                 {"key": "access_requests", "enabled": False, "span": 6},
             ]
         },
@@ -54,19 +50,16 @@ def test_dashboard_layout_api_validation_and_persistence(
     payload = saved.get_json()["data"]
     assert payload["customized"] is True
     assert [(item["key"], item["enabled"], item["span"]) for item in payload["widgets"]] == [
-        ("account", True, 4),
-        ("continue", True, 12),
+        ("comments", True, 12),
         ("access_requests", False, 6),
-        ("notifications", False, 6),
-        ("comments", False, 6),
     ]
     for body in (
         {"widgets": "bad"},
         {"widgets": [{"key": "unknown"}]},
-        {"widgets": [{"key": "continue"}, {"key": "continue"}]},
-        {"widgets": [{"key": "continue", "span": 5}]},
-        {"widgets": [{"key": "continue", "span": True}]},
-        {"widgets": [{"key": "continue", "enabled": "yes"}]},
+        {"widgets": [{"key": "comments"}, {"key": "comments"}]},
+        {"widgets": [{"key": "comments", "span": 5}]},
+        {"widgets": [{"key": "comments", "span": True}]},
+        {"widgets": [{"key": "comments", "enabled": "yes"}]},
     ):
         response = client.put("/api/v1/dashboard", json=body, headers={"X-CSRF-Token": csrf})
         assert response.status_code == 422, body
@@ -97,11 +90,10 @@ def test_dashboard_widget_content_is_scoped(app: Flask, db) -> None:
         request_app_access(db, app_one["id"], requester["id"], "Please")
     assert [item["app_id"] for item in pending_access_requests(db, owner["id"])] == [app_one["id"]]
     assert pending_access_requests(db, requester["id"]) == []
-    apps = widget_content(db, owner, "continue")
-    assert apps["kind"] == "apps"
-    assert [item["id"] for item in apps["apps"]] == [app_one["id"]]
-    requests = widget_content(db, owner, "access_requests")
-    assert requests["requests"][0]["email"] == "requester@example.com"
+    attention = widget_content(db, owner, "access_requests")
+    assert attention["kind"] == "attention"
+    assert attention["requests"][0]["email"] == "requester@example.com"
+    assert attention["notifications"]
     with transaction(db):
         db.execute(
             """
@@ -141,13 +133,13 @@ def test_dashboard_widget_content_is_scoped(app: Flask, db) -> None:
                 "2026-12-19T10:00:00+00:00",
             ),
         )
-    groups = widget_content(db, owner, "notifications")
-    assert groups == {
-        "kind": "notifications",
-        "groups": [
-            {"app_slug": "pages", "app_name": "Pages", "total": 2, "unread": 2}
-        ],
-    }
+    attention = widget_content(db, owner, "access_requests")
+    assert attention["kind"] == "attention"
+    assert attention["requests"][0]["email"] == "requester@example.com"
+    assert any(
+        item["title"] == "Notice" and item["app_name"] == "Pages"
+        for item in attention["notifications"]
+    )
     threads = widget_content(db, owner, "comments")
     assert threads["kind"] == "comments"
     assert len(threads["threads"]) == 1
@@ -158,7 +150,6 @@ def test_dashboard_widget_content_is_scoped(app: Flask, db) -> None:
     assert thread["body"] == "Please check this"
     assert thread["title"] == "pages.page"
     assert thread["url"] == "/a/pages"
-    assert widget_content(db, owner, "account")["user"]["id"] == owner["id"]
 
 
 def test_active_extension_widget_is_available_and_filtered(app: Flask, db) -> None:

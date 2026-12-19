@@ -326,7 +326,7 @@ Static serving rejects path traversal and missing files with `404`. Package asse
 
 ## Dashboard
 
-Each user has an editable hub widget layout. Built-in widgets cover installed apps, pending access requests for apps the user can manage, and account summary. Active extension widgets registered through `add_widget` are merged into available choices. Widgets requiring unavailable modules are not listed.
+Each user has an editable hub widget layout. Built-in widgets cover pending access requests and unread notifications for the Needs attention widget, and open comment threads for the Open comments widget. Active extension widgets registered through `add_widget` are merged into available choices. Widgets requiring unavailable modules are not listed.
 
 | Method | Path | Purpose |
 |---|---|---|

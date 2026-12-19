@@ -57,7 +57,7 @@
   "home.edit_widgets": "Edit widgets",
   "home.edit_description": "Choose what appears on Home and how much space each widget takes.",
   "home.review": "Review",
-  "home.no_attention": "No access requests need attention.",
+  "home.no_attention": "Nothing needs attention.",
   "home.administrator": "Administrator",
   "home.no_widgets": "No widgets selected",
   "home.no_widgets_body": "Choose a few widgets for your Home.",
@@ -542,5 +542,7 @@
   "databases.saved": "Saved",
   "databases.delete_record_confirm": "Delete this record? It will move to Trash.",
   "databases.delete_field_confirm": "Remove this field and its values?",
-  "databases.delete_view_confirm": "Remove this view?"
+  "databases.delete_view_confirm": "Remove this view?",
+  "home.show": "Show",
+  "home.widget": "Widget"
 }

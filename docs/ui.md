@@ -77,15 +77,15 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 ### Hub Home
 
 - Header: title Home, short description, All apps button, and Edit widgets button.
-- Content is a 12-column responsive dashboard grid of user-selected widgets.
-- Built-in widgets use real available data: Continue for installed accessible apps, Needs attention for manageable pending access requests, Notifications by app grouped from the user inbox, Open comment threads from accessible apps, and Account summary. Widgets from other modules such as chat are registered when those modules are active.
+- Content is a full-width 12-column responsive dashboard grid of user-selected widgets.
+- Built-in widgets use real available data: Needs attention combines pending access requests and unread notifications with app tags, and Open comments lists open top-level threads with app tags. Widgets from other modules such as chat are registered when those modules are active.
 - Widgets support enabled state and width spans of one third, half, or full width.
 - Empty state when no widgets are enabled links to widget editing.
 
 ### Home Widget Editor
 
 - Header with Cancel link.
-- Form rows with enabled checkbox, widget title and description, and width selection.
+- Compact table with enabled, widget, order, and width columns.
 - Save action returns to Home with a toast. Reset action appears when a custom layout exists.
 
 ### Apps

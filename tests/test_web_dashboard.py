@@ -39,42 +39,41 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     home = client.get("/home")
     assert home.status_code == 200
     html = home.get_data(as_text=True)
-    assert "Continue" in html
     assert "Needs attention" in html
-    assert "Account" in html
+    assert "Open comments" in html
+    assert "Continue" not in html
+    assert "Notifications by app" not in html
+    assert 'data-widget="access_requests"' in html
+    assert 'data-widget="comments"' in html
+    assert 'class="page page-wide"' in html
     assert 'href="/home/edit"' in html
-    assert 'href="/apps/catalog"' in html
     assert 'class="icon-button is-active" href="/home"' in html
     edit = client.get("/home/edit")
     assert edit.status_code == 200
     edit_html = edit.get_data(as_text=True)
-    assert 'name="enabled-continue"' in edit_html
-    assert 'name="span-continue"' in edit_html
-    assert 'name="enabled-notifications"' in edit_html
+    assert 'class="table widget-table"' in edit_html
+    assert 'name="enabled-access_requests"' in edit_html
+    assert 'name="span-access_requests"' in edit_html
     assert 'name="enabled-comments"' in edit_html
+    assert 'name="span-comments"' in edit_html
+    assert 'name="enabled-continue"' not in edit_html
     assert "style=" not in edit_html
     token = _csrf(edit_html)
     saved = client.post(
         "/home/edit",
         data={
             "_csrf": token,
-            "enabled-account": "1",
-            "enabled-continue": "1",
-            "order-account": "2",
-            "span-account": "4",
-            "order-continue": "1",
-            "span-continue": "12",
-            "order-access_requests": "3",
+            "enabled-comments": "1",
+            "order-comments": "1",
+            "span-comments": "12",
+            "order-access_requests": "2",
             "span-access_requests": "6",
         },
     )
     assert saved.status_code == 302
     updated = client.get("/home").get_data(as_text=True)
-    assert 'data-widget="continue"' in updated
-    assert 'data-widget="account"' in updated
+    assert 'data-widget="comments"' in updated
     assert 'data-widget="access_requests"' not in updated
-    assert 'data-widget="notifications"' not in updated
-    assert 'data-widget="comments"' not in updated
     edit_again = client.get("/home/edit").get_data(as_text=True)
     assert "Reset widgets" in edit_again
     token = _csrf(edit_again)
@@ -82,7 +81,6 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     assert reset.status_code == 302
     restored = client.get("/home").get_data(as_text=True)
     assert 'data-widget="access_requests"' in restored
-    assert 'data-widget="notifications"' in restored
     assert 'data-widget="comments"' in restored
 
 
@@ -152,10 +150,11 @@ def test_home_shows_scoped_real_data_and_escapes_content(
     assert "other@example.com" in home
     assert "&lt;b&gt;Please&lt;/b&gt;" in home
     assert "<b>Please</b>" not in home
-    assert "Notifications by app" in home
-    assert "Open comment threads" in home
+    assert "Needs attention" in home
+    assert "Open comments" in home
+    assert "&lt;b&gt;Notice&lt;/b&gt;" in home
+    assert "<b>Notice</b>" not in home
     assert "&lt;script&gt;C&lt;/script&gt;" in home
     assert "<script>C</script>" not in home
-    assert "2 unread of 2" in home
     assert f"/a/{installed['slug']}" in home
     assert requester == owner_id

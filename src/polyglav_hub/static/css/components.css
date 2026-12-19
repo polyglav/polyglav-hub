@@ -659,3 +659,26 @@ textarea:focus {
 .comment-chip-remove:hover, .comment-chip-remove:focus-visible { color: var(--text); }
 .mention-popover button { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .comment-action, .comment-composer-actions .comment-send { transition: none; } }
+
+.widget-table td {
+  vertical-align: middle;
+}
+
+.widget-table .input {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+}
+
+.widget-table .input-narrow {
+  width: 5rem;
+}
+
+.widget-label {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-sm);
+}
+
+.widget-label strong {
+  font-weight: 600;
+}

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
 {% block title %}{{ t('home.title') }} - {{ t('app.name') }}{% endblock %}
+{% block page_class %} page-wide{% endblock %}
 {% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a>{% endblock %}
 {% block content %}
   <div class="page-header">
@@ -20,58 +21,30 @@
         <article class="card widget span-{{ widget['span'] }}" data-widget="{{ widget['key'] }}">
           <div class="row widget-header">
             <span class="widget-title">{{ icon(widget['icon']) }}<h2>{{ widget['title'] }}</h2></span>
-            {% if widget['key'] == 'continue' %}
-              <a class="widget-link" href="/apps">{{ t('nav.all_apps') }}</a>
-            {% elif widget['key'] == 'notifications' %}
-              <a class="widget-link" href="/notifications">{{ t('notifications.title') }}</a>
-            {% elif widget['key'] == 'account' %}
-              <a class="widget-link" href="/profile">{{ t('nav.profile') }}</a>
-            {% endif %}
           </div>
           <div class="widget-body">
-            {% if widget['content']['kind'] == 'apps' %}
-              {% if widget['content']['apps'] %}
+            {% if widget['content']['kind'] == 'attention' %}
+              {% if widget['content']['requests'] or widget['content']['notifications'] %}
                 <ul class="stat-list">
-                  {% for item in widget['content']['apps'] %}
+                  {% for item in widget['content']['requests'] %}
                     <li>
-                      <a class="stat-row" href="/a/{{ item['slug'] }}">
-                        <span class="stat-label">{{ icon(item['icon'] if item['icon'] else 'layers') }}<span>{{ item['name'] }}</span></span>
-                        <span class="badge">{{ item['role'] }}</span>
+                      <a class="stat-row" href="/a/{{ item['app_slug'] }}/access?tab=requests">
+                        <span class="stat-label">{{ icon('shield') }}<span class="stat-copy"><span class="stat-label">{{ item['email'] }}</span>{% if item['message'] %}<small>{{ item['message'] }}</small>{% endif %}</span></span>
+                        <span class="badge">{{ item['app_name'] }}</span>
                       </a>
                     </li>
                   {% endfor %}
-                </ul>
-              {% else %}
-                <p class="muted">{{ t('apps.empty') }}</p>
-                <a class="button" href="/apps/catalog">{{ t('apps.install') }}</a>
-              {% endif %}
-            {% elif widget['content']['kind'] == 'access_requests' %}
-              {% if widget['content']['requests'] %}
-                <ul class="stat-list">
-                  {% for item in widget['content']['requests'] %}
-                    <li class="stat-row">
-                      <span class="stat-label">{{ icon('shield') }}<span>{{ item['email'] }} · {{ item['app_name'] }}{% if item['message'] %} · {{ item['message'] }}{% endif %}</span></span>
-                      <a class="widget-link" href="/a/{{ item['app_slug'] }}/access?tab=requests">{{ t('home.review') }}</a>
+                  {% for item in widget['content']['notifications'] %}
+                    <li>
+                      <a class="stat-row" href="{{ item['url'] }}">
+                        <span class="stat-label">{{ icon('bell') }}<span class="stat-copy"><span class="stat-label">{{ item['title'] }}</span>{% if item['body'] %}<small>{{ item['body'] }}</small>{% endif %}</span></span>
+                        <span class="badge">{{ item['app_name'] or t('notifications.hub') }}</span>
+                      </a>
                     </li>
                   {% endfor %}
                 </ul>
               {% else %}
                 <p class="muted">{{ t('home.no_attention') }}</p>
-              {% endif %}
-            {% elif widget['content']['kind'] == 'notifications' %}
-              {% if widget['content']['groups'] %}
-                <ul class="stat-list">
-                  {% for item in widget['content']['groups'] %}
-                    <li>
-                      <a class="stat-row{% if item['unread'] %} is-unread{% endif %}" href="/notifications">
-                        <span class="stat-label">{{ icon('bell') }}<span class="stat-copy"><span class="stat-label">{{ item['app_name'] or t('notifications.hub') }}</span><small>{{ t('home.notifications_count', unread=item['unread'], total=item['total']) }}</small></span></span>
-                        <span class="stat-count">{{ item['unread'] }}</span>
-                      </a>
-                    </li>
-                  {% endfor %}
-                </ul>
-              {% else %}
-                <p class="muted">{{ t('notifications.empty') }}</p>
               {% endif %}
             {% elif widget['content']['kind'] == 'comments' %}
               {% if widget['content']['threads'] %}
@@ -80,6 +53,7 @@
                     <li>
                       <a class="stat-row" href="{{ item['url'] }}">
                         <span class="stat-label">{{ icon('message-circle') }}<span class="stat-copy"><span class="stat-label">{{ item['author'] }} · {{ item['title'] }}</span><small>{{ item['body'] }}</small></span></span>
+                        <span class="badge">{{ item['app_name'] }}</span>
                       </a>
                     </li>
                   {% endfor %}
@@ -87,11 +61,6 @@
               {% else %}
                 <p class="muted">{{ t('comments.empty') }}</p>
               {% endif %}
-            {% elif widget['content']['kind'] == 'account' %}
-              <ul class="stat-list">
-                <li class="stat-row"><span class="stat-label">{{ icon('user') }}<span>{{ widget['content']['user']['display_name'] }}</span></span><span class="muted">{{ widget['content']['user']['email'] }}</span></li>
-                <li class="stat-row"><span class="stat-label">{{ icon('shield') }}<span>{{ t('home.administrator') }}</span></span><span class="badge">{{ t('common.yes') if widget['content']['user']['is_admin'] else t('common.no') }}</span></li>
-              </ul>
             {% elif widget['content']['kind'] == 'extension' %}
               {{ widget['content']['html']|safe }}
             {% endif %}

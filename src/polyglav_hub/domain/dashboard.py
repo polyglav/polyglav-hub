@@ -6,50 +6,25 @@ from collections.abc import Callable
 from typing import Any
 
 from ..errors import ApiError
-from .apps import list_apps_for_user
 from .clock import now_iso
 
 SPANS = (4, 6, 12)
 
 BUILTIN_WIDGETS: tuple[dict[str, Any], ...] = (
     {
-        "key": "continue",
-        "title": "Continue",
-        "description": "Installed apps you can open now.",
-        "icon": "grid",
-        "default_span": 6,
-        "source": "kernel",
-    },
-    {
         "key": "access_requests",
         "title": "Needs attention",
-        "description": "Pending access requests for apps you manage.",
+        "description": "Pending access requests and unread notifications.",
         "icon": "shield",
         "default_span": 6,
         "source": "kernel",
     },
     {
-        "key": "notifications",
-        "title": "Notifications by app",
-        "description": "Unread and total notifications grouped by app.",
-        "icon": "bell",
-        "default_span": 6,
-        "source": "kernel",
-    },
-    {
         "key": "comments",
-        "title": "Open comment threads",
-        "description": "Recent top-level comments that are still open.",
+        "title": "Open comments",
+        "description": "Recent open comment threads across your apps.",
         "icon": "message-circle",
         "default_span": 6,
-        "source": "kernel",
-    },
-    {
-        "key": "account",
-        "title": "Account",
-        "description": "Your profile, app roles, and shortcuts.",
-        "icon": "user",
-        "default_span": 4,
         "source": "kernel",
     },
 )
@@ -294,33 +269,43 @@ def pending_access_requests(
     ]
 
 
-def notification_app_groups(
+def unread_notifications(
     connection: sqlite3.Connection,
     user_id: str,
+    *,
+    limit: int = 5,
 ) -> list[dict[str, Any]]:
     rows = connection.execute(
         """
-        SELECT COALESCE(apps.slug, '') AS app_slug,
+        SELECT notifications.id, notifications.title, notifications.body,
+               notifications.url, notifications.created_at,
                COALESCE(apps.name, '') AS app_name,
-               COUNT(*) AS total,
-               SUM(CASE WHEN notifications.read_at IS NULL THEN 1 ELSE 0 END) AS unread
+               COALESCE(apps.slug, '') AS app_slug
         FROM notifications
         LEFT JOIN apps ON apps.id = notifications.app_id
-        WHERE notifications.user_id = ?
-        GROUP BY notifications.app_id, apps.slug, apps.name
-        ORDER BY unread DESC, total DESC, app_name ASC
+        WHERE notifications.user_id = ? AND notifications.read_at IS NULL
+        ORDER BY notifications.created_at DESC, notifications.rowid DESC
+        LIMIT ?
         """,
-        (user_id,),
+        (user_id, max(1, min(int(limit), 20))),
     ).fetchall()
-    return [
-        {
-            "app_slug": str(row["app_slug"]),
-            "app_name": str(row["app_name"]),
-            "total": int(row["total"] or 0),
-            "unread": int(row["unread"] or 0),
-        }
-        for row in rows
-    ]
+    result = []
+    for row in rows:
+        body = str(row["body"] or "")
+        if len(body) > 120:
+            body = body[:117] + "..."
+        result.append(
+            {
+                "id": str(row["id"]),
+                "title": str(row["title"] or ""),
+                "body": body,
+                "url": str(row["url"] or "/notifications"),
+                "app_name": str(row["app_name"] or ""),
+                "app_slug": str(row["app_slug"] or ""),
+                "created_at": str(row["created_at"] or ""),
+            }
+        )
+    return result
 
 
 def open_comment_threads(
@@ -392,22 +377,17 @@ def widget_content(
     *,
     registry: Any | None = None,
 ) -> dict[str, Any]:
-    if widget_key == "continue":
-        return {"kind": "apps", "apps": list_apps_for_user(connection, user["id"])}
     if widget_key == "access_requests":
-        return {"kind": "access_requests", "requests": pending_access_requests(connection, user["id"])}
-    if widget_key == "notifications":
         return {
-            "kind": "notifications",
-            "groups": notification_app_groups(connection, user["id"]),
+            "kind": "attention",
+            "requests": pending_access_requests(connection, user["id"]),
+            "notifications": unread_notifications(connection, user["id"]),
         }
     if widget_key == "comments":
         return {
             "kind": "comments",
             "threads": open_comment_threads(connection, user["id"], registry=registry),
         }
-    if widget_key == "account":
-        return {"kind": "account", "user": user}
     if registry is not None:
         from ..extensions.runtime import package_is_active
 
