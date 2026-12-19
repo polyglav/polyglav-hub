@@ -13,13 +13,13 @@
     </div>
   </div>
 
-  <form class="form card" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
-    <div class="field">
-      <label for="search-q">{{ t('search.query') }}</label>
-      <input class="input" id="search-q" name="q" type="search" value="{{ query }}" autocomplete="off" required>
-    </div>
+  <form class="card" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
     <input type="hidden" name="scope" value="{{ scope }}">
-    <button class="button button-primary" type="submit">{{ icon('search') }}<span>{{ t('search.button') }}</span></button>
+    <div class="search-form-row">
+      <label class="sr-only" for="search-q">{{ t('search.button') }}</label>
+      <input class="input" id="search-q" name="q" type="search" value="{{ query }}" autocomplete="off" required>
+      <button class="button button-primary" type="submit">{{ icon('search') }}<span>{{ t('search.button') }}</span></button>
+    </div>
   </form>
 
   <nav class="tabs" aria-label="{{ t('search.scope') }}">

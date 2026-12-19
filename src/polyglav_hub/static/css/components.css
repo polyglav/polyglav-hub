@@ -682,3 +682,31 @@ textarea:focus {
 .widget-label strong {
   font-weight: 600;
 }
+
+.search-menu {
+  width: min(360px, calc(100vw - var(--space-8)));
+  padding: var(--space-3);
+}
+
+.search-popover-row,
+.search-form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.search-popover-row .input,
+.search-form-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-popover-row .button,
+.search-form-row .button {
+  flex: none;
+}
+
+.search-popover-form {
+  display: grid;
+  gap: var(--space-2);
+}

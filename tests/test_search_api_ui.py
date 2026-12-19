@@ -96,10 +96,18 @@ def test_search_ui_safe_highlight_scopes_and_web_state(
     assert "<mark>needle</mark>" in html
     assert "Other secret" not in html
     assert "Pages" in html
-    assert 'href="/search"' in client.get("/home").get_data(as_text=True)
+    home_html = client.get("/home").get_data(as_text=True)
+    assert 'class="popover search-popover"' in home_html
+    assert 'action="/search"' in home_html
+    assert 'name="scope" value="global"' in home_html
+    app_shell = client.get("/a/pages").get_data(as_text=True)
+    assert 'action="/a/pages/search"' in app_shell
+    assert 'name="scope" value="app"' in app_shell
     app_page = client.get("/a/pages/search?q=needle&scope=app")
     assert app_page.status_code == 200
     assert "This app" in app_page.get_data(as_text=True)
+    assert "Search query" not in app_page.get_data(as_text=True)
+    assert 'class="search-form-row"' in app_page.get_data(as_text=True)
     assert "Search needle" not in app_page.get_data(as_text=True)
     assert ">Secret" in app_page.get_data(as_text=True)
     unconfigured = client.get("/a/pages/search?scope=web&q=needle").get_data(as_text=True)

@@ -544,5 +544,6 @@
   "databases.delete_field_confirm": "Remove this field and its values?",
   "databases.delete_view_confirm": "Remove this view?",
   "home.show": "Show",
-  "home.widget": "Widget"
+  "home.widget": "Widget",
+  "search.placeholder": "Search pages, databases, and records"
 }

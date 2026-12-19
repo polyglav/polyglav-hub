@@ -52,7 +52,7 @@ Token groups planned for `tokens.css`:
 ### Topbar
 
 - Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
-- Actions in order: theme toggle, search, and notifications. Search and notification actions are shown only when their service modules are installed; they arrive with core services in v0.5.0.
+- Actions in order: theme toggle, search, and notifications. Search opens a popover with a query input, inline Search button, and small scope buttons for This app, All apps, and Web. The current app is selected by default inside an app; hub pages default to All apps. Submitting opens the search results page. Notification actions open the notification popover.
 - No inline shell actions for app administration live in the topbar.
 
 ### Hub-Level Pages
@@ -128,7 +128,7 @@ Notifications are implemented in v0.5.0 with header unread count, recent popover
 
 Search is implemented in v0.5.0 with hub and app-scoped screens, app/global/configured web scopes, escaped highlighted snippets, app badges, and topbar search links.
 
-- Search form with query field.
+- Search form with inline query input and Search button; scope tabs switch This app, All apps, and Web.
 - Scope buttons: This app when inside an app, All apps, and Web when configured.
 - Results list with target title, app badge, safe highlighted snippet, and link.
 - Empty and no-result states. Web scope explains when web search is not configured.

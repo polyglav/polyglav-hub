@@ -25,6 +25,20 @@ function closeDialogs() {
 }
 
 document.addEventListener("click", (event) => {
+  const scopeButton = event.target.closest("[data-search-scope]");
+  if (!scopeButton) return;
+  const popover = scopeButton.closest(".search-popover");
+  const input = popover?.querySelector("[data-search-scope-input]");
+  if (!popover || !input) return;
+  input.value = scopeButton.dataset.searchScope;
+  for (const button of popover.querySelectorAll("[data-search-scope]")) {
+    const active = button === scopeButton;
+    button.classList.toggle("button-primary", active);
+    button.setAttribute("aria-pressed", String(active));
+  }
+});
+
+document.addEventListener("click", (event) => {
   const themeToggle = event.target.closest("[data-theme-toggle]");
   if (themeToggle) {
     applyTheme(root.dataset.theme === "dark" ? "light" : "dark");

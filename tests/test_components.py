@@ -16,6 +16,8 @@ def test_component_css_and_client_script_are_served(client: FlaskClient) -> None
     assert "data-popover" in js
     assert "data-sidebar-toggle" in js
     assert "data-confirm" in js
+    assert "data-search-scope" in js
+    assert "data-search-scope-input" in js
     assert "window.confirm" not in js
     assert 'import { loadMessages' in js
 
