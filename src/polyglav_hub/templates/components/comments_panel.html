@@ -1,12 +1,15 @@
 {% from "components/icons.html" import icon %}
 {% macro comments_panel(app_id, comments, target_type, target_id, can_write=False, can_moderate=False, mention_users=None, mention_pages=None) -%}
 {% macro composer(prefix, parent_id=None, compact=False) -%}
+  {% set comment_user = current_user() %}
   <form class="comment-composer comment-composer-rich" data-comment-form{% if parent_id %} data-parent-id="{{ parent_id }}"{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if comment_user and comment_user.get('display_name') %}<span class="avatar comment-avatar" aria-hidden="true">{{ comment_user['display_name'][0]|upper }}</span>{% endif %}
     <div class="comment-composer-main">
-      <label class="sr-only" for="{{ prefix }}">{{ t('comments.add') }}</label>
-      <textarea id="{{ prefix }}" name="body" rows="1" placeholder="{{ t('comments.add_placeholder') }}" data-comment-input maxlength="4000"></textarea>
-      <div class="comment-composer-actions">
+      <div class="comment-input-row">
+        <label class="sr-only" for="{{ prefix }}">{{ t('comments.add') }}</label>
+        <textarea id="{{ prefix }}" name="body" rows="1" placeholder="{{ t('comments.add_placeholder') }}" data-comment-input maxlength="4000"></textarea>
+        <div class="comment-composer-actions">
         <button type="button" class="icon-button" data-comment-attach aria-label="{{ t('comments.attachment') }}" title="{{ t('comments.attachment') }}">{{ icon('paperclip', 16) }}</button>
         {% if (mention_users or mention_pages) and not compact %}
           <details class="popover mention-popover" data-popover>
@@ -28,6 +31,7 @@
           </details>
         {% endif %}
         <button type="submit" class="icon-button comment-send" data-comment-send disabled aria-label="{{ t('comments.submit') }}" title="{{ t('comments.submit') }}">{{ icon('arrow-up', 16) }}</button>
+        </div>
       </div>
       <div class="comment-chips" data-comment-chips hidden></div>
       <input type="file" data-comment-file hidden multiple>

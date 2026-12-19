@@ -178,7 +178,7 @@ These surfaces arrive with the chat and assistant module.
 - Toast stack with live region announcements.
 - Alerts for error, success, and warning messages.
 - Empty states with short explanation and primary action.
-- Comment panel with author, timestamp, status, body, anchor label, actions, replies, attachment chips, and composer.
+- Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, compact actions, indented replies, attachment chips, and a compact composer with actions revealed on focus or content.
 - Markdown content styles limited to safe headings, paragraphs, lists, blockquotes, code, and preformatted blocks.
 
 ## Accessibility

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Changed comment panel layout and styling.
 - Added shared icon picker component.
 - Added shared popover and menu component.
 - Changed timestamp display to localized relative time.

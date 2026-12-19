@@ -893,3 +893,232 @@ textarea:focus {
   background: var(--surface-2);
   color: var(--text);
 }
+
+/* Shared comment panel */
+.comments-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: var(--space-8);
+}
+
+.comments-panel .comments-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.comments-panel .comment {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  border-left: 2px solid var(--border);
+  border-radius: 0;
+  padding: 0 0 0 var(--space-3);
+}
+
+.comments-panel .comment[data-status="resolved"] {
+  opacity: 0.65;
+}
+
+.comment-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.comment-avatar {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--text-xs);
+}
+
+.comment-author {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.comment-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.comment-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.comment-action:hover,
+.comment-action:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.comment-reply,
+.comment-replies .comment {
+  margin-left: var(--space-5);
+}
+
+.comment-reply-box {
+  margin-top: var(--space-1);
+}
+
+.comment-reply-box > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.comment-reply-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.comment-reply-box[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.comment-composer {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.comment-composer > .avatar {
+  flex: none;
+  margin-top: 3px;
+}
+
+.comment-composer-main {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.comment-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  padding: 2px 0;
+}
+
+.comment-input-row:focus-within {
+  border-bottom-color: var(--text);
+}
+
+.comment-composer textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 34px;
+  max-height: 140px;
+  border: 0;
+  background: transparent;
+  padding: 6px 4px;
+  resize: none;
+  line-height: 1.45;
+  outline: none;
+}
+
+.comment-composer-actions {
+  display: none;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding-bottom: 2px;
+}
+
+.comment-composer:focus-within .comment-composer-actions,
+.comment-composer.has-content .comment-composer-actions {
+  display: flex;
+}
+
+.comment-composer-actions .icon-button {
+  width: 28px;
+  height: 28px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.comment-composer-actions .icon-button:hover {
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+
+.comment-composer-actions .comment-send {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.comment-composer-actions .comment-send:disabled {
+  background: transparent;
+  color: var(--muted);
+}
+
+.comment-chips,
+.comment-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.comment-chip,
+.comment-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  padding: 0.2rem 0.45rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.comment-chip a,
+.comment-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+  padding: 0;
+  text-decoration: none;
+}
+
+.mention-popover button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+}

@@ -15,7 +15,8 @@ def test_comments_panel_renders_reply_edit_moderation_and_attachment_controls() 
     env.globals.update(
         t=lambda key, **kwargs: key,
         csrf_token=lambda: "token",
-        current_user=lambda: {"id": "u1"},
+        current_user=lambda: {"id": "u1", "display_name": "Owner"},
+        format_time=lambda value, style="relative": value,
     )
     template = env.get_template("components/comments_panel.html")
     comments = [
@@ -44,6 +45,8 @@ def test_comments_panel_renders_reply_edit_moderation_and_attachment_controls() 
     assert "<script>alert(1)</script>" not in html
     assert "&lt;file.txt&gt;" in html
     assert "comment-composer-rich" in html
+    assert "comment-input-row" in html
+    assert "comment-avatar" in html
     assert "data-comment-input" in html
     assert "data-comment-input" in html and "placeholder" in html
     assert "data-comment-attach" in html

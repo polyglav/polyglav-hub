@@ -37,7 +37,7 @@
 .pages-tree-actions .menu button:hover { background: var(--surface-2); }
 .kb-sidebar { display: flex; flex-direction: column; gap: var(--space-2); }
 .kb-sidebar .kb-tree { margin-top: 0; }
-.kb-page-comments { border-top: 1px solid var(--border); margin-top: var(--space-5); padding-top: var(--space-4); }
+.kb-page-comments { margin-top: var(--space-8); }
 .kb-page-comments > .comments-panel { border: 0; box-shadow: none; background: transparent; padding: 0; }
 .kb-settings { border-top: 1px solid var(--border); margin: var(--space-4) 0; padding-top: var(--space-3); }
 .kb-settings summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-bottom: var(--space-3); }
