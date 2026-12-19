@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Changed database configuration controls and button styles.
 - Removed duplicate pages and databases index screens.
 - Changed comment panel layout and styling.
 - Added shared icon picker component.

@@ -376,7 +376,55 @@ function initDatabaseHeader(root) {
   }
 }
 
+function initDatabaseQuickForms(root) {
+  if (!root) return;
+  const appId = root.dataset.appId;
+  const databaseId = root.dataset.databaseId;
+  const slug = root.dataset.slug || "";
+  const csrf = root.dataset.csrf || "";
+  const viewForm = root.querySelector("[data-view-quick-form]");
+  viewForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = viewForm.querySelector('input[name="name"]')?.value.trim() || "";
+    const type = viewForm.querySelector('select[name="type"]')?.value || "table";
+    if (!name) return;
+    try {
+      const result = await dbRequest(
+        appId,
+        `/databases/${databaseId}/views`,
+        "POST",
+        { name, type, config: {} },
+        csrf,
+      );
+      const view = result.data.view;
+      window.location.href = `/a/${slug}/databases/${databaseId}?view=${view.id}`;
+    } catch (error) {
+      window.alert(error.message);
+    }
+  });
+  const columnForm = root.querySelector("[data-column-quick-form]");
+  columnForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = columnForm.querySelector('input[name="name"]')?.value.trim() || "";
+    const type = columnForm.querySelector('select[name="type"]')?.value || "text";
+    if (!name) return;
+    try {
+      await dbRequest(
+        appId,
+        `/databases/${databaseId}/attributes`,
+        "POST",
+        { name, type, config: {} },
+        csrf,
+      );
+      window.location.reload();
+    } catch (error) {
+      window.alert(error.message);
+    }
+  });
+}
+
 const appRoot = document.querySelector("[data-db-app]");
 initDatabaseHeader(appRoot);
 initViewControls(appRoot);
+initDatabaseQuickForms(appRoot);
 initRecordEditors();

@@ -166,7 +166,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-view-add-form" in designer_html
     assert "databases-designer.js" in designer_html
     script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js").read_text()
-    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "data-database-field", "data-record-delete"):
+    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete"):
         assert marker in script
     designer_script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-designer.js").read_text()
     for marker in ("data-attribute-add-form", "data-view-add-form", "data-attribute-delete", "data-view-delete", "viewPayload"):

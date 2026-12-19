@@ -57,6 +57,19 @@
             <span aria-hidden="true">{% if view['type'] == 'board' %}{{ icon('list', 14) }}{% elif view['type'] == 'calendar' %}{{ icon('calendar', 14) }}{% elif view['type'] == 'gallery' %}{{ icon('grid', 14) }}{% elif view['type'] == 'list' %}{{ icon('menu', 14) }}{% else %}{{ icon('database', 14) }}{% endif %}</span><span>{{ view['name'] }}</span>
           </a>
         {% endfor %}
+        {% if can_write %}
+          {% call popover(t('databases.add_view'), icon_name='plus', trigger_class='icon-button icon-button-primary', menu_class='db-quick-form-menu', details_class='db-view-add') %}
+            <form class="db-quick-form" data-view-quick-form>
+              <label for="quick-view-name">{{ t('databases.view_name') }}</label>
+              <input class="input" id="quick-view-name" name="name" type="text" required maxlength="80">
+              <label for="quick-view-type">{{ t('databases.view_type') }}</label>
+              <select class="input" id="quick-view-type" name="type">
+                {% for type in ['table', 'board', 'calendar', 'gallery', 'list'] %}<option value="{{ type }}">{{ t('databases.view_' ~ type) }}</option>{% endfor %}
+              </select>
+              <button class="button button-primary button-sm" type="submit">{{ t('databases.add_view') }}</button>
+            </form>
+          {% endcall %}
+        {% endif %}
       </div>
       <div class="db-toolbar" aria-label="{{ t('databases.view_options') }}">
         {% if can_write %}
@@ -123,7 +136,7 @@
         {% elif active_view['type'] == 'table' %}
           <div class="db-table-wrap">
             <table class="db-table">
-              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}</tr></thead>
+              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-add-column-cell">{% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button icon-button-primary', menu_class='db-quick-form-menu', details_class='db-add-column') %}<form class="db-quick-form" data-column-quick-form><label for="quick-column-name">{{ t('databases.field_name') }}</label><input class="input" id="quick-column-name" name="name" type="text" required maxlength="80"><label for="quick-column-type">{{ t('databases.field_type') }}</label><select class="input" id="quick-column-type" name="type">{% for type in ['text', 'number', 'checkbox', 'date', 'select'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}</select><button class="button button-primary button-sm" type="submit">{{ t('databases.add_field') }}</button></form>{% endcall %}</th>{% endif %}</tr></thead>
               <tbody>
                 {% for record in records %}
                   {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}

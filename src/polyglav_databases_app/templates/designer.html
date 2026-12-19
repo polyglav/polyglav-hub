@@ -31,7 +31,7 @@
             </div>
             <label class="row db-config-multiple" data-config-for="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
             <div class="field"><label for="new-field-position">{{ t('databases.position') }}</label><input class="input" id="new-field-position" name="position" type="number" min="1" value="{{ attributes|length + 1 }}"></div>
-            <button class="button button-primary" type="submit">{{ t('databases.add_field') }}</button>
+            <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('databases.add_field') }}</span></button>
           </form>
         </div>
         <div class="stack" data-attribute-list>
@@ -80,7 +80,7 @@
             <div class="field db-config-view-field" data-view-config-for="board"><label for="new-view-group">{{ t('databases.group_by') }}</label><select class="input" id="new-view-group" name="group_by"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'select' %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
             <div class="field db-config-view-field" data-view-config-for="calendar" hidden><label for="new-view-date">{{ t('databases.date_field') }}</label><select class="input" id="new-view-date" name="date_field"><option value="">{{ t('databases.choose_field') }}</option>{% for attr in attributes if attr['type'] == 'date' %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
             <div class="field"><label for="new-view-fields">{{ t('databases.visible_fields') }}</label><select class="input" id="new-view-fields" name="fields" multiple size="4"><option value="title">Title</option>{% for attr in attributes %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}</select></div>
-            <button class="button button-primary" type="submit">{{ t('databases.add_view') }}</button>
+            <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('databases.add_view') }}</span></button>
           </form>
         </div>
         <div class="stack" data-view-list>

@@ -1122,3 +1122,32 @@ textarea:focus {
   width: 100%;
   text-align: left;
 }
+
+.icon-button-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.icon-button-primary:hover {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--accent-fg);
+}
+
+.db-quick-form-menu {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 15rem;
+  padding: var(--space-3);
+}
+
+.db-quick-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.db-quick-form label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
