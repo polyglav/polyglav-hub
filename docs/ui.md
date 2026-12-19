@@ -52,7 +52,7 @@ Token groups planned for `tokens.css`:
 ### Topbar
 
 - Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
-- Actions: theme toggle. Search and notification actions are shown only when their service modules are installed; they arrive with core services in v0.5.0.
+- Actions in order: theme toggle, search, and notifications. Search and notification actions are shown only when their service modules are installed; they arrive with core services in v0.5.0.
 - No inline shell actions for app administration live in the topbar.
 
 ### Hub-Level Pages

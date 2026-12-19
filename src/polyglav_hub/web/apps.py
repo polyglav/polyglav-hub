@@ -216,7 +216,8 @@ def show(slug: str):
                     "label": item.get("label", ""),
                     "icon": item.get("icon", "layers"),
                     "href": href,
-                    "active": request.path == href,
+                    "active": request.path == href
+                    or request.path.startswith(href.rstrip("/") + "/"),
                 }
             )
     member_count = int(

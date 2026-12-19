@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.10.0
 
+- Changed shell navigation.
 - Fixed undefined CSS design token references.
 - Fixed pytest test package discovery.
 

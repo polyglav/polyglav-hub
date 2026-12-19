@@ -60,6 +60,10 @@ def test_app_shell_navigation_uses_installed_app_context(app: Flask, client: Fla
     assert 'href="/a/pages/access"' in html
     assert 'href="/a/pages/packages"' in html
     assert 'href="/profile"' in html
+    assert "Overview" not in html
+    assert "app-switcher-item" in html
+    assert 'class="switcher-sub"' in html
+    assert html.index("data-theme-toggle") < html.index("/a/pages/search") < html.index("notification-popover")
     assert 'value="' in html and 'name="_csrf"' in html
     assert 'href="/apps/new"' not in html
     assert "data-search" not in html

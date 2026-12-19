@@ -25,22 +25,28 @@
           <span>{{ t('app.name') }}</span>
         </a>
         <div class="sidebar-header-actions">
-          <a class="icon-button" href="/home" aria-label="{{ t('nav.home') }}" title="{{ t('nav.home') }}">{{ icon('home') }}</a>
-          <a class="icon-button" href="/apps" aria-label="{{ t('nav.apps') }}" title="{{ t('nav.apps') }}">{{ icon('grid') }}</a>
+          {% set home_active = request.path == '/home' or request.path == '/home/edit' %}
+          {% set apps_active = request.path == '/apps' or request.path.startswith('/apps/') %}
+          <a class="icon-button{% if home_active %} is-active{% endif %}" href="/home" aria-label="{{ t('nav.home') }}" title="{{ t('nav.home') }}"{% if home_active %} aria-current="page"{% endif %}>{{ icon('home') }}</a>
+          <a class="icon-button{% if apps_active %} is-active{% endif %}" href="/apps" aria-label="{{ t('nav.apps') }}" title="{{ t('nav.apps') }}"{% if apps_active %} aria-current="page"{% endif %}>{{ icon('grid') }}</a>
         </div>
       </div>
 
       {% if app %}
         <details class="popover switcher" data-popover>
           <summary class="switcher-trigger">
-            <span class="switcher-mark">{{ app['name'][0]|upper }}</span>
+            <span class="switcher-mark">{{ icon(current_app_icon, 14) }}</span>
             <span class="switcher-name">{{ app['name'] }}</span>
             {{ icon('chevron-down', 14) }}
           </summary>
           <div class="menu popover-menu">
             {% for item in nav_apps %}
-              <a href="/a/{{ item['slug'] }}">
-                <span>{{ item['name'] }}</span>
+              <a class="app-switcher-item" href="/a/{{ item['slug'] }}">
+                <span class="switcher-mark">{{ icon(item['icon'] or 'layers', 14) }}</span>
+                <span class="switcher-copy">
+                  <span class="switcher-item-name">{{ item['name'] }}</span>
+                  <span class="switcher-sub">{{ item['package_name'] or item['definition_key'] or '' }}</span>
+                </span>
                 <span class="faint">{{ item['role'] }}</span>
               </a>
             {% endfor %}
@@ -51,12 +57,7 @@
       {% endif %}
 
       {% if app %}
-        <nav class="nav" aria-label="{{ t('nav.app') }}">
-          <a class="nav-link{% if request.path == '/a/' ~ app['slug'] %} is-active{% endif %}" href="/a/{{ app['slug'] }}"{% if request.path == '/a/' ~ app['slug'] %} aria-current="page"{% endif %}>
-            {{ icon('home') }}<span>{{ t('nav.overview') }}</span>
-          </a>
-          {% block app_nav %}{% endblock %}
-        </nav>
+        <nav class="nav" id="app-nav" aria-label="{{ t('nav.app') }}">{% block app_nav %}{% endblock %}</nav>
         <div class="sidebar-section">
           <div class="spread">
             <span class="section-label">{{ app['name'] }}</span>
@@ -113,6 +114,7 @@
           {% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a>{% endblock %}
         </nav>
         <div class="topbar-actions">
+          <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
           <a class="icon-button" href="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}" aria-label="{{ t('nav.search') }}" title="{{ t('nav.search') }}">{{ icon('search') }}</a>
           <details class="popover notification-popover" data-popover>
             <summary class="icon-button notification-link" aria-label="{{ t('nav.notifications') }}" title="{{ t('nav.notifications') }}">
@@ -130,7 +132,6 @@
               <a href="/notifications">{{ t('notifications.title') }}</a>
             </div>
           </details>
-          <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
         </div>
       </header>
 

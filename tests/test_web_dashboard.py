@@ -44,6 +44,7 @@ def test_home_and_edit_layout_flow(client: FlaskClient, db) -> None:
     assert "Account" in html
     assert 'href="/home/edit"' in html
     assert 'href="/apps/catalog"' in html
+    assert 'class="icon-button is-active" href="/home"' in html
     edit = client.get("/home/edit")
     assert edit.status_code == 200
     edit_html = edit.get_data(as_text=True)

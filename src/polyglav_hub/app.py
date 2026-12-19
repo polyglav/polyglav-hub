@@ -186,9 +186,32 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     def inject_shell_context() -> dict[str, Any]:
         user = current_user()
         if not user:
-            return {"nav_apps": [], "unread_notifications": 0, "header_notifications": []}
+            return {
+                "nav_apps": [],
+                "current_app_icon": "layers",
+                "unread_notifications": 0,
+                "header_notifications": [],
+            }
+        from .extensions.catalog import get_app_definition, get_package
+
         connection = get_db()
-        apps = list_apps_for_user(connection, user["id"])
+        apps = []
+        for item in list_apps_for_user(connection, user["id"]):
+            data = dict(item)
+            definition = get_app_definition(connection, str(data.get("definition_key") or ""))
+            package = (
+                get_package(connection, str(definition["package_key"])) if definition else None
+            )
+            data["icon"] = str(definition["icon"]) if definition else "layers"
+            data["package_name"] = str(package["name"]) if package else None
+            apps.append(data)
+        active_app = current_app_instance()
+        current_icon = "layers"
+        if active_app:
+            current_icon = next(
+                (str(item["icon"]) for item in apps if item["id"] == active_app.get("id")),
+                "layers",
+            )
         try:
             from .domain.notifications import list_notifications, unread_count
 
@@ -199,6 +222,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
             recent = []
         return {
             "nav_apps": apps,
+            "current_app_icon": current_icon,
             "unread_notifications": unread,
             "header_notifications": recent,
         }
