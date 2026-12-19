@@ -29,3 +29,19 @@ def test_theme_bootstrap_uses_shared_storage_key(client: FlaskClient) -> None:
     script = response.get_data(as_text=True)
     assert "polyglav-hub-theme" in script
     assert "dataset.theme" in script
+
+
+def test_stylesheets_reference_defined_design_tokens() -> None:
+    import re
+    from pathlib import Path
+
+    tokens_css = Path("src/polyglav_hub/static/css/tokens.css").read_text(encoding="utf-8")
+    defined = set(re.findall(r"(--[a-z0-9-]+)\s*:", tokens_css))
+    assert defined
+    missing: dict[str, set[str]] = {}
+    for path in Path("src").rglob("*.css"):
+        text = path.read_text(encoding="utf-8")
+        for name in set(re.findall(r"var\((--[a-z0-9-]+)", text)):
+            if name not in defined:
+                missing.setdefault(name, set()).add(str(path))
+    assert missing == {}

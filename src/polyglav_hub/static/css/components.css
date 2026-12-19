@@ -624,7 +624,7 @@ textarea:focus {
 .comment-author { font-weight: 600; }
 .comment-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .comment-action { display: inline-flex; align-items: center; gap: .25rem; border: 0; background: none; color: var(--muted); padding: .25rem .4rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: var(--text-sm); }
-.comment-action:hover, .comment-action:focus-visible { background: var(--surface-2); color: var(--foreground); }
+.comment-action:hover, .comment-action:focus-visible { background: var(--surface-2); color: var(--text); }
 .comment-reply-box { margin-top: var(--space-1); }
 .comment-reply-box > summary { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; color: var(--muted); font-size: var(--text-sm); list-style: none; }
 .comment-reply-box > summary::-webkit-details-marker { display: none; }
@@ -634,12 +634,12 @@ textarea:focus {
 .comment-composer-main textarea { width: 100%; border: 0; background: transparent; resize: none; min-height: 1.5rem; max-height: 10rem; font: inherit; color: inherit; outline: none; }
 .comment-composer-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-1); }
 .comment-composer-actions .icon-button { width: 1.85rem; height: 1.85rem; padding: .25rem; }
-.comment-composer-actions .comment-send { background: var(--foreground); color: var(--background); border-radius: 999px; opacity: .35; }
+.comment-composer-actions .comment-send { background: var(--text); color: var(--bg); border-radius: 999px; opacity: .35; }
 .comment-composer-actions .comment-send:not(:disabled) { opacity: 1; }
 .comment-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .comment-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .45rem; border: 1px solid var(--border); border-radius: 999px; font-size: var(--text-xs); background: var(--surface-2); }
 .comment-chip a { color: inherit; text-decoration: none; }
 .comment-chip-remove { border: 0; background: none; color: var(--muted); padding: 0; cursor: pointer; font: inherit; line-height: 1; }
-.comment-chip-remove:hover, .comment-chip-remove:focus-visible { color: var(--foreground); }
+.comment-chip-remove:hover, .comment-chip-remove:focus-visible { color: var(--text); }
 .mention-popover button { display: flex; align-items: center; gap: var(--space-2); width: 100%; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .comment-action, .comment-composer-actions .comment-send { transition: none; } }

@@ -7,7 +7,7 @@
 .db-view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); border-bottom: 1px solid var(--border); padding-bottom: var(--space-2); }
 .db-view-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .db-view-tab { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
-.db-view-tab:hover, .db-view-tab.is-active { background: var(--surface-2); color: var(--foreground); }
+.db-view-tab:hover, .db-view-tab.is-active { background: var(--surface-2); color: var(--text); }
 .db-toolbar .button { padding: var(--space-1) var(--space-2); }
 .db-toolbar-panel .menu { min-width: 16rem; display: grid; gap: var(--space-2); padding: var(--space-2); }
 .db-toolbar-panel summary { list-style: none; }
@@ -51,7 +51,7 @@
 .db-empty { border: 1px dashed var(--border); border-radius: var(--radius-lg); padding: var(--space-6); text-align: center; display: grid; gap: var(--space-2); justify-items: center; }
 .db-empty h2 { margin: 0; }
 .db-peek { padding: var(--space-4); position: sticky; top: var(--space-3); max-height: calc(100vh - var(--space-6)); overflow: auto; }
-.db-dialog-backdrop { position: fixed; inset: 0; z-index: var(--z-modal, 900); background: rgba(0, 0, 0, .35); display: grid; place-items: center; padding: var(--space-4); }
+.db-dialog-backdrop { position: fixed; inset: 0; z-index: var(--z-dialog); background: rgba(0, 0, 0, .35); display: grid; place-items: center; padding: var(--space-4); }
 .db-dialog { position: relative; width: min(42rem, 100%); max-height: 90vh; overflow: auto; background: var(--surface); }
 .db-dialog .db-peek-header { position: sticky; top: 0; background: var(--surface); z-index: 1; }
 .db-peek-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
