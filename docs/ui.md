@@ -199,6 +199,11 @@ These surfaces arrive with the chat and assistant module.
 - Below 700 pixels: assistant sheet uses available width, tables become horizontally scrollable containers, and comment controls stay reachable.
 - Below 600 pixels: page headers stack actions below copy, cards use single column, and auth cards reduce padding.
 
+## Dates And Times
+
+- Server-rendered and client-updated timestamps use semantic `<time>` elements with an ISO value and readable title.
+- Display defaults to localized relative time such as `just now`, `1 hour ago`, or `2 days ago`; locale catalogs define relative strings and the absolute date format.
+
 ## Centralized Strings
 
 - Kernel Python and shared JavaScript read user-facing messages from the centralized locale catalog.

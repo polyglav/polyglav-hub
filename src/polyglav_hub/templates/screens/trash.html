@@ -15,7 +15,7 @@
         <article class="card stack">
           <div class="spread">
             <div><strong>{{ item['title'] }}</strong><br><span class="muted">{{ item['entity_type'] }} · <span class="mono">{{ item['entity_id'] }}</span></span></div>
-            <time class="faint" datetime="{{ item['deleted_at'] }}">{{ item['deleted_at'] }}</time>
+            <time class="faint" datetime="{{ item['deleted_at'] }}" title="{{ format_time(item['deleted_at'], 'absolute') }}">{{ format_time(item['deleted_at']) }}</time>
           </div>
           {% if can_manage %}
             <div class="row">

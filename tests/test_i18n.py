@@ -60,3 +60,15 @@ def test_client_scripts_use_centralized_locale_catalog() -> None:
         text = path.read_text(encoding="utf-8")
         for message in raw_messages:
             assert message not in text, (path, message)
+
+
+def test_relative_time_formatting_is_localized() -> None:
+    from datetime import datetime, timezone
+    from polyglav_hub.domain.time_format import format_datetime
+
+    now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+    assert format_datetime("2026-12-19T11:59:30+00:00", now=now) == "just now"
+    assert format_datetime("2026-12-19T11:00:00+00:00", now=now) == "1 hour ago"
+    assert format_datetime("2026-12-19T09:00:00+00:00", now=now) == "3 hours ago"
+    assert format_datetime("2026-12-20T12:00:00+00:00", now=now) == "in 1 day"
+    assert format_datetime("2026-12-19T11:00:00+00:00", "absolute", now=now) == "Dec 19, 2026 11:00"

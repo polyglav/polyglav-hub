@@ -8,7 +8,7 @@
     </div>
     <div class="card-grid">
       {% for page in pages_list %}
-        {% call card(page['icon'], page['title'], t('pages.updated') ~ ' ' ~ page['updated_at'], href='/a/' ~ slug ~ '/pages/' ~ page['id']) %}
+        {% call card(page['icon'], page['title'], t('pages.updated') ~ ' ' ~ format_time(page['updated_at']), href='/a/' ~ slug ~ '/pages/' ~ page['id']) %}
           <div class="app-card-footer"><span>{{ t('pages.nested') if page['parent_id'] else t('pages.top_level') }}</span></div>
         {% endcall %}
       {% endfor %}

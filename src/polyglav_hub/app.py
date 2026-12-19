@@ -188,7 +188,10 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
             context.update(extra)
         return app.extensions["extensions"].render_component(name, context)
 
+    from .domain.time_format import format_datetime
+
     app.jinja_env.globals.update(
+        format_time=format_datetime,
         extension_slot=extension_slot,
         extension_component=extension_component,
         current_user=current_user,

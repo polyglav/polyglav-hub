@@ -1,4 +1,4 @@
-import { loadMessages, t } from "/static/js/i18n.js";
+import { formatTime, loadMessages, t } from "/static/js/i18n.js";
 
 await loadMessages("en");
 
@@ -29,7 +29,7 @@ async function api(method, path, body) {
 
 function updateMeta(page, revision) {
   const updatedNode = root.querySelector("[data-page-updated]");
-  if (updatedNode) updatedNode.textContent = `${t("pages.updated")} ${page.updated_at}`;
+  if (updatedNode) updatedNode.textContent = `${t("pages.updated")} ${formatTime(page.updated_at)}`;
   const versionNode = root.querySelector("[data-page-version]");
   if (versionNode && revision) versionNode.textContent = `${t("pages.version")} ${revision.revision_number}`;
 }

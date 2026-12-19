@@ -43,7 +43,7 @@
       {% else %}
         <span class="comment-author">{{ comment['author_id'] }}</span>
       {% endif %}
-      <time class="faint" datetime="{{ comment['created_at'] }}">{{ comment['created_at'] }}</time>
+      <time class="faint" datetime="{{ comment['created_at'] }}" title="{{ format_time(comment['created_at'], 'absolute') }}">{{ format_time(comment['created_at']) }}</time>
       <span class="badge">{{ comment['status'] }}</span>
     </div>
     <p class="comment-body" data-comment-body>{{ comment['body'] }}</p>

@@ -34,7 +34,7 @@
           </div>
           {% if notification['body'] %}<p class="muted">{{ notification['body'] }}</p>{% endif %}
           <div class="row">
-            <time class="faint" datetime="{{ notification['created_at'] }}">{{ notification['created_at'] }}</time>
+            <time class="faint" datetime="{{ notification['created_at'] }}" title="{{ format_time(notification['created_at'], 'absolute') }}">{{ format_time(notification['created_at']) }}</time>
             {% if notification['url'] %}<a class="button button-sm" href="{{ notification['url'] }}">{{ t('notifications.open') }}</a>{% endif %}
             {% if not notification['read_at'] %}
               <form method="post" action="/notifications/{{ notification['id'] }}/read">

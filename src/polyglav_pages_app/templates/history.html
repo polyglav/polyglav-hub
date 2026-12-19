@@ -14,7 +14,7 @@
         <ul class="kb-history">
           {% for revision in revisions %}
             <li data-revision-id="{{ revision['id'] }}">
-              <span><strong>#{{ revision['revision_number'] }}</strong> <span class="muted">{{ revision['created_at'] }}</span>{% if revision['reason'] %} <span class="muted">{{ revision['reason'] }}</span>{% endif %}</span>
+              <span><strong>#{{ revision['revision_number'] }}</strong> <time class="muted" datetime="{{ revision['created_at'] }}" title="{{ format_time(revision['created_at'], 'absolute') }}">{{ format_time(revision['created_at']) }}</time>{% if revision['reason'] %} <span class="muted">{{ revision['reason'] }}</span>{% endif %}</span>
               {% if can_write %}
                 <form method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('pages.restore_confirm') }}">
                   <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

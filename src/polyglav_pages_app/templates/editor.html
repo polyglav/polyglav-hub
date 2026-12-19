@@ -26,7 +26,7 @@
           <input id="page-title-inline" class="inline-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
         </div>
         <div class="kb-page-header-actions">
-          <span class="kb-page-meta"><span data-page-updated>{{ t('pages.updated') }} {{ page['updated_at'] }}</span> · <span data-page-version>{{ t('pages.version') }} {{ version }}</span></span>
+          <span class="kb-page-meta"><span data-page-updated>{{ t('pages.updated') }} <time datetime="{{ page['updated_at'] }}" title="{{ format_time(page['updated_at'], 'absolute') }}">{{ format_time(page['updated_at']) }}</time></span> · <span data-page-version>{{ t('pages.version') }} {{ version }}</span></span>
           <details class="popover kb-page-menu" data-popover>
             <summary class="icon-button" aria-label="{{ t('pages.actions') }}" title="{{ t('pages.actions') }}">{{ icon('ellipsis', 18) }}</summary>
             <div class="menu popover-menu popover-menu-end">

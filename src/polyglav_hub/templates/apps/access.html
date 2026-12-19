@@ -83,7 +83,7 @@
         {% if invitations %}
           <div class="table-wrap"><table class="table"><thead><tr><th>{{ t('access.email') }}</th><th>{{ t('access.role') }}</th><th>{{ t('access.expires') }}</th><th>{{ t('access.actions') }}</th></tr></thead><tbody>
             {% for invite in invitations %}
-              <tr><td>{{ invite['email'] }}</td><td><span class="badge">{{ invite['role'] }}</span></td><td class="mono">{{ invite['expires_at'] }}</td><td>
+              <tr><td>{{ invite['email'] }}</td><td><span class="badge">{{ invite['role'] }}</span></td><td><time datetime="{{ invite['expires_at'] }}" title="{{ format_time(invite['expires_at'], 'absolute') }}">{{ format_time(invite['expires_at']) }}</time></td><td>
                 {% if can('app.invite') %}<form method="post" action="/a/{{ app['slug'] }}/invitations/{{ invite['id'] }}/revoke"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('access.revoke') }}</button></form>{% endif %}
               </td></tr>
             {% endfor %}
