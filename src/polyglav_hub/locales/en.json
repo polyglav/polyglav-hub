@@ -392,7 +392,7 @@
   "databases.empty": "No databases yet",
   "databases.empty_body": "Create a database to add fields, views, and records.",
   "databases.empty_sidebar": "No databases yet.",
-  "databases.database": "Database",
+  "databases.edit_title": "Edit database title",
   "databases.actions": "Database actions",
   "databases.archive": "Archive database",
   "databases.archive_confirm": "Move this database and its records to Trash?",

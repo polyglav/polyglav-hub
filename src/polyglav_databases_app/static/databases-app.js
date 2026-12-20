@@ -286,6 +286,7 @@ function initRecordEditors() {
 function initDatabaseHeader(root) {
   if (!root) return;
   const titleInput = root.querySelector('[data-database-field="title"]');
+  const titleTrigger = root.querySelector("[data-database-title-trigger]");
   const iconSelect = root.querySelector('[data-database-field="icon"]');
   if (!titleInput && !iconSelect) return;
   const appId = root.dataset.appId;
@@ -298,6 +299,24 @@ function initDatabaseHeader(root) {
   };
   if (titleInput) titleInput.dataset.previous = titleInput.value;
   let saveChain = Promise.resolve();
+
+  function showTitleEditor() {
+    if (!titleInput || !titleTrigger) return;
+    titleTrigger.hidden = true;
+    titleTrigger.setAttribute("aria-expanded", "true");
+    titleInput.hidden = false;
+    titleInput.focus();
+    titleInput.select();
+  }
+
+  function showTitleDisplay(focusTrigger = false) {
+    if (titleInput) titleInput.hidden = true;
+    if (!titleTrigger) return;
+    titleTrigger.textContent = titleInput?.dataset.previous || titleInput?.value || titleTrigger.textContent;
+    titleTrigger.hidden = false;
+    titleTrigger.setAttribute("aria-expanded", "false");
+    if (focusTrigger) titleTrigger.focus();
+  }
 
   async function saveField(field, value) {
     if (field === "title" && !value.trim()) {
@@ -323,6 +342,7 @@ function initDatabaseHeader(root) {
             titleInput.value = nextTitle;
             titleInput.dataset.previous = nextTitle;
           }
+          if (titleTrigger) titleTrigger.textContent = nextTitle;
           const link = document.querySelector(
             `.db-sidebar a[href="/a/${slug}/databases/${databaseId}"] span:last-child`,
           );
@@ -347,14 +367,20 @@ function initDatabaseHeader(root) {
   }
 
   if (titleInput) {
-    titleInput.addEventListener("blur", () => {
+    titleTrigger?.addEventListener("click", showTitleEditor);
+    titleInput.addEventListener("blur", async () => {
+      if (titleInput.hidden) return;
       const value = titleInput.value.trim();
       if (!value) {
         titleInput.value = titleInput.dataset.previous || "";
         say(t("databases.title_required"));
+        showTitleDisplay();
         return;
       }
-      saveField("title", value);
+      if (value !== (titleInput.dataset.previous || "")) {
+        await saveField("title", value);
+      }
+      showTitleDisplay();
     });
     titleInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
@@ -363,7 +389,7 @@ function initDatabaseHeader(root) {
       } else if (event.key === "Escape") {
         event.preventDefault();
         titleInput.value = titleInput.dataset.previous || "";
-        titleInput.blur();
+        showTitleDisplay(true);
       }
     });
   }

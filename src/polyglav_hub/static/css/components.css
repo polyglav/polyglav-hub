@@ -835,6 +835,36 @@ textarea:focus {
   background: var(--surface-2);
 }
 
+.inline-title-input[hidden] {
+  display: none;
+}
+
+.inline-title-trigger {
+  max-width: 100%;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  padding: 0.2rem 0.35rem;
+  margin-left: -0.35rem;
+  font: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.inline-title-trigger:hover,
+.inline-title-trigger:focus-visible {
+  background: var(--surface-2);
+}
+
+.inline-title-trigger[hidden] {
+  display: none;
+}
+
 .inline-title-icon {
   width: auto;
   max-width: 8.5rem;

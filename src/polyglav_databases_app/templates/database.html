@@ -13,15 +13,26 @@
 {% endblock %}
 {% block content %}
   {% set can_moderate = membership['role'] in ['owner', 'admin'] %}
+  {% set title_editing = can_write and request.args.get('new') %}
   {% set new_record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/new' if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&new=1' %}
   {% set has_overlay = selected_record or is_new %}
   <div class="db-app" data-db-app data-app-id="{{ app['id'] }}" data-database-id="{{ database['id'] }}" data-app-name="{{ app['name'] }}" data-slug="{{ app['slug'] }}" data-view-id="{{ active_view['id'] }}" data-csrf="{{ csrf_token() }}">
     <header class="db-header">
       <div class="db-heading" data-database-header>
         {{ icon_picker('icon', database['icon'], t('databases.icon'), 'data-database-field', 'database-icon', not can_write) }}
-        <label class="sr-only" for="database-title">{{ t('databases.name') }}</label>
-        <input id="database-title" class="inline-title-input" name="title" type="text" maxlength="120" value="{{ database['title'] }}" data-database-field="title"{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
-        <span class="badge">{{ t('databases.database') }}</span>
+        <div class="db-title-wrap">
+          <h1 class="db-title-heading">
+            {% if can_write %}
+              <button type="button" class="inline-title-trigger" data-database-title-trigger aria-label="{{ t('databases.edit_title') }}" title="{{ t('databases.edit_title') }}" aria-controls="database-title" aria-expanded="{{ 'true' if title_editing else 'false' }}"{% if title_editing %} hidden{% endif %}>{{ database['title'] }}</button>
+            {% else %}
+              {{ database['title'] }}
+            {% endif %}
+          </h1>
+          {% if can_write %}
+            <label class="sr-only" for="database-title">{{ t('databases.name') }}</label>
+            <input id="database-title" class="inline-title-input db-title-input" name="title" type="text" maxlength="120" value="{{ database['title'] }}" data-database-field="title"{% if not title_editing %} hidden{% endif %}>
+          {% endif %}
+        </div>
         <span class="muted db-header-status" data-database-status role="status" aria-live="polite"></span>
       </div>
       <div class="db-header-actions">
