@@ -63,6 +63,11 @@ def test_databases_app_archive_roundtrip_and_accessibility(app, client, db, monk
         f"/a/databases/databases/{database['id']}?view={view['id']}"
     ).get_data(as_text=True)
     assert "Archive record" in page_html and "data-filter-form" in page_html
+    assert page_html.count('<p class="menu-label">Filters</p>') == 1
+    assert page_html.count('<p class="menu-label">Sorts</p>') == 1
+    assert page_html.count('class="trigger-badge"') == 1
+    assert 'aria-label="Filter, 1 active"' in page_html
+    assert 'class="trigger-badge" aria-hidden="true">1</span>' in page_html
     archive = client.get(f"/api/v1/apps/{app_row['id']}/export")
     assert archive.status_code == 200
     archive_bytes = archive.data

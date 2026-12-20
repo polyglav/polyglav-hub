@@ -84,11 +84,11 @@
       </div>
       <div class="db-toolbar" aria-label="{{ t('databases.view_options') }}">
         {% if can_write %}
-          {% call popover(t('databases.filter'), icon_name='layers', label=t('databases.filter'), trigger_class='button button-ghost', menu_class='db-filter-menu', details_class='db-toolbar-panel') %}
+          {% set filter_count = active_view['config'].get('filters', [])|length %}
+          {% set sort_count = active_view['config'].get('sorts', [])|length %}
+          {% call popover(t('databases.filter_active', count=filter_count) if filter_count else t('databases.filter'), icon_name='layers', label=t('databases.filter'), trigger_class='button button-ghost', menu_class='db-filter-menu', details_class='db-toolbar-panel', badge=filter_count) %}
             <p class="menu-label">{{ t('databases.filters') }}</p>
-
-              <p class="menu-label">{{ t('databases.filters') }}</p>
-              <div class="db-filter-list" data-filter-list>
+            <div class="db-filter-list" data-filter-list>
                 {% for filter_item in active_view['config'].get('filters', []) %}
                   <span class="badge db-filter-chip"><span>{{ filter_item['field'] }} {{ filter_item['operator'] }}{% if filter_item.get('value') is not none %} {{ filter_item['value'] }}{% endif %}</span><button type="button" data-filter-remove="{{ loop.index0 }}" aria-label="{{ t('databases.remove_filter') }}">×</button></span>
                 {% else %}
@@ -108,11 +108,9 @@
                 <button class="button button-sm" type="submit">{{ t('databases.add_filter') }}</button>
               </form>
           {% endcall %}
-          {% call popover(t('databases.sort'), icon_name='arrow-up', label=t('databases.sort'), trigger_class='button button-ghost', menu_class='db-sort-menu', details_class='db-toolbar-panel') %}
+          {% call popover(t('databases.sort_active', count=sort_count) if sort_count else t('databases.sort'), icon_name='arrow-up', label=t('databases.sort'), trigger_class='button button-ghost', menu_class='db-sort-menu', details_class='db-toolbar-panel', badge=sort_count) %}
             <p class="menu-label">{{ t('databases.sorts') }}</p>
-
-              <p class="menu-label">{{ t('databases.sorts') }}</p>
-              <div class="db-sort-list" data-sort-list>
+            <div class="db-sort-list" data-sort-list>
                 {% for sort_item in active_view['config'].get('sorts', []) %}
                   <span class="badge db-sort-chip"><span>{{ sort_item['field'] }} {{ sort_item['direction'] }}</span><button type="button" data-sort-remove="{{ loop.index0 }}" aria-label="{{ t('databases.remove_sort') }}">×</button></span>
                 {% else %}

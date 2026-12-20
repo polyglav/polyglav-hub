@@ -62,6 +62,7 @@
 .popover > summary {
   list-style: none;
   cursor: pointer;
+  position: relative;
 }
 
 .popover > summary::-webkit-details-marker {

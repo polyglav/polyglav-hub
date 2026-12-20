@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Fixed database filter and sort menus.
 - Changed database side panel to overlay.
 - Changed database heading controls.
 - Added block creation to empty editor.
