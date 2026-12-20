@@ -144,6 +144,8 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
 
     side = client.get(f"{database_url}?view={default_view['id']}&record={record_id}").get_data(as_text=True)
     assert "db-peek" in side and "data-record-editor" in side
+    assert "db-peek-backdrop" in side and 'data-peek-close' in side
+    assert "has-peek" not in side
     assert f"/a/databases/databases/{database_id}/records/{record_id}" in side
     center = client.get(f"{database_url}?view={gallery_id}&record={record_id}").get_data(as_text=True)
     assert "db-dialog-backdrop" in center and 'role="dialog"' in center

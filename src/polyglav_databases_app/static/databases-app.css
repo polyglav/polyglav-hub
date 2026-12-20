@@ -21,7 +21,6 @@
 .db-filter-chip, .db-sort-chip { display: inline-flex; align-items: center; gap: .3rem; }
 .db-filter-chip button, .db-sort-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: inherit; }
 .db-record-layout { display: grid; grid-template-columns: 1fr; gap: var(--space-4); align-items: start; position: relative; }
-.db-record-layout.has-peek { grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem); }
 .db-view-surface { min-width: 0; }
 .db-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .db-table { width: 100%; border-collapse: collapse; }
@@ -55,7 +54,9 @@
 .db-record-row { grid-template-columns: minmax(8rem, 1fr) 2fr; align-items: center; }
 .db-empty { border: 1px dashed var(--border); border-radius: var(--radius-lg); padding: var(--space-6); text-align: center; display: grid; gap: var(--space-2); justify-items: center; }
 .db-empty h2 { margin: 0; }
-.db-peek { padding: var(--space-4); position: sticky; top: var(--space-3); max-height: calc(100vh - var(--space-6)); overflow: auto; }
+.db-peek { padding: var(--space-4); }
+.db-record-layout > .db-peek { position: fixed; inset: 0 0 0 auto; z-index: var(--z-dialog); width: min(430px, calc(100vw - 24px)); height: 100dvh; max-height: none; overflow-y: auto; border-radius: 0; border-top: 0; border-right: 0; border-bottom: 0; box-shadow: var(--shadow-md); }
+.db-peek-backdrop { position: fixed; inset: 0; z-index: calc(var(--z-dialog) - 1); background: rgba(0, 0, 0, .35); }
 .db-dialog-backdrop { position: fixed; inset: 0; z-index: var(--z-dialog); background: rgba(0, 0, 0, .35); display: grid; place-items: center; padding: var(--space-4); }
 .db-dialog { position: relative; width: min(42rem, 100%); max-height: 90vh; overflow: auto; background: var(--surface); }
 .db-dialog .db-peek-header { position: sticky; top: 0; background: var(--surface); z-index: 1; }
@@ -76,15 +77,12 @@
 .db-attribute-form .field, .db-view-form .field { min-width: 10rem; flex: 1; }
 .db-attribute-form .field label, .db-view-form .field label { display: block; font-size: var(--text-sm); margin-bottom: var(--space-1); }
 .db-attribute-form .row, .db-view-form .row { align-items: center; }
-@media (max-width: 980px) {
-  .db-record-layout.has-peek { grid-template-columns: 1fr; }
-  .db-peek { position: static; max-height: none; }
-}
 @media (max-width: 760px) {
   .db-header { align-items: flex-start; }
   .db-view-bar { align-items: flex-start; flex-direction: column; }
   .db-record-row { grid-template-columns: 1fr; }
   .db-calendar-day { min-height: 4.5rem; }
   .db-record-full { padding: var(--space-3); }
+  .db-record-layout > .db-peek { width: 100vw; }
 }
 @media (prefers-reduced-motion: reduce) { .db-board-card, .db-gallery-card, .db-record-row, .db-view-tab { transition: none; } }

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed database side panel to overlay.
 - Changed database heading controls.
 - Added block creation to empty editor.
 - Changed comment actions and reply composer.

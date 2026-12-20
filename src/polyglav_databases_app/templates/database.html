@@ -136,7 +136,7 @@
     <script type="application/json" data-view-config>{{ active_view['config']|tojson }}</script>
     <script type="application/json" data-filter-operators>{{ filter_operators|tojson }}</script>
 
-    <div class="db-record-layout{% if has_overlay and open_mode == 'side' %} has-peek{% elif has_overlay and open_mode == 'center' %} has-dialog{% endif %}" id="db-layout">
+    <div class="db-record-layout{% if has_overlay and open_mode == 'center' %} has-dialog{% endif %}" id="db-layout">
       <section class="db-view-surface" id="database-records" aria-label="{{ t('databases.records') }}">
         {% if not records %}
           <div class="db-empty">
@@ -224,6 +224,7 @@
         {% endif %}
       </section>
       {% if has_overlay and open_mode == 'side' %}
+        <a class="db-peek-backdrop" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}" aria-label="{{ t('databases.close_record') }}" data-peek-close></a>
         <aside class="db-peek card" aria-label="{{ t('databases.record_editor') }}">
           {{ record_editor(app, database, attributes, selected_record, is_new, can_write, open_mode, relation_options, page_options, active_view, csrf_token()) }}
           {% if selected_record and not is_new %}
