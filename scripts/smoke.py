@@ -1268,7 +1268,7 @@ def run_smoke() -> int:
             if renamed[0] != 200:
                 raise RuntimeError(f"Database record update failed: {renamed}")
             code, history_html = raw_request(client, "GET", record_full_path + "/history")
-            if code != 200 or "#2" not in history_html:
+            if code != 200 or "1.2" not in history_html:
                 raise RuntimeError(f"Database record history failed: {code}")
             history_data = client.get(
                 f"/api/v1/apps/{databases_app_id}/records/{bread_id}/history"
