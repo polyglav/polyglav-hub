@@ -717,7 +717,7 @@ textarea:focus {
 .comment-avatar { width: 1.75rem; height: 1.75rem; font-size: var(--text-xs); }
 .comment-author { font-weight: 600; }
 .comment-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: auto; }
-.comment-action { display: inline-flex; align-items: center; gap: .25rem; border: 0; background: none; color: var(--muted); padding: .25rem .4rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: var(--text-sm); }
+.comment-action { display: inline-flex; align-items: center; justify-content: center; gap: 0; border: 0; background: none; color: var(--muted); padding: .3rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: var(--text-sm); }
 .comment-action:hover, .comment-action:focus-visible, .comment-action[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
 .comment-reply-target { display: flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--text-xs); }
 .comment-reply-target[hidden] { display: none; }
@@ -791,14 +791,10 @@ textarea:focus {
 .search-popover-field {
   display: grid;
   gap: var(--space-1);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  padding: var(--space-2) var(--space-2) var(--space-1) var(--space-2);
 }
 
 .search-popover-field:focus-within {
-  border-color: var(--text);
+  outline: none;
 }
 
 .search-popover-field textarea {
@@ -809,12 +805,18 @@ textarea:focus {
   max-height: 10rem;
   overflow-y: auto;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
   padding: var(--space-1);
   resize: none;
   line-height: 1.45;
   outline: none;
+}
+
+.search-popover-field textarea:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 .search-popover-field textarea::placeholder {
@@ -833,23 +835,33 @@ textarea:focus {
   width: 28px;
   height: 28px;
   padding: .25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.search-popover-actions .icon-button:hover,
+.search-popover-actions .icon-button:focus-visible {
+  border: 0;
+  background: transparent;
+  color: var(--text);
 }
 
 .search-popover-actions .search-scope-button[aria-pressed="true"] {
-  border-color: var(--border-strong);
-  background: var(--surface-2);
+  border: 0;
+  background: transparent;
   color: var(--text);
 }
 
 .search-popover-actions .search-submit {
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-fg);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
 }
 
 .search-popover-actions .search-submit:hover {
-  background: var(--text);
-  color: var(--accent-fg);
+  background: transparent;
+  color: var(--text);
 }
 
 .search-popover-row,

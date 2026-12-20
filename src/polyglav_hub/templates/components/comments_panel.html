@@ -58,11 +58,11 @@
       <span class="badge">{{ comment['status'] }}</span>
       {% if can_write %}
         <div class="comment-actions">
-          <button type="button" class="comment-action" data-comment-reply data-reply-id="{{ comment['id'] }}" data-reply-author="{{ author_name }}" aria-pressed="false" aria-label="{{ t('comments.reply_to_comment') }} {{ author_name }}" title="{{ t('comments.reply') }}">{{ icon('reply', 12) }}<span>{{ t('comments.reply') }}</span></button>
-          <button type="button" class="comment-action" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ icon('check', 12) }}<span>{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</span></button>
+          <button type="button" class="comment-action" data-comment-reply data-reply-id="{{ comment['id'] }}" data-reply-author="{{ author_name }}" aria-pressed="false" aria-label="{{ t('comments.reply_to_comment') }} {{ author_name }}" title="{{ t('comments.reply') }}">{{ icon('reply', 14) }}</button>
+          <button type="button" class="comment-action" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}" aria-label="{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}" title="{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}">{{ icon('check', 14) }}</button>
           {% if can_moderate or comment['author_id'] == current_user()['id'] %}
-            <button type="button" class="comment-action" data-comment-edit-toggle aria-expanded="false">{{ icon('edit', 12) }}<span>{{ t('comments.edit') }}</span></button>
-            <button type="button" class="comment-action" data-comment-delete>{{ icon('trash', 12) }}<span>{{ t('comments.delete') }}</span></button>
+            <button type="button" class="comment-action" data-comment-edit-toggle aria-expanded="false" aria-label="{{ t('comments.edit') }}" title="{{ t('comments.edit') }}">{{ icon('edit', 14) }}</button>
+            <button type="button" class="comment-action" data-comment-delete aria-label="{{ t('comments.delete') }}" title="{{ t('comments.delete') }}">{{ icon('trash', 14) }}</button>
           {% endif %}
         </div>
       {% endif %}

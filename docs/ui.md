@@ -52,7 +52,7 @@ Token groups planned for `tokens.css`:
 ### Topbar
 
 - Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
-- Actions in order: theme toggle, search, and notifications. Search opens a popover with a composer-style growing textarea field and a bottom action row inside the same bordered field. The row contains icon-only scope buttons for This app, All apps, and Web plus an icon-only magnifier submit styled like the comment send button. This app appears only inside an app; hub pages offer All apps and Web. The scope buttons are mutually exclusive and the selected scope is submitted with the query. Submitting opens the search results page. Notification actions open the notification popover.
+- Actions in order: theme toggle, search, and notifications. Search opens a popover with a composer-style growing textarea and a bottom row of right-aligned icon-only scope buttons for This app, All apps, and Web plus an icon-only magnifier submit. The popup border is the only field boundary; icon buttons use transparent backgrounds with color-only hover and selected states. This app appears only inside an app; hub pages offer All apps and Web. The scope buttons are mutually exclusive and the selected scope is submitted with the query. Submitting opens the search results page. Notification actions open the notification popover.
 - No inline shell actions for app administration live in the topbar.
 
 ### Hub-Level Pages
@@ -181,7 +181,7 @@ These surfaces arrive with the chat and assistant module.
 - Toast stack with live region announcements.
 - Alerts for error, success, and warning messages.
 - Empty states with short explanation and primary action.
-- Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, indented replies, attachment chips, and one compact composer with actions revealed on focus or content. Reply, Resolve, Edit, and Delete sit on the author line; Reply selects a reply target, inserts or preserves an author mention in the single composer, and shows a removable reply indicator.
+- Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, indented replies, attachment chips, and one compact composer with actions revealed on focus or content. Reply, Resolve, Edit, and Delete are icon-only buttons with accessible labels on the author line; Reply selects a reply target, inserts or preserves an author mention in the single composer, and shows a removable reply indicator.
 - Markdown content styles limited to safe headings, paragraphs, lists, blockquotes, code, and preformatted blocks.
 
 ## Accessibility

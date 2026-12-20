@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed search and comment icon controls.
 - Changed block editor canvas and block actions.
 - Added major revisions and history change previews.
 - Added board card movement.
