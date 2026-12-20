@@ -98,7 +98,10 @@
       </article>
     {% endfor %}
   </div>
-  <p class="muted" data-block-empty{% if blocks %} hidden{% endif %}>{{ t('blocks.empty') }}</p>
+  <div class="kb-empty" data-block-empty{% if blocks %} hidden{% endif %}>
+    <p class="muted">{{ t('blocks.empty') }}</p>
+    {% if can_write %}<button type="button" class="button button-sm" data-block-add>{{ icon('plus', 14) }}<span>{{ t('blocks.add') }}</span></button>{% endif %}
+  </div>
   <div class="kb-slash" data-slash-menu role="listbox" aria-label="{{ t('blocks.slash_menu') }}" hidden>
     <p class="muted kb-slash-empty" data-slash-empty hidden>{{ t('blocks.no_matches') }}</p>
     {% for block_type in (block_types or []) %}

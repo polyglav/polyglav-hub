@@ -1,6 +1,9 @@
 .kb-editor { position: relative; display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .kb-editor-status { min-height: 1.25rem; font-size: var(--text-sm); }
 .kb-blocks { display: grid; gap: var(--space-1); }
+.kb-empty { display: grid; gap: var(--space-2); justify-items: start; border: 1px dashed var(--border); border-radius: var(--radius-md); padding: var(--space-4); }
+.kb-empty[hidden] { display: none; }
+.kb-empty p { margin: 0; }
 .kb-block { position: relative; display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-1); border-radius: var(--radius-sm); }
 .kb-block:hover, .kb-block:focus-within { background: var(--surface-2); }
 .kb-block.is-dragging { opacity: .55; }

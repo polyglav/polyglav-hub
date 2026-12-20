@@ -682,6 +682,15 @@ function bindEditor(editor) {
       return;
     }
     if (!canWrite) return;
+    if (event.target.closest("[data-block-add]")) {
+      try {
+        await createBlock({ type: "paragraph", text: "", properties: {} });
+        announce(t("blocks.saved"));
+      } catch (error) {
+        announce(error.message);
+      }
+      return;
+    }
     if (event.target.closest("[data-slash-type]")) {
       const option = event.target.closest("[data-slash-type]");
       if (slashItem) applySlash(slashItem, option);
