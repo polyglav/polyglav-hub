@@ -815,8 +815,17 @@ def _validate_view_config(
         _field_type(key, attr_map)
         if key != "title" and key not in clean_fields:
             clean_fields.append(key)
-    if clean_fields and "title" in fields and "title" not in clean_fields:
+    if "title" in fields and "title" not in clean_fields:
         clean_fields.insert(0, "title")
+    field_order_raw = config.get("field_order", [])
+    if not isinstance(field_order_raw, list):
+        raise ApiError("validation_error", "Field order must be a list", 422)
+    field_order: list[str] = []
+    for field in field_order_raw:
+        key = str(field or "")
+        _field_type(key, attr_map)
+        if key != "title" and key not in field_order:
+            field_order.append(key)
     filters_raw = config.get("filters", [])
     if not isinstance(filters_raw, list) or len(filters_raw) > 20:
         raise ApiError("validation_error", "Filters must be a list of up to 20 items", 422)
@@ -852,6 +861,7 @@ def _validate_view_config(
             clean_gallery.append(key)
     return {
         "fields": clean_fields,
+        "field_order": field_order,
         "filters": filters,
         "sorts": sorts,
         "open_mode": open_mode,

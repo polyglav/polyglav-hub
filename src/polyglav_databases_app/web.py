@@ -90,6 +90,11 @@ def _view_fields(
         keys = [str(key) for key in view_config.get("fields") or []]
     if keys:
         return [attr_by_key[key] for key in keys if key in attr_by_key]
+    order = [str(key) for key in view_config.get("field_order") or []]
+    if order:
+        ordered = [attr_by_key[key] for key in order if key in attr_by_key]
+        seen = {str(attr["key"]) for attr in ordered}
+        return ordered + [attr for attr in attributes if str(attr["key"]) not in seen]
     return attributes
 
 

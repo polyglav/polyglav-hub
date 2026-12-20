@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed view field visibility and order.
 - Changed database quick forms.
 - Fixed database table and view bar alignment.
 - Added shared inline title component.

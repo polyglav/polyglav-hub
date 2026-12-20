@@ -193,9 +193,15 @@ def test_relations_queries_views_and_csv(app, db, monkeypatch) -> None:
             config={"fields": ["status", "updated"]},
         )
         listed = services.create_view(db, app_row["id"], recipes["id"], "List", "list")
+        title_only = services.create_view(
+            db, app_row["id"], recipes["id"], "Title only", "table",
+            config={"fields": ["title"], "field_order": ["score", "status"]},
+        )
         assert board["config"]["group_by"] == "status"
         assert calendar["config"]["open_mode"] == "center"
         assert gallery["config"]["filters"] == [] and listed["id"]
+        assert title_only["config"]["fields"] == ["title"]
+        assert title_only["config"]["field_order"] == ["score", "status"]
         result = queries.query_records(
             db, app_row["id"], recipes["id"], owner["id"], view_id=board["id"]
         )

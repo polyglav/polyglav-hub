@@ -110,6 +110,17 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-column-quick-type" in table_html and "data-column-config" in table_html
     views = client.get(base + "/views").get_json()["data"]["views"]
     default_view = views[0]
+    title_only = client.post(
+        base + "/views",
+        json={"name": "Title only", "type": "table", "config": {"fields": ["title"], "field_order": ["score", "status"]}},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert title_only.status_code == 201
+    title_only_id = title_only.get_json()["data"]["view"]["id"]
+    title_only_html = client.get(f"{database_url}?view={title_only_id}").get_data(as_text=True)
+    assert '<th scope="col">Title</th>' in title_only_html
+    assert '<th scope="col">Status</th>' not in title_only_html
+    assert '<th scope="col">Score</th>' not in title_only_html
     board = client.post(
         base + "/views",
         json={"name": "By status", "type": "board", "config": {"group_by": "status"}},
