@@ -61,7 +61,22 @@ def test_backlinks_history_and_settings_screens(app, client, db, monkeypatch) ->
     assert history.status_code == 200
     assert "#1" in history_html
     assert f"data-revision-id=\"{first['id']}\"" in history_html
+    assert "Initial version" in history_html or "Title:" in history_html
     restore_csrf = _csrf(history_html)
+    saved_version = client.post(
+        f"/a/pages/pages/{target['id']}/history/version",
+        data={"_csrf": restore_csrf, "label": "Launch"},
+        follow_redirects=False,
+    )
+    assert saved_version.status_code == 302
+    version_id = saved_version.headers["Location"].split("revision=", 1)[1]
+    preview = client.get(
+        f"/a/pages/pages/{target['id']}/history?revision={version_id}"
+    ).get_data(as_text=True)
+    assert "Viewing version" in preview and "Major" in preview and "Launch" in preview
+    assert "Changes" in preview and "Title:" in preview
+    assert "Initial version" in history_html and "View version" in history_html
+    assert f"action=\"/a/pages/pages/{target['id']}/history/{first['id']}/restore\"" in history_html
     restored = client.post(
         f"/a/pages/pages/{target['id']}/history/{first['id']}/restore",
         data={"_csrf": restore_csrf},

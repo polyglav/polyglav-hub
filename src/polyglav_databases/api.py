@@ -362,6 +362,8 @@ def snapshot_record(app_id: str, record_id: str) -> tuple[Response, int]:
             user["id"],
             str(payload.get("reason") or "snapshot"),
             coalesce=coalesce,
+            kind=str(payload.get("kind") or "minor"),
+            label=str(payload.get("label") or ""),
         )
     return success({"revision": revision}, 201)
 

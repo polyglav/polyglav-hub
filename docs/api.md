@@ -515,6 +515,8 @@ All Databases endpoints require the app to declare the `databases` module depend
 | GET | `/api/v1/apps/<app_id>/databases/<database_id>/export.csv` | Export filtered and sorted records as CSV |
 | GET | `/api/v1/apps/<app_id>/databases/page-references` | List accessible target pages for cross-app page fields |
 
+Revision records include `kind` (`minor` for automatic snapshots or `major` for user-saved versions) and an optional `label`. Snapshot endpoints accept `kind` and `label`; major versions are never coalesced. Page and record history screens show major/minor badges, changes against the previous snapshot, and a read-only version preview with a restore action.
+
 Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return `{"unavailable": true}` only. Archive import/export uses the scoped `databases.data` hook.
 
 View configuration accepts `fields` as the ordered visible field list, `field_order` as the ordered full attribute list, `filters`, `sorts`, `open_mode`, and board or calendar settings. A `fields` list containing only the `title` sentinel displays only the fixed title column; an empty `fields` list keeps the default of showing all attributes. `field_order` preserves ordering for fields currently hidden from the view.

@@ -165,6 +165,7 @@ def export_app_archive(
         """
         SELECT revisions.id, revisions.target_type, revisions.target_id,
                revisions.revision_number, revisions.data_json, revisions.reason,
+               revisions.kind, revisions.label,
                revisions.created_at, users.email AS actor_email
         FROM revisions LEFT JOIN users ON users.id = revisions.actor_id
         WHERE revisions.app_id = ?
@@ -776,8 +777,8 @@ def import_app_archive(
                 """
                 INSERT INTO revisions
                     (id, app_id, target_type, target_id, revision_number, data_json,
-                     actor_id, reason, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     actor_id, reason, kind, label, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     new_revision_id,
@@ -788,6 +789,8 @@ def import_app_archive(
                     json.dumps(revision_data, sort_keys=True),
                     actor["id"] if actor else None,
                     str(item.get("reason") or ""),
+                    str(item.get("kind") or "minor"),
+                    str(item.get("label") or ""),
                     str(item.get("created_at") or now_iso()),
                 ),
             )

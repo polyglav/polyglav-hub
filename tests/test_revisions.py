@@ -43,9 +43,11 @@ def _setup(app: Flask, client: FlaskClient, csrf: str, db):
 def test_revision_record_list_restore_active_handlers(app: Flask, client: FlaskClient, csrf: str, db) -> None:
     owner, outsider, app_row, registry, restored = _setup(app, client, csrf, db)
     with app.app_context(), transaction(db):
-        first = record_revision(db, app_row["id"], "sample.doc", "doc-1", {"title": "One"}, owner["id"], "initial")
-        second = record_revision(db, app_row["id"], "sample.doc", "doc-1", {"title": "Two"}, owner["id"])
+        first = record_revision(db, app_row["id"], "sample.doc", "doc-1", {"title": "One"}, owner["id"], "initial", kind="minor")
+        second = record_revision(db, app_row["id"], "sample.doc", "doc-1", {"title": "Two"}, owner["id"], kind="major", label="Release")
         assert (first["revision_number"], second["revision_number"]) == (1, 2)
+        assert second["kind"] == "major" and second["label"] == "Release"
+        assert first["kind"] == "minor"
         listed = list_revisions(db, app_row["id"], "sample.doc", "doc-1", limit=1)
         assert [item["revision_number"] for item in listed] == [2]
         result = restore_revision(db, app_row["id"], first["id"], actor_id=owner["id"])

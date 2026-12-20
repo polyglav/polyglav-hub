@@ -479,7 +479,19 @@ def record_history(slug: str, database_id: str, record_id: str):
         if record["database_id"] != database_id:
             abort(404)
         history = revisions.history_records(connection, app_data["id"], record_id, limit=100)
+        attributes = detail["attributes"]
     except ApiError:
+        abort(404)
+    selected_id = str(request.args.get("revision") or "").strip()
+    selected_revision = None
+    selected_changes: list[str] = []
+    for index, revision in enumerate(history):
+        previous = history[index + 1] if index + 1 < len(history) else None
+        revision["changes"] = revisions.record_revision_changes(revision, previous, attributes)
+        if selected_id and revision["id"] == selected_id:
+            selected_revision = revision
+            selected_changes = revision["changes"]
+    if selected_id and selected_revision is None:
         abort(404)
     return render_template(
         "databases_app/history.html",
@@ -487,8 +499,53 @@ def record_history(slug: str, database_id: str, record_id: str):
         membership=membership,
         database=detail["database"],
         record=record,
+        attributes=attributes,
         revisions=history,
+        selected_revision=selected_revision,
+        selected_changes=selected_changes,
         can_write=can(str(membership["role"]), "content.write"),
+    )
+
+
+@databases_app_web.post(
+    "/a/<slug>/databases/<database_id>/records/<record_id>/history/version"
+)
+@web_login_required
+def save_record_version(slug: str, database_id: str, record_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "content.write")
+    try:
+        record = services.get_record(connection, app_data["id"], record_id, user["id"])
+        if record["database_id"] != database_id:
+            abort(404)
+        with transaction(connection):
+            revision = revisions.snapshot_record(
+                connection,
+                app_data["id"],
+                record_id,
+                user["id"],
+                "version",
+                coalesce=False,
+                kind="major",
+                label=str(request.form.get("label") or "").strip(),
+            )
+            _audit(
+                connection,
+                user["id"],
+                "record.version.created",
+                "database_record",
+                record_id,
+                app_data["id"],
+                {"revision_id": revision["id"]},
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}/databases/{database_id}/records/{record_id}/history")
+    flash("Version saved.", "success")
+    return redirect(
+        f"/a/{slug}/databases/{database_id}/records/{record_id}/history?revision={revision['id']}"
     )
 
 

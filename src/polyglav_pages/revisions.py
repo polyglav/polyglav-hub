@@ -107,9 +107,11 @@ def snapshot_page(
     reason: str = "autosave",
     *,
     coalesce: bool = True,
+    kind: str = "minor",
+    label: str = "",
 ) -> dict[str, Any]:
     data = page_snapshot(connection, app_id, page_id)
-    if coalesce:
+    if coalesce and kind == "minor":
         latest = connection.execute(
             """
             SELECT * FROM revisions
@@ -120,6 +122,7 @@ def snapshot_page(
         ).fetchone()
         if (
             latest is not None
+            and latest["kind"] == "minor"
             and latest["actor_id"] == actor_id
             and latest["reason"] == str(reason or "")[:500]
             and _within_window(str(latest["created_at"]))
@@ -132,7 +135,8 @@ def snapshot_page(
 
             return get_revision(connection, str(latest["id"])) or {}
     return record_revision(
-        connection, app_id, REVISION_TARGET, page_id, data, actor_id, reason
+        connection, app_id, REVISION_TARGET, page_id, data, actor_id, reason,
+        kind=kind, label=label,
     )
 
 
@@ -237,6 +241,56 @@ def restore_page_revision(
         "page": page_dict(require_page(connection, app_id, page_id)) or {},
         "blocks": _page_blocks(connection, app_id, page_id),
     }
+
+
+def page_revision_changes(
+    current: dict[str, Any], previous: dict[str, Any] | None
+) -> list[str]:
+    if previous is None:
+        return ["Initial version"]
+    current_data = current.get("data") or {}
+    previous_data = previous.get("data") or {}
+    current_page = current_data.get("page") or {}
+    previous_page = previous_data.get("page") or {}
+    changes: list[str] = []
+    for key, label in (("title", "Title"), ("icon", "Icon"), ("parent_id", "Parent"), ("kind", "Kind")):
+        if current_page.get(key) != previous_page.get(key):
+            changes.append(f"{label}: {previous_page.get(key) or 'none'} → {current_page.get(key) or 'none'}")
+    if (current_page.get("metadata") or {}) != (previous_page.get("metadata") or {}):
+        changes.append("Metadata changed")
+    current_blocks = {str(block.get("id")): block for block in current_data.get("blocks") or [] if isinstance(block, dict)}
+    previous_blocks = {str(block.get("id")): block for block in previous_data.get("blocks") or [] if isinstance(block, dict)}
+    current_order = [str(item) for item in current_blocks]
+    previous_order = [str(item) for item in previous_blocks]
+
+    def label_for(block: dict[str, Any]) -> str:
+        text = str(block.get("text") or "").strip().replace("\n", " ")
+        if text:
+            return f"“{text[:60]}”"
+        return str(block.get("type") or "block")
+
+    for block_id in previous_order:
+        if block_id not in current_blocks:
+            changes.append(f"Removed block {label_for(previous_blocks[block_id])}")
+    for block_id in current_order:
+        if block_id not in previous_blocks:
+            changes.append(f"Added block {label_for(current_blocks[block_id])}")
+    for block_id in current_order:
+        if block_id not in previous_blocks:
+            continue
+        current_block = current_blocks[block_id]
+        previous_block = previous_blocks[block_id]
+        if current_block.get("type") != previous_block.get("type"):
+            changes.append(f"Changed block type {previous_block.get('type')} → {current_block.get('type')}")
+        elif current_block.get("text") != previous_block.get("text"):
+            changes.append(f"Changed block {label_for(current_block)}")
+        elif (current_block.get("properties") or {}) != (previous_block.get("properties") or {}):
+            changes.append(f"Updated block properties for {label_for(current_block)}")
+    if [item for item in previous_order if item in current_blocks] != [item for item in current_order if item in previous_blocks]:
+        changes.append("Reordered blocks")
+    if current_data.get("links") != previous_data.get("links"):
+        changes.append("Page links changed")
+    return changes or ["No changes"]
 
 
 def page_revision_handler() -> dict[str, Any]:

@@ -17,7 +17,7 @@ from polyglav_hub.domain.comments import list_comments
 from polyglav_hub.domain.revisions import restore_revision
 from polyglav_pages import services as pages
 from polyglav_pages.links import backlinks as page_backlinks
-from polyglav_pages.revisions import history as page_history
+from polyglav_pages.revisions import history as page_history, page_revision_changes, snapshot_page
 from polyglav_pages.trash import delete_page
 from polyglav_blocks import services as blocks
 
@@ -297,14 +297,62 @@ def history(slug: str, page_id: str):
         revisions = page_history(connection, app_data["id"], page_id, limit=100)
     except ApiError:
         abort(404)
+    selected_id = str(request.args.get("revision") or "").strip()
+    selected_revision = None
+    selected_changes: list[str] = []
+    for index, revision in enumerate(revisions):
+        previous = revisions[index + 1] if index + 1 < len(revisions) else None
+        revision["changes"] = page_revision_changes(revision, previous)
+        if selected_id and revision["id"] == selected_id:
+            selected_revision = revision
+            selected_changes = revision["changes"]
+    if selected_id and selected_revision is None:
+        abort(404)
     return render_template(
         "pages_app/history.html",
         app=app_data,
         membership=membership,
         page=page,
         revisions=revisions,
+        selected_revision=selected_revision,
+        selected_changes=selected_changes,
         can_write=can(str(membership["role"]), "content.write"),
     )
+
+
+@pages_app_web.post("/a/<slug>/pages/<page_id>/history/version")
+@web_login_required
+def save_version(slug: str, page_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            pages.require_page(connection, app_data["id"], page_id)
+            revision = snapshot_page(
+                connection,
+                app_data["id"],
+                page_id,
+                user["id"],
+                "version",
+                coalesce=False,
+                kind="major",
+                label=str(request.form.get("label") or "").strip(),
+            )
+            _audit(
+                connection,
+                user["id"],
+                "page.version.created",
+                page_id,
+                app_data["id"],
+                {"revision_id": revision["id"]},
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}/pages/{page_id}/history")
+    flash("Version saved.", "success")
+    return redirect(f"/a/{slug}/pages/{page_id}/history?revision={revision['id']}")
 
 
 @pages_app_web.post("/a/<slug>/pages/<page_id>/history/<revision_id>/restore")

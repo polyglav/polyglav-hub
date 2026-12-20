@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Added major revisions and history change previews.
 - Added board card movement.
 - Fixed database field manager layout and popup buttons.
 - Fixed hidden form visibility.

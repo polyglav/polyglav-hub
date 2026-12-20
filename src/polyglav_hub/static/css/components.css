@@ -623,6 +623,50 @@ textarea:focus {
   align-items: baseline;
 }
 
+.history-version-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.history-version-form .field {
+  flex: 1 1 14rem;
+}
+
+.history-list li {
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.history-list li > .stack {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-version-link {
+  text-decoration: none;
+}
+
+.history-changes {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.history-block,
+.history-field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.history-snapshot {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
 .detail-list dt {
   color: var(--muted);
 }

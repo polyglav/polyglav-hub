@@ -27,6 +27,8 @@ def revision_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
         "data": data,
         "actor_id": row["actor_id"],
         "reason": row["reason"],
+        "kind": row["kind"] if "kind" in row.keys() else "minor",
+        "label": row["label"] if "label" in row.keys() else "",
         "created_at": row["created_at"],
     }
 
@@ -82,11 +84,17 @@ def record_revision(
     data: Any,
     actor_id: str | None = None,
     reason: str = "",
+    kind: str = "minor",
+    label: str = "",
 ) -> dict[str, Any]:
     require_app(connection, app_id)
     clean_type = str(target_type or "").strip()
     clean_target = str(target_id or "").strip()
     _check_target(connection, app_id, clean_type, clean_target, actor_id)
+    clean_kind = str(kind or "minor").strip()
+    if clean_kind not in {"minor", "major"}:
+        raise ApiError("validation_error", "Revision kind must be minor or major", 422, {"field": "kind"})
+    clean_label = str(label or "").strip()[:200]
     try:
         payload = json.dumps(data, sort_keys=True)
     except (TypeError, ValueError):
@@ -105,8 +113,8 @@ def record_revision(
         """
         INSERT INTO revisions
             (id, app_id, target_type, target_id, revision_number, data_json,
-             actor_id, reason, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             actor_id, reason, kind, label, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             revision_id,
@@ -117,6 +125,8 @@ def record_revision(
             payload,
             actor_id,
             str(reason or "")[:500],
+            clean_kind,
+            clean_label,
             now_iso(),
         ),
     )

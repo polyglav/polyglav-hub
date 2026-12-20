@@ -229,6 +229,8 @@ def snapshot(app_id: str, page_id: str) -> tuple[Response, int]:
             user["id"],
             reason,
             coalesce=coalesce,
+            kind=str(payload.get("kind") or "minor"),
+            label=str(payload.get("label") or ""),
         )
     return success({"revision": revision}, 201)
 

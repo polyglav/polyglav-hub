@@ -88,10 +88,12 @@ def snapshot_record(
     reason: str = "updated",
     *,
     coalesce: bool = False,
+    kind: str = "minor",
+    label: str = "",
 ) -> dict[str, Any]:
     data = _record_snapshot_data(connection, app_id, record_id)
     clean_reason = str(reason or "")[:500]
-    if coalesce:
+    if coalesce and kind == "minor":
         latest = connection.execute(
             """
             SELECT * FROM revisions
@@ -102,6 +104,7 @@ def snapshot_record(
         ).fetchone()
         if (
             latest is not None
+            and latest["kind"] == "minor"
             and latest["actor_id"] == actor_id
             and latest["reason"] == clean_reason
             and _within_window(str(latest["created_at"]))
@@ -112,7 +115,8 @@ def snapshot_record(
             )
             return get_revision(connection, str(latest["id"])) or {}
     return record_revision(
-        connection, app_id, REVISION_TARGET, record_id, data, actor_id, clean_reason
+        connection, app_id, REVISION_TARGET, record_id, data, actor_id, clean_reason,
+        kind=kind, label=label,
     )
 
 
@@ -138,6 +142,43 @@ def restore_record_revision(
         connection, app_id, record_id, actor_id, data
     )
     return {"record": restored}
+
+
+def _display_value(value: Any) -> str:
+    if value is None or value == "" or value == []:
+        return "none"
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, sort_keys=True)
+    return str(value)
+
+
+def record_revision_changes(
+    current: dict[str, Any],
+    previous: dict[str, Any] | None,
+    attributes: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    if previous is None:
+        return ["Initial version"]
+    names = {str(item["key"]): str(item["name"]) for item in attributes or [] if isinstance(item, dict)}
+    current_data = current.get("data") or {}
+    previous_data = previous.get("data") or {}
+    changes: list[str] = []
+    if current_data.get("title") != previous_data.get("title"):
+        changes.append(
+            f"Title: {_display_value(previous_data.get('title'))} → {_display_value(current_data.get('title'))}"
+        )
+    current_values = current_data.get("values") or {}
+    previous_values = previous_data.get("values") or {}
+    for key in sorted(set(current_values) | set(previous_values)):
+        if current_values.get(key) != previous_values.get(key):
+            name = names.get(str(key), str(key))
+            changes.append(
+                f"{name}: {_display_value(previous_values.get(key))} → {_display_value(current_values.get(key))}"
+            )
+    for key in ("relations", "page_references"):
+        if (current_data.get(key) or {}) != (previous_data.get(key) or {}):
+            changes.append(f"{key.replace('_', ' ').capitalize()} changed")
+    return changes or ["No changes"]
 
 
 def record_revision_handler() -> dict[str, Any]:

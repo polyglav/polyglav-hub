@@ -66,6 +66,8 @@ def create(app_id: str) -> tuple[Response, int]:
             payload.get("data"),
             user["id"],
             str(payload.get("reason") or ""),
+            kind=str(payload.get("kind") or "minor"),
+            label=str(payload.get("label") or ""),
         )
         write_audit(
             connection,

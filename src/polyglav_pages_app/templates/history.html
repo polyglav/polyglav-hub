@@ -10,17 +10,76 @@
         <h1>{{ t('pages.history') }}</h1>
         <a class="icon-button" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}" aria-label="{{ t('pages.back_to_page') }}" title="{{ t('pages.back_to_page') }}">{{ icon('chevron-left', 18) }}</a>
       </div>
+      {% if can_write %}
+        <form class="card history-version-form" method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/version">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="field"><label for="version-label">{{ t('history.version_label') }}</label>
+            <input class="input" id="version-label" name="label" type="text" maxlength="200" placeholder="{{ t('history.version_label_placeholder') }}"></div>
+          <button class="button button-primary" type="submit">{{ t('history.save_version') }}</button>
+        </form>
+      {% endif %}
+      {% if selected_revision %}
+        <section class="card stack history-preview" aria-label="{{ t('history.viewing_version') }} #{{ selected_revision['revision_number'] }}">
+          <div class="spread">
+            <div class="stack">
+              <h2>{{ t('history.viewing_version') }} #{{ selected_revision['revision_number'] }}</h2>
+              <div class="row">
+                <span class="badge">{{ t('history.major') if selected_revision['kind'] == 'major' else t('history.minor') }}</span>
+                {% if selected_revision['label'] %}<strong>{{ selected_revision['label'] }}</strong>{% endif %}
+                <time class="muted" datetime="{{ selected_revision['created_at'] }}" title="{{ format_time(selected_revision['created_at'], 'absolute') }}">{{ format_time(selected_revision['created_at']) }}</time>
+              </div>
+            </div>
+            <a class="button button-sm" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history">{{ t('history.back_to_current') }}</a>
+          </div>
+          <div>
+            <h3>{{ t('history.changes') }}</h3>
+            <ul class="history-changes">
+              {% for change in selected_changes %}<li>{{ change }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="history-snapshot stack">
+            {% set snapshot = selected_revision['data'] or {} %}
+            {% set snapshot_page = snapshot.get('page') or {} %}
+            <h3>{{ snapshot_page.get('title') or page['title'] }}</h3>
+            {% for block in snapshot.get('blocks') or [] %}
+              <div class="history-block"><span class="badge">{{ block.get('type') }}</span><span>{{ block.get('text') }}</span></div>
+            {% else %}
+              <p class="muted">{{ t('history.no_blocks') }}</p>
+            {% endfor %}
+          </div>
+          {% if can_write %}
+            <form method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/{{ selected_revision['id'] }}/restore" data-confirm="{{ t('pages.restore_confirm') }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="button button-primary" type="submit">{{ t('pages.restore') }} #{{ selected_revision['revision_number'] }}</button>
+            </form>
+          {% endif %}
+        </section>
+      {% endif %}
       <div class="card">
-        <ul class="kb-history">
+        <ul class="kb-history history-list">
           {% for revision in revisions %}
             <li data-revision-id="{{ revision['id'] }}">
-              <span><strong>#{{ revision['revision_number'] }}</strong> <time class="muted" datetime="{{ revision['created_at'] }}" title="{{ format_time(revision['created_at'], 'absolute') }}">{{ format_time(revision['created_at']) }}</time>{% if revision['reason'] %} <span class="muted">{{ revision['reason'] }}</span>{% endif %}</span>
-              {% if can_write %}
-                <form method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('pages.restore_confirm') }}">
-                  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                  <button class="icon-button" type="submit" aria-label="{{ t('pages.restore') }} #{{ revision['revision_number'] }}" title="{{ t('pages.restore') }}">{{ icon('clock', 16) }}</button>
-                </form>
-              {% endif %}
+              <div class="stack">
+                <div class="row">
+                  <a class="history-version-link" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history?revision={{ revision['id'] }}"><strong>#{{ revision['revision_number'] }}</strong></a>
+                  <span class="badge">{{ t('history.major') if revision['kind'] == 'major' else t('history.minor') }}</span>
+                  {% if revision['label'] %}<strong>{{ revision['label'] }}</strong>{% endif %}
+                  <time class="muted" datetime="{{ revision['created_at'] }}" title="{{ format_time(revision['created_at'], 'absolute') }}">{{ format_time(revision['created_at']) }}</time>
+                  {% if revision['reason'] and not revision['label'] %}<span class="muted">{{ revision['reason'] }}</span>{% endif %}
+                </div>
+                <ul class="history-changes">
+                  {% for change in revision['changes'] %}<li>{{ change }}</li>{% endfor %}
+                </ul>
+              </div>
+              <div class="row">
+                <a class="button button-sm" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history?revision={{ revision['id'] }}">{{ t('history.view_version') }}</a>
+                {% if can_write %}
+                  <form method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('pages.restore_confirm') }}">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <button class="icon-button" type="submit" aria-label="{{ t('pages.restore') }} #{{ revision['revision_number'] }}" title="{{ t('pages.restore') }}">{{ icon('clock', 16) }}</button>
+                  </form>
+                {% endif %}
+              </div>
             </li>
           {% else %}
             <li class="muted">{{ t('pages.no_history') }}</li>
