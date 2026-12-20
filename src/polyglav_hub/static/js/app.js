@@ -1,4 +1,7 @@
 import { loadMessages, t } from "./i18n.js";
+import { showToast } from "./toast.js";
+
+export { showToast };
 
 const root = document.documentElement;
 const dialog = document.getElementById("confirm-dialog");
@@ -189,16 +192,6 @@ if (dialog) {
   dialog.addEventListener("cancel", () => {
     pendingForm = null;
   });
-}
-
-export function showToast(message) {
-  const stack = document.getElementById("toast-stack");
-  if (!stack) return;
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
-  stack.append(toast);
-  window.setTimeout(() => toast.remove(), 5000);
 }
 
 window.addEventListener("DOMContentLoaded", async () => {

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed database error feedback.
 - Added database table field manager.
 - Changed view field visibility and order.
 - Changed database quick forms.

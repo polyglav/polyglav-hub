@@ -1,5 +1,6 @@
 import { loadMessages, t } from "/static/js/i18n.js";
 import { initInlineTitle } from "/static/js/inline-title.js";
+import { showToast } from "/static/js/toast.js";
 import { attributePayload, bindAttributeForm, populateAttributeForm } from "./databases-fields.js";
 
 await loadMessages("en");
@@ -39,6 +40,14 @@ function initViewControls(root) {
   const csrf = root.dataset.csrf || "";
   const config = jsonScript(root, "script[data-view-config]") || {};
   const operators = jsonScript(root, "script[data-filter-operators]") || {};
+  const filterError = root.querySelector("[data-filter-error]");
+  const sortError = root.querySelector("[data-sort-error]");
+
+  const setError = (node, message) => {
+    if (!node) return;
+    node.textContent = message || "";
+    node.hidden = !message;
+  };
 
   async function patchView(patch, statusMessage = t("databases.view_updated")) {
     await dbRequest(
@@ -56,7 +65,7 @@ function initViewControls(root) {
       try {
         await patchView({ open_mode: button.dataset.openModeChoice });
       } catch (error) {
-        window.alert(error.message);
+        showToast(error.message);
       }
     });
   }
@@ -65,6 +74,8 @@ function initViewControls(root) {
   const filterField = root.querySelector("[data-filter-field]");
   const filterOperator = root.querySelector("[data-filter-operator]");
   const filterValue = root.querySelector("[data-filter-value]");
+  filterForm?.addEventListener("input", () => setError(filterError, ""));
+  filterForm?.addEventListener("change", () => setError(filterError, ""));
 
   function populateOperators() {
     if (!filterField || !filterOperator) return;
@@ -111,6 +122,7 @@ function initViewControls(root) {
 
   filterForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    setError(filterError, "");
     try {
       const field = filterField?.value || "title";
       const operator = filterOperator?.value || "is";
@@ -119,7 +131,7 @@ function initViewControls(root) {
       filters.push({ field, operator, value });
       await patchView({ filters });
     } catch (error) {
-      window.alert(error.message);
+      setError(filterError, error.message);
     }
   });
 
@@ -130,14 +142,17 @@ function initViewControls(root) {
       try {
         await patchView({ filters });
       } catch (error) {
-        window.alert(error.message);
+        setError(filterError, error.message);
       }
     });
   }
 
   const sortForm = root.querySelector("[data-sort-form]");
+  sortForm?.addEventListener("input", () => setError(sortError, ""));
+  sortForm?.addEventListener("change", () => setError(sortError, ""));
   sortForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    setError(sortError, "");
     try {
       const field = root.querySelector("[data-sort-field]")?.value || "title";
       const direction = root.querySelector("[data-sort-direction]")?.value || "asc";
@@ -145,7 +160,7 @@ function initViewControls(root) {
       sorts.push({ field, direction });
       await patchView({ sorts });
     } catch (error) {
-      window.alert(error.message);
+      setError(sortError, error.message);
     }
   });
   for (const button of root.querySelectorAll("[data-sort-remove]")) {
@@ -155,7 +170,7 @@ function initViewControls(root) {
       try {
         await patchView({ sorts });
       } catch (error) {
-        window.alert(error.message);
+        setError(sortError, error.message);
       }
     });
   }
