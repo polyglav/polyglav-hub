@@ -58,6 +58,34 @@ document.addEventListener("click", (event) => {
   }
 });
 
+function resizeSearchInput(input) {
+  if (!input) return;
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+}
+
+document.addEventListener("input", (event) => {
+  const input = event.target.closest?.("[data-search-input]");
+  if (input) resizeSearchInput(input);
+});
+
+document.addEventListener("keydown", (event) => {
+  const input = event.target.closest?.("[data-search-input]");
+  if (!input || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+  event.preventDefault();
+  input.form?.requestSubmit();
+});
+
+document.addEventListener("submit", (event) => {
+  const form = event.target.closest?.(".search-popover-form");
+  if (!form) return;
+  const input = form.querySelector("[data-search-input]");
+  if (!input) return;
+  input.value = input.value.replace(/\s+/g, " ").trim();
+  if (!input.value) event.preventDefault();
+  resizeSearchInput(input);
+});
+
 document.addEventListener("click", (event) => {
   const themeToggle = event.target.closest("[data-theme-toggle]");
   if (themeToggle) {

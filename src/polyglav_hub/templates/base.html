@@ -123,7 +123,7 @@
               <input type="hidden" name="scope" value="{{ initial_scope }}" data-search-scope-input>
               <div class="search-popover-field">
                 <label class="sr-only" for="topbar-search-input">{{ t('search.title') }}</label>
-                <input id="topbar-search-input" name="q" type="search" required autocomplete="off" placeholder="{{ t('search.placeholder') }}">
+                <textarea id="topbar-search-input" name="q" rows="1" required autocomplete="off" placeholder="{{ t('search.placeholder') }}" data-search-input></textarea>
                 <div class="search-popover-actions" role="group" aria-label="{{ t('search.scope') }}">
                   {% if app %}
                     <button type="button" class="icon-button search-scope-button" data-search-scope="app" aria-label="{{ t('search.this_app') }}" title="{{ t('search.this_app') }}" aria-pressed="true">{{ icon('layers', 16) }}</button>

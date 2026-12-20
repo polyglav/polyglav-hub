@@ -19,6 +19,8 @@ def test_component_css_and_client_script_are_served(client: FlaskClient) -> None
     assert "data-confirm" in js
     assert "data-search-scope" in js
     assert "data-search-scope-input" in js
+    assert "data-search-input" in js
+    assert "resizeSearchInput" in js
     assert 'button.classList.toggle("button-primary"' not in js
     assert "data-icon-choice" in js
     assert "data-icon-picker-input" in js

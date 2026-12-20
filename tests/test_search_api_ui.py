@@ -101,6 +101,9 @@ def test_search_ui_safe_highlight_scopes_and_web_state(
     assert 'action="/search"' in home_html
     assert 'name="scope" value="global"' in home_html
     assert 'class="search-popover-field"' in home_html
+    assert '<textarea id="topbar-search-input"' in home_html
+    assert 'placeholder="Search ..."' in home_html
+    assert 'data-search-input' in home_html
     assert 'search-submit' in home_html
     assert 'data-search-scope="app"' not in home_html
     assert 'data-search-scope="global"' in home_html

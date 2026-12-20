@@ -549,7 +549,7 @@
   "databases.delete_view_confirm": "Remove this view?",
   "home.show": "Show",
   "home.widget": "Widget",
-  "search.placeholder": "Search pages, databases, and records",
+  "search.placeholder": "Search ...",
   "databases.untitled": "Untitled database",
   "databases.icon": "Database icon",
   "time.absolute_format": "%b %d, %Y %H:%M",
