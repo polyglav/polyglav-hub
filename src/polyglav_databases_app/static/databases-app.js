@@ -347,8 +347,39 @@ function initDatabaseHeader(root) {
   }
 }
 
+function initQuickPopoverPositioning(root) {
+  if (!root) return;
+  const popovers = root.querySelectorAll(".db-add-column, .db-view-add");
+  const position = (details) => {
+    if (!details.open) return;
+    const summary = details.querySelector(":scope > summary");
+    const menu = details.querySelector(":scope > .popover-menu");
+    if (!summary || !menu) return;
+    const rect = summary.getBoundingClientRect();
+    const menuWidth = menu.offsetWidth || 240;
+    const menuHeight = menu.offsetHeight || 0;
+    const gap = 6;
+    const left = Math.min(Math.max(8, rect.left), window.innerWidth - Math.min(menuWidth, window.innerWidth - 16) - 8);
+    const below = rect.bottom + gap;
+    const top = Math.min(Math.max(8, below), Math.max(8, window.innerHeight - Math.min(menuHeight, window.innerHeight - 16) - 8));
+    menu.style.position = "fixed";
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+    menu.style.right = "auto";
+  };
+  for (const details of popovers) {
+    details.addEventListener("toggle", () => position(details));
+  }
+  const reposition = () => {
+    for (const details of popovers) position(details);
+  };
+  window.addEventListener("resize", reposition);
+  document.addEventListener("scroll", reposition, true);
+}
+
 function initDatabaseQuickForms(root) {
   if (!root) return;
+  initQuickPopoverPositioning(root);
   const appId = root.dataset.appId;
   const databaseId = root.dataset.databaseId;
   const slug = root.dataset.slug || "";

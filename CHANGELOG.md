@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Fixed database table and view bar alignment.
 - Added shared inline title component.
 - Changed search field layout.
 - Removed primary backgrounds from add buttons.

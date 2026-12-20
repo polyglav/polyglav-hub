@@ -6,9 +6,12 @@
 .db-header-status { font-size: var(--text-xs); }
 .db-header-actions, .db-toolbar { display: flex; align-items: center; gap: var(--space-2); }
 .db-view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); border-bottom: 1px solid var(--border); padding-bottom: var(--space-2); }
-.db-view-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.db-view-tab { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
+.db-view-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.db-view-tab { display: inline-flex; align-items: center; min-height: 28px; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
 .db-view-tab:hover, .db-view-tab.is-active { background: var(--surface-2); color: var(--text); }
+.db-view-add { display: inline-flex; align-items: center; flex: none; }
+.db-view-add > summary { width: 28px; height: 28px; color: var(--muted); }
+.db-view-add > summary:hover, .db-view-add > summary:focus-visible { color: var(--text); }
 .db-toolbar .button { padding: var(--space-1) var(--space-2); }
 .db-filter-menu, .db-sort-menu { min-width: 16rem; display: grid; gap: var(--space-2); padding: var(--space-2); }
 .db-toolbar-panel summary { list-style: none; }
@@ -20,10 +23,16 @@
 .db-view-surface { min-width: 0; }
 .db-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
 .db-table { width: 100%; border-collapse: collapse; }
-.db-table th, .db-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
-.db-table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); }
+.db-table th, .db-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.db-table th:last-child, .db-table td:last-child { border-right: 0; }
+.db-table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); vertical-align: middle; }
+.db-table .db-add-column-cell { width: 44px; min-width: 44px; padding: 0; text-align: center; vertical-align: middle; }
+.db-add-column { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.db-add-column > summary { width: 28px; height: 28px; padding: 0; color: var(--muted); }
+.db-add-column > summary:hover, .db-add-column > summary:focus-visible { color: var(--text); }
 .db-table tr:last-child td { border-bottom: 0; }
 .db-table tr.is-selected, .db-table tr:hover { background: var(--surface-2); }
+.db-table tr.is-selected td, .db-table tr:hover td { background: var(--surface-2); }
 .db-table a, .db-record-row a, .db-board-card, .db-gallery-card, .db-calendar-event { color: inherit; text-decoration: none; }
 .db-title-cell a { font-weight: 600; }
 .db-value-list { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
