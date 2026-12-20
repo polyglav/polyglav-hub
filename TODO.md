@@ -19,7 +19,7 @@ Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finishe
 
 ## Product Demo
 
-- [ ] Add the complete interactive demo at `demo/index.html` with clearly simulated data and supporting assets.
+- [ ] Expand the interactive demo at `demo/index.html` to cover the complete interface with clearly simulated data.
 - [ ] Verify the demo covers the complete interface without becoming production seed content.
 - [ ] Provide a dedicated hosting entry point for the demo.
 

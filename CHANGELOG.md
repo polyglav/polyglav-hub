@@ -2,8 +2,9 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.11.0
+## v0.11.0 - 2026-12-20
 
+- Added interactive product demo.
 - Fixed app module checks and sidebar spacing.
 - Added app sidebar persistence and notification scopes.
 - Changed search submit and add view buttons.

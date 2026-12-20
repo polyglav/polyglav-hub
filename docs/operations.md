@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for the open v0.11.0 work line on top of v0.10.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. Later work packages add Chat, the Polyglav app, and the complete product demo.
+Status: operational guidance for v0.11.0 on top of v0.10.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. The interactive product demo is available at `demo/index.html`. Later work packages add Chat, the Polyglav app, and the complete product demo.
 
 ## Configuration
 
@@ -184,6 +184,13 @@ python scripts/smoke.py
 The smoke script uses a temporary data directory, applies migrations through the CLI, starts a real server on a free loopback port, and checks health, readiness, and the API envelope. It does not use a real provider network.
 
 Acceptance evidence for a work package records the exact commands run and outcomes in the final work commit. Release evidence covers full pytest, ruff, compileall, smoke, container checks where available, and documentation matching code.
+
+v0.11.0 acceptance evidence (2026-12-20):
+
+- `pytest -q`: `265 passed in 328.06s (0:05:28)`.
+- `ruff check src tests scripts`: all checks passed.
+- `python -m compileall -q src scripts`: passed.
+- `python scripts/smoke.py`: passed all checks through logout.
 
 ## Backup And Recovery
 
