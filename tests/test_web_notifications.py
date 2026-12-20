@@ -60,6 +60,17 @@ def test_notification_inbox_header_read_actions_and_isolation(
     assert "&lt;b&gt;Pages&lt;/b&gt;" in html
     assert "2 unread" in html
     assert 'action="/notifications/read-all"' in html
+    assert "?filter=all" not in html
+    local = client.get("/a/pages/notifications")
+    assert local.status_code == 200
+    local_html = local.get_data(as_text=True)
+    assert "Local" in local_html and "Global" in local_html
+    assert "<strong>Alex mentioned you</strong>" in local_html
+    assert "<strong>Invitation accepted</strong>" not in local_html
+    assert 'action="/a/pages/notifications/read-all"' in local_html
+    app_global = client.get("/a/pages/notifications?scope=global").get_data(as_text=True)
+    assert "<strong>Alex mentioned you</strong>" in app_global
+    assert "<strong>Invitation accepted</strong>" in app_global
     home = client.get("/home").get_data(as_text=True)
     assert "notification-badge" in home
     assert "Alex mentioned you" in home
@@ -87,6 +98,7 @@ def test_notification_inbox_header_read_actions_and_isolation(
     )
     assert other.get("/notifications").status_code == 200
     assert "Alex mentioned you" not in other.get("/notifications").get_data(as_text=True)
+    assert "?filter=all" not in other.get("/notifications").get_data(as_text=True)
     assert other.post(
         f"/notifications/{match.group(1)}/read",
         data={"_csrf": _csrf(other.get("/notifications").get_data(as_text=True))},

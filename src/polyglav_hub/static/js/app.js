@@ -61,21 +61,33 @@ document.addEventListener("click", (event) => {
   }
 });
 
+function syncSearchSubmit(form) {
+  const input = form?.querySelector("[data-search-input]");
+  const submit = form?.querySelector(".search-submit");
+  if (!input || !submit) return;
+  submit.disabled = !input.value.trim();
+}
+
 function resizeSearchInput(input) {
   if (!input) return;
   input.style.height = "auto";
   input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
 }
 
+for (const form of document.querySelectorAll(".search-popover-form")) syncSearchSubmit(form);
+
 document.addEventListener("input", (event) => {
   const input = event.target.closest?.("[data-search-input]");
-  if (input) resizeSearchInput(input);
+  if (!input) return;
+  resizeSearchInput(input);
+  syncSearchSubmit(input.closest(".search-popover-form"));
 });
 
 document.addEventListener("keydown", (event) => {
   const input = event.target.closest?.("[data-search-input]");
   if (!input || event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
+  if (!input.value.trim()) return;
   input.form?.requestSubmit();
 });
 
@@ -86,6 +98,7 @@ document.addEventListener("submit", (event) => {
   if (!input) return;
   input.value = input.value.replace(/\s+/g, " ").trim();
   if (!input.value) event.preventDefault();
+  syncSearchSubmit(form);
   resizeSearchInput(input);
 });
 

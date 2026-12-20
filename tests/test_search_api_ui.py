@@ -105,6 +105,7 @@ def test_search_ui_safe_highlight_scopes_and_web_state(
     assert 'placeholder="Search ..."' in home_html
     assert 'data-search-input' in home_html
     assert 'search-submit' in home_html
+    assert 'search-submit" aria-label="Search" title="Search" disabled' in home_html
     assert 'data-search-scope="app"' not in home_html
     assert 'data-search-scope="global"' in home_html
     assert 'data-search-scope="web"' in home_html

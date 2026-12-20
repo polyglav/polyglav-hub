@@ -78,30 +78,44 @@ def _search_payload(connection, user, query, scope, app):
     return enriched
 
 
-@web_screens.get("/notifications")
-@web_login_required
-def notifications():
-    user = current_user()
-    assert user is not None
-    active_filter = request.args.get("filter", "all")
-    if active_filter not in {"all", "unread"}:
-        active_filter = "all"
-    connection = get_db()
+def _notifications_context(connection, user, app_data, slug=""):
+    if app_data:
+        scope = str(request.args.get("scope") or "").strip()
+        if scope not in {"local", "global"}:
+            scope = "global" if request.args.get("filter") == "all" else "local"
+    else:
+        scope = "global"
+    unread_only = request.args.get("unread") == "1" or request.args.get("filter") == "unread"
+    target_app_id = app_data["id"] if app_data and scope == "local" else None
     items = _with_app_names(
         connection,
         list_notifications(
             connection,
             user["id"],
-            unread_only=active_filter == "unread",
+            app_id=target_app_id,
+            unread_only=unread_only,
             limit=100,
         ),
     )
-    return render_template(
-        "screens/notifications.html",
-        active_filter=active_filter,
-        notifications=items,
-        unread_total=unread_count(connection, user["id"]),
-    )
+    base_url = f"/a/{slug}/notifications" if app_data else "/notifications"
+    return {
+        "active_filter": "unread" if unread_only else scope,
+        "scope": scope,
+        "unread_only": unread_only,
+        "notifications": items,
+        "unread_total": unread_count(connection, user["id"], app_id=target_app_id),
+        "notifications_base": base_url,
+    }
+
+
+@web_screens.get("/notifications")
+@web_login_required
+def notifications():
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    context = _notifications_context(connection, user, None)
+    return render_template("screens/notifications.html", **context)
 
 
 @web_screens.post("/notifications/<notification_id>/read")
@@ -136,6 +150,69 @@ def notifications_read_all():
             )
     flash("All notifications marked read.", "success")
     return redirect("/notifications")
+
+
+@web_screens.get("/a/<slug>/notifications")
+@web_login_required
+def app_notifications(slug: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug)
+    context = _notifications_context(connection, user, app_data, slug)
+    return render_template("screens/notifications.html", app=app_data, **context)
+
+
+def _notifications_redirect(slug: str, app_data: dict | None) -> str:
+    base = f"/a/{slug}/notifications" if app_data else "/notifications"
+    params = []
+    scope = str(request.form.get("scope") or "").strip()
+    if scope == "global":
+        params.append("scope=global")
+    elif scope == "local" and app_data:
+        params.append("scope=local")
+    if request.form.get("unread") == "1":
+        params.append("unread=1")
+    return base + ("?" + "&".join(params) if params else "")
+
+
+@web_screens.post("/a/<slug>/notifications/<notification_id>/read")
+@web_login_required
+def app_notification_read(slug: str, notification_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug)
+    with transaction(connection):
+        mark_read(connection, notification_id, user["id"])
+    return redirect(_notifications_redirect(slug, app_data))
+
+
+@web_screens.post("/a/<slug>/notifications/read-all")
+@web_login_required
+def app_notifications_read_all(slug: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug)
+    scope = str(request.form.get("scope") or "local").strip()
+    target_app_id = app_data["id"] if scope == "local" else None
+    with transaction(connection):
+        changed = mark_all_read(connection, user["id"], app_id=target_app_id)
+        if changed:
+            write_audit(
+                connection,
+                user["id"],
+                "notifications.read_all",
+                "notification",
+                user["id"],
+                app_id=app_data["id"],
+                details={"updated": changed, "scope": scope},
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    flash("All notifications marked read.", "success")
+    return redirect(_notifications_redirect(slug, app_data))
 
 
 @web_screens.get("/search")

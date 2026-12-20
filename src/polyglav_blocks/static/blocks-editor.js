@@ -1071,6 +1071,8 @@ function bindEditor(editor) {
       hidePicker();
     }
   });
+
+  syncEmpty();
 }
 
 export function initBlockEditors(root = document) {

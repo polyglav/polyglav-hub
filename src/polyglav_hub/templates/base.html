@@ -77,7 +77,7 @@
               {% endcall %}
             </div>
           </div>
-          {% block sidebar_extra %}{% endblock %}
+          {% block sidebar_extra %}{% if app %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endif %}{% endblock %}
         </div>
       {% endif %}
 
@@ -130,7 +130,7 @@
                   {% endif %}
                   <button type="button" class="icon-button search-scope-button" data-search-scope="global" aria-label="{{ t('search.all_apps') }}" title="{{ t('search.all_apps') }}" aria-pressed="{{ 'true' if not app else 'false' }}">{{ icon('grid', 16) }}</button>
                   <button type="button" class="icon-button search-scope-button" data-search-scope="web" aria-label="{{ t('search.web') }}" title="{{ t('search.web') }}" aria-pressed="false">{{ icon('globe', 16) }}</button>
-                  <button type="submit" class="icon-button search-submit" aria-label="{{ t('search.button') }}" title="{{ t('search.button') }}">{{ icon('search', 16) }}</button>
+                  <button type="submit" class="icon-button search-submit" aria-label="{{ t('search.button') }}" title="{{ t('search.button') }}" disabled>{{ icon('search', 16) }}</button>
                 </div>
               </div>
             </form>
@@ -148,7 +148,7 @@
                 <p class="menu-empty muted">{{ t('notifications.empty') }}</p>
               {% endfor %}
               <div class="menu-sep" role="separator"></div>
-              <a href="/notifications">{{ t('notifications.title') }}</a>
+              <a href="{{ '/a/' ~ app['slug'] ~ '/notifications' if app else '/notifications' }}">{{ t('notifications.title') }}</a>
             </div>
           </details>
         </div>

@@ -871,14 +871,21 @@ textarea:focus {
 }
 
 .search-popover-actions .search-submit {
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 
-.search-popover-actions .search-submit:hover {
+.search-popover-actions .search-submit:hover:not(:disabled) {
+  background: var(--text);
+  color: var(--accent-fg);
+}
+
+.search-popover-actions .search-submit:disabled {
   background: transparent;
-  color: var(--text);
+  color: var(--muted);
+  opacity: .45;
+  cursor: not-allowed;
 }
 
 .search-popover-row,

@@ -61,7 +61,7 @@ def test_pages_editor_renders_metadata_blocks_and_autosave_script(app, client, d
     assert "/a/pages/packages/blocks/static/blocks-editor.js" in html
     assert f"/a/pages/pages/{page['id']}/history" in html
     script = (Path(polyglav_pages_app.__file__).parent / "static" / "pages-editor.js").read_text()
-    for marker in ("initBlockEditors", "coalesce: true", "data-page-updated", "data-block-status", "PATCH", "blocksEditorUrl", "initInlineTitle", "saveTitle"):
+    for marker in ("initBlockEditors", "coalesce: true", "data-page-updated", "data-block-status", "PATCH", "blocksEditorUrl", "initInlineTitle", "saveTitle", "bindPageField"):
         assert marker in script
     template = Path(polyglav_pages_app.__file__).parent / "templates" / "editor.html"
     assert "kb-page" in template.read_text()

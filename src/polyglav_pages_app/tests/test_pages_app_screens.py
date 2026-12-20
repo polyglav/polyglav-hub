@@ -94,6 +94,10 @@ def test_backlinks_history_and_settings_screens(app, client, db, monkeypatch) ->
     settings = client.get(f"/a/pages/pages/{target['id']}/settings")
     settings_html = settings.get_data(as_text=True)
     assert settings.status_code == 200
+    assert "pages-sidebar" in settings_html and "Source" in settings_html
+    assert "pages-sidebar" in client.get("/a/pages/settings").get_data(as_text=True)
+    assert "pages-sidebar" in client.get("/a/pages/search?q=Source").get_data(as_text=True)
+    assert "pages-sidebar" in client.get("/a/pages/notifications").get_data(as_text=True)
     assert "Delete page" in settings_html
     assert 'name="metadata"' in settings_html
     settings_csrf = _csrf(settings_html)

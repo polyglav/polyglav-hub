@@ -48,6 +48,13 @@ function updateTreeTitle(title) {
   document.title = `${title} - ${document.title.split(" - ").slice(-1)[0]}`;
 }
 
+function bindPageField(input) {
+  const field = input.dataset.pageField;
+  if (field === "icon") {
+    input.addEventListener("change", () => saveField(field, input.value));
+  }
+}
+
 async function saveTitle(value) {
   status(t("pages.saving"));
   const updated = await api("PATCH", `/pages/${root.dataset.pageId}`, { title: value });

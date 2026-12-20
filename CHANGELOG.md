@@ -4,6 +4,9 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Added app sidebar persistence and notification scopes.
+- Changed search submit and add view buttons.
+- Fixed block editor initialization and status spacing.
 - Fixed database title layout stability.
 - Changed revision version labels and version pages.
 - Changed calendar view date focus.

@@ -44,7 +44,7 @@ Token groups planned for `tokens.css`:
 - Header: Polyglav logo mark and name, plus icon buttons for hub Home and Apps.
 - When an app is active, a floating popover app switcher lists accessible apps with icon, name, short metadata, and role. Selecting an app opens its landing route. A separator links to all apps.
 - The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.
-- Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list.
+- Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list. The active app sidebar stays rendered on app-scoped full-page screens such as settings, access, packages, trash, search, and notifications; only the main content area changes.
 - Apps with sidebar content place a compact section header with title, neutral icon-only add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.
 - Footer: user summary with avatar, name, and email opens a popover with Profile, Hub settings when the user is an administrator, and after a separator Sign out.
 - On narrow screens the sidebar collapses behind a toggle and a backdrop.
@@ -52,7 +52,7 @@ Token groups planned for `tokens.css`:
 ### Topbar
 
 - Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.
-- Actions in order: theme toggle, search, and notifications. Search opens a popover with a composer-style growing textarea and a bottom row of right-aligned icon-only scope buttons for This app, All apps, and Web plus an icon-only magnifier submit. The popup border is the only field boundary; icon buttons use transparent backgrounds with color-only hover and selected states. This app appears only inside an app; hub pages offer All apps and Web. The scope buttons are mutually exclusive and the selected scope is submitted with the query. Submitting opens the search results page. Notification actions open the notification popover.
+- Actions in order: theme toggle, search, and notifications. Search opens a popover with a composer-style growing textarea and a bottom row of right-aligned icon-only scope buttons for This app, All apps, and Web plus an icon-only magnifier submit. The magnifier is disabled while the query is empty; when enabled it uses a round dark background matching the comment send button. The popup border is the only field boundary; icon buttons use transparent backgrounds with color-only hover and selected states. This app appears only inside an app; hub pages offer All apps and Web. The scope buttons are mutually exclusive and the selected scope is submitted with the query. Submitting opens the search results page. Notification actions open the notification popover.
 - No inline shell actions for app administration live in the topbar.
 
 ### Hub-Level Pages
@@ -119,12 +119,12 @@ Tabs: General, Access, Packages.
 
 ### Notifications
 
-Notifications are implemented in v0.5.0 with header unread count, recent popover, All/Unread filters, app or hub badges, mark read, and mark all read.
+Notifications include header unread count, recent popover, Local/Global scope and an unread-only toggle, app or hub badges, mark read, and mark all read.
 
 - Header with unread count and Mark all read action.
-- Filter buttons All and Unread.
+- Scope tabs Local, shown only inside an app, and Global for all accessible app and hub notifications, plus an Unread toggle.
 - List of notifications with title, body, app or hub badge, timestamp, link to target, and read state.
-- Empty states for no notifications and no unread notifications.
+- Empty states for no notifications and no unread notifications without an All button.
 
 ### Search
 
@@ -219,7 +219,7 @@ These surfaces arrive with the chat and assistant module.
 
 ## Blocks Editor Primitives
 
-The Blocks package supplies a reusable document-style editor macro, stylesheet, and ES module. Blocks render as a styled content area with a gutter for insert-below and drag handles, aside comment and action menus, task checkboxes, headings by level, list markers, quote, callout, code, divider, page-link, file, and image rendering. An empty writable editor shows an editable canvas with a placeholder instead of a separate empty panel; typing creates the first block, typing slash opens the block picker without leaving the slash character beside the placeholder, and Enter starts a new block. Slash filtering state is held by the picker while the block remains empty and the placeholder is hidden during slash selection. Backgrounds stay contained inside block boundaries on hover and focus. The insert plus opens the block picker at the insertion point. The block menu includes Turn into choices, move, duplicate, and delete, and Backspace at a block start merges or removes blocks. Inline text saves debounce through the block API; Enter creates the next block, markdown shortcuts convert block types, Alt+ArrowUp and Alt+ArrowDown move blocks, and drag-and-drop uses before/after indicators. The slash picker is anchored to the active block with filtering, keyboard selection, page-link picking, and file or image upload. Controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
+The Blocks package supplies a reusable document-style editor macro, stylesheet, and ES module. Blocks render as a styled content area with a gutter for insert-below and drag handles, aside comment and action menus, task checkboxes, headings by level, list markers, quote, callout, code, divider, page-link, file, and image rendering. An empty writable editor shows an editable canvas with a placeholder instead of a separate empty panel; typing creates the first block, typing slash opens the block picker without leaving the slash character beside the placeholder, and Enter starts a new block. The status live region collapses completely while empty so it does not create spacing above the first block. Slash filtering state is held by the picker while the block remains empty and the placeholder is hidden during slash selection. Backgrounds stay contained inside block boundaries on hover and focus. The insert plus opens the block picker at the insertion point. The block menu includes Turn into choices, move, duplicate, and delete, and Backspace at a block start merges or removes blocks. Inline text saves debounce through the block API; Enter creates the next block, markdown shortcuts convert block types, Alt+ArrowUp and Alt+ArrowDown move blocks, and drag-and-drop uses before/after indicators. The slash picker is anchored to the active block with filtering, keyboard selection, page-link picking, and file or image upload. Controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
 
 
 The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. Comment actions share the author line. Reply selects a parent comment for the single panel composer, adds or preserves the author mention, and exposes a removable reply indicator instead of rendering per-comment reply forms. All user content remains escaped and actions call the existing comment APIs.

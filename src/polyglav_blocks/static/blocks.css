@@ -1,5 +1,6 @@
-.kb-editor { position: relative; display: grid; gap: var(--space-2); margin-top: var(--space-4); }
-.kb-editor-status { min-height: 1.25rem; font-size: var(--text-sm); }
+.kb-editor { position: relative; display: grid; gap: var(--space-2); margin-top: var(--space-2); }
+.kb-editor-status { min-height: 0; font-size: var(--text-sm); }
+.kb-editor-status:empty, .kb-editor-status:has([data-block-status]:empty) { display: none; }
 .kb-blocks { display: grid; gap: var(--space-1); }
 .kb-empty { display: grid; gap: var(--space-2); justify-items: start; border: 1px dashed var(--border); border-radius: var(--radius-md); padding: var(--space-4); }
 .kb-empty[hidden] { display: none; }

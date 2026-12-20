@@ -116,5 +116,6 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         ".is-drop-before",
         ".kb-block-draft",
         ".kb-block-submenu",
+        ".kb-editor-status:has([data-block-status]:empty)",
     ):
         assert marker in css
