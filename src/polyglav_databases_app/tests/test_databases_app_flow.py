@@ -146,6 +146,8 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "db-peek" in side and "data-record-editor" in side
     assert "db-peek-backdrop" in side and 'data-peek-close' in side
     assert "has-peek" not in side
+    assert 'data-open-full-page' in side
+    assert 'aria-label="Open full page"' in side
     assert f"/a/databases/databases/{database_id}/records/{record_id}" in side
     center = client.get(f"{database_url}?view={gallery_id}&record={record_id}").get_data(as_text=True)
     assert "db-dialog-backdrop" in center and 'role="dialog"' in center
@@ -153,6 +155,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert full.status_code == 200
     full_html = full.get_data(as_text=True)
     assert 'data-open-mode="full"' in full_html and "Bread" in full_html
+    assert 'data-open-full-page' not in full_html
     new_full = client.get(f"{database_url}/records/new")
     assert new_full.status_code == 200 and "New record" in new_full.get_data(as_text=True)
 

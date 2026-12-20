@@ -50,6 +50,9 @@
       </div>
       <div class="row">
         {% if open_mode in ['side', 'center'] %}
+          {% if not is_new %}
+            <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}" aria-label="{{ t('databases.open_full_page') }}" title="{{ t('databases.open_full_page') }}" data-open-full-page>{{ icon('box-arrow-up-right', 18) }}</a>
+          {% endif %}
           <a class="icon-button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}" aria-label="{{ t('databases.close_record') }}" title="{{ t('databases.close_record') }}">{{ icon('x', 18) }}</a>
         {% endif %}
       </div>
@@ -145,9 +148,6 @@
         {% endif %}
         {% if not is_new %}
           <a class="button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history">{{ icon('clock', 14) }}<span>{{ t('databases.history') }}</span></a>
-          {% if open_mode != 'full' %}
-            <a class="button" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}">{{ t('databases.open_full_page') }}</a>
-          {% endif %}
         {% endif %}
       </div>
     </form>
