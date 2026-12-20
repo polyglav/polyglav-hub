@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for the open v0.10.0 work line on top of v0.9.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, and the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. Later work packages add Chat, the Polyglav app, and the product demo.
+Status: operational guidance for the open v0.11.0 work line on top of v0.10.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. Later work packages add Chat, the Polyglav app, and the complete product demo.
 
 ## Configuration
 

@@ -54,7 +54,6 @@ document.addEventListener("click", (event) => {
   input.value = scopeButton.dataset.searchScope;
   for (const button of popover.querySelectorAll("[data-search-scope]")) {
     const active = button === scopeButton;
-    button.classList.toggle("button-primary", active);
     button.setAttribute("aria-pressed", String(active));
   }
 });

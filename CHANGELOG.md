@@ -2,6 +2,10 @@
 
 Newest first. Each version groups code and behavior changes.
 
+## v0.11.0
+
+- Changed search popover controls.
+
 ## v0.10.0 - 2026-12-19
 
 - Removed app slug from app card tags.

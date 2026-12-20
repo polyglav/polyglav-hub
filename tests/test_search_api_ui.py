@@ -100,9 +100,16 @@ def test_search_ui_safe_highlight_scopes_and_web_state(
     assert 'class="popover search-popover"' in home_html
     assert 'action="/search"' in home_html
     assert 'name="scope" value="global"' in home_html
+    assert 'class="search-popover-field"' in home_html
+    assert 'search-submit' in home_html
+    assert 'data-search-scope="app"' not in home_html
+    assert 'data-search-scope="global"' in home_html
+    assert 'data-search-scope="web"' in home_html
     app_shell = client.get("/a/pages").get_data(as_text=True)
     assert 'action="/a/pages/search"' in app_shell
     assert 'name="scope" value="app"' in app_shell
+    assert 'data-search-scope="app"' in app_shell
+    assert 'search-scope-button' in app_shell
     app_page = client.get("/a/pages/search?q=needle&scope=app")
     assert app_page.status_code == 200
     assert "This app" in app_page.get_data(as_text=True)
