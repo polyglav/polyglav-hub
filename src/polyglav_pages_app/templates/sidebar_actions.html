@@ -2,6 +2,6 @@
 {% if can_write %}
   <form class="inline-form" method="post" action="/a/{{ slug }}/pages">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <button class="icon-button icon-button-primary" type="submit" aria-label="{{ t('pages.new') }}" title="{{ t('pages.new') }}">{{ icon('plus', 14) }}</button>
+    <button class="icon-button" type="submit" aria-label="{{ t('pages.new') }}" title="{{ t('pages.new') }}">{{ icon('plus', 14) }}</button>
   </form>
 {% endif %}

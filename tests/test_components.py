@@ -9,6 +9,7 @@ def test_component_css_and_client_script_are_served(client: FlaskClient) -> None
     text = css.get_data(as_text=True)
     for selector in (".button", ".form", ".card", ".badge", ".table", ".tab", ".empty-state", ".menu", ".dialog", ".card-grid", ".app-card-header", ".app-card-tag", ".app-card-action"):
         assert selector in text
+    assert ".icon-button-primary" not in text
     script = client.get("/static/js/app.js")
     assert script.status_code == 200
     js = script.get_data(as_text=True)

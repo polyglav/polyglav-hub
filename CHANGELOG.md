@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Removed primary backgrounds from add buttons.
 - Moved open full page action into record header.
 - Fixed database filter and sort menus.
 - Changed database side panel to overlay.

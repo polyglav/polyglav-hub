@@ -45,7 +45,7 @@ Token groups planned for `tokens.css`:
 - When an app is active, a floating popover app switcher lists accessible apps with icon, name, short metadata, and role. Selecting an app opens its landing route. A separator links to all apps.
 - The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.
 - Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list.
-- Apps with sidebar content place a compact section header with title, primary add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.
+- Apps with sidebar content place a compact section header with title, neutral icon-only add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.
 - Footer: user summary with avatar, name, and email opens a popover with Profile, Hub settings when the user is an administrator, and after a separator Sign out.
 - On narrow screens the sidebar collapses behind a toggle and a backdrop.
 
