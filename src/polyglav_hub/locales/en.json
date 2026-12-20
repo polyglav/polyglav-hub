@@ -317,6 +317,8 @@
   "blocks.text": "Block text",
   "blocks.delete": "Delete block",
   "blocks.empty": "No blocks yet.",
+  "blocks.empty_placeholder": "Write something, or type '/' for commands",
+  "blocks.turn_into": "Turn into",
   "blocks.slash_menu": "Insert block",
   "blocks.page_link": "Page link",
   "blocks.no_pages": "No other pages available",

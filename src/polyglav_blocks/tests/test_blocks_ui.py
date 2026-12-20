@@ -61,7 +61,7 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
     assert "data-block-menu" in html
     assert "data-block-comment" in html
     assert "block-comment-count" in html
-    assert "data-block-empty hidden" in html
+    assert "data-block-draft" not in html
     assert "data-slash-menu" in html
     assert "data-slash-type=\"heading\"" in html
     assert "blocks.heading 3" in html
@@ -72,13 +72,16 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         "app-1", "test.container", "doc-2", [], can_write=True, csrf="token",
         block_types=[{"key": "paragraph", "label": "Paragraph"}],
     )
-    assert "data-block-add" in empty_html
-    assert "blocks.add" in empty_html
+    assert "data-block-draft" in empty_html
+    assert "data-block-draft-text" in empty_html
+    assert "blocks.empty_placeholder" in empty_html
+    assert "data-block-add" not in empty_html
     readonly_html = template.module.block_editor(
         "app-1", "test.container", "doc-3", [], can_write=False, csrf="token",
         block_types=[{"key": "paragraph", "label": "Paragraph"}],
     )
-    assert "data-block-add" not in readonly_html
+    assert "data-block-draft" not in readonly_html
+    assert "data-block-empty" in readonly_html
     assert "blocks.empty" in readonly_html
     js = (root / "static" / "blocks-editor.js").read_text(encoding="utf-8")
     for marker in (
@@ -94,7 +97,9 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         "data-page-id",
         "data-block-comment",
         "blocks:comment",
-        "data-block-add",
+        "data-block-draft-text",
+        "data-block-turn-type",
+        "openSlashFor",
     ):
         assert marker in js
     css = (root / "static" / "blocks.css").read_text(encoding="utf-8")
@@ -108,6 +113,7 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         ".kb-image",
         ".kb-slash",
         ".is-drop-before",
-        ".kb-empty",
+        ".kb-block-draft",
+        ".kb-block-submenu",
     ):
         assert marker in css

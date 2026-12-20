@@ -89,8 +89,36 @@ function bindEditor(editor) {
   const itemById = (id) => blockItems().find((item) => item.dataset.blockId === id) || null;
   const contentFor = (item) => item.querySelector("[data-block-text]");
 
+  const draftWriting = { current: false };
+
   function syncEmpty() {
-    if (emptyNode) emptyNode.hidden = blockItems().length > 0;
+    const hasBlocks = blockItems().length > 0;
+    if (emptyNode) emptyNode.hidden = hasBlocks;
+    if (hasBlocks) {
+      list.querySelector("[data-block-draft]")?.remove();
+      return;
+    }
+    if (!canWrite || list.querySelector("[data-block-draft]")) return;
+    const draft = document.createElement("article");
+    draft.className = "kb-block kb-block-draft";
+    draft.dataset.blockDraft = "";
+    draft.setAttribute("role", "listitem");
+    const gutter = document.createElement("div");
+    gutter.className = "kb-block-gutter";
+    const body = document.createElement("div");
+    body.className = "kb-block-body";
+    const content = document.createElement("div");
+    content.className = "kb-block-content";
+    content.dataset.blockDraftText = "";
+    content.contentEditable = "true";
+    content.setAttribute("role", "textbox");
+    content.setAttribute("aria-multiline", "true");
+    content.setAttribute("aria-label", t("blocks.empty_placeholder"));
+    content.dataset.placeholder = t("blocks.empty_placeholder");
+    content.dataset.empty = "true";
+    body.append(content);
+    draft.append(gutter, body);
+    list.append(draft);
   }
 
   function focusContent(item, atEnd = true) {
@@ -374,6 +402,39 @@ function bindEditor(editor) {
       menu.className = "kb-block-menu";
       menu.setAttribute("role", "menu");
       menu.hidden = true;
+      const turn = document.createElement("details");
+      turn.className = "kb-block-submenu";
+      const turnSummary = document.createElement("summary");
+      turnSummary.append(iconSvg("layers", 14));
+      const turnLabel = document.createElement("span");
+      turnLabel.textContent = t("blocks.turn_into");
+      turnSummary.append(turnLabel);
+      const turnMenu = document.createElement("div");
+      turnMenu.className = "kb-block-submenu-menu";
+      const turnOptions = [
+        ["paragraph", {}, t("blocks.paragraph")],
+        ["heading", { level: 1 }, `${t("blocks.heading")} 1`],
+        ["heading", { level: 2 }, `${t("blocks.heading")} 2`],
+        ["heading", { level: 3 }, `${t("blocks.heading")} 3`],
+        ["bulleted_list_item", {}, t("blocks.bulleted")],
+        ["numbered_list_item", {}, t("blocks.numbered")],
+        ["task", { checked: false }, t("blocks.todo")],
+        ["quote", {}, t("blocks.quote")],
+        ["code", { language: "" }, t("blocks.code")],
+        ["callout", {}, t("blocks.callout")],
+        ["divider", {}, t("blocks.divider")],
+      ];
+      for (const [type, props, label] of turnOptions) {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.setAttribute("role", "menuitem");
+        option.dataset.blockTurnType = type;
+        option.dataset.turnProperties = JSON.stringify(props);
+        option.textContent = label;
+        turnMenu.append(option);
+      }
+      turn.append(turnSummary, turnMenu);
+      menu.append(turn);
       for (const [action, iconName, label] of [
         ["up", "up", t("blocks.move_up_item")],
         ["down", "down", t("blocks.move_down_item")],
@@ -476,9 +537,6 @@ function bindEditor(editor) {
     await request("DELETE", `/blocks/item/${item.dataset.blockId}`);
     item.remove();
     syncEmpty();
-    if (!blockItems().length) {
-      await createBlock({ type: "paragraph", text: "", properties: {} });
-    }
     announce(t("blocks.deleted"));
   }
 
@@ -708,8 +766,26 @@ function bindEditor(editor) {
     if (!item) return;
     try {
       if (event.target.closest("[data-block-insert]")) {
-        await createBlock({ type: "paragraph", text: "", properties: {} }, item, {});
+        const next = await createBlock({ type: "paragraph", text: "", properties: {} }, item, {});
+        openSlashFor(next, "");
         announce(t("blocks.saved"));
+      } else if (event.target.closest("[data-block-turn-type]")) {
+        const turn = event.target.closest("[data-block-turn-type]");
+        if (!item) return;
+        let properties = {};
+        try {
+          properties = JSON.parse(turn.dataset.turnProperties || "{}");
+        } catch (error) {
+          properties = {};
+        }
+        const payload = await request("PATCH", `/blocks/item/${item.dataset.blockId}`, {
+          type: turn.dataset.blockTurnType,
+          properties,
+        });
+        const next = replaceItem(item, payload.data.block, parseJson(item.dataset.blockDisplay, {}));
+        closeBlockMenus();
+        focusContent(next);
+        announce(t("blocks.updated"));
       } else if (event.target.closest("[data-block-menu]")) {
         const button = event.target.closest("[data-block-menu]");
         const menu = button.parentElement.querySelector(".kb-block-menu");
@@ -743,6 +819,31 @@ function bindEditor(editor) {
   });
 
   editor.addEventListener("input", (event) => {
+    const draftText = event.target.closest?.("[data-block-draft-text]");
+    if (draftText) {
+      const raw = draftText.innerText || "";
+      draftText.dataset.empty = raw.length ? "false" : "true";
+      if (!canWrite || draftWriting.current || !raw.trim()) return;
+      draftWriting.current = true;
+      const slash = raw.startsWith("/");
+      (async () => {
+        try {
+          const element = await createBlock(
+            { type: "paragraph", text: slash ? "" : raw, properties: {} },
+            null,
+            {},
+          );
+          if (slash) openSlashFor(element, raw.slice(1));
+          else focusContent(element);
+          announce(t("blocks.saved"));
+        } catch (error) {
+          announce(error.message);
+        } finally {
+          draftWriting.current = false;
+        }
+      })();
+      return;
+    }
     const content = event.target.closest?.("[data-block-text]");
     if (!content) return;
     const item = content.closest("[data-block-id]");
@@ -765,10 +866,63 @@ function bindEditor(editor) {
   }, true);
 
   editor.addEventListener("keydown", async (event) => {
+    const draftText = event.target.closest?.("[data-block-draft-text]");
+    if (draftText && canWrite) {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (draftWriting.current) return;
+        draftWriting.current = true;
+        try {
+          await createBlock({ type: "paragraph", text: "", properties: {} }, null, {});
+          announce(t("blocks.saved"));
+        } catch (error) {
+          announce(error.message);
+        } finally {
+          draftWriting.current = false;
+        }
+      }
+      return;
+    }
     const content = event.target.closest?.("[data-block-text]");
     if (!content) return;
     const item = content.closest("[data-block-id]");
     if (!item || !canWrite) return;
+    if (event.key === "Backspace" && !slashMenu?.contains?.(event.target)) {
+      const selection = window.getSelection();
+      const atStart = selection?.isCollapsed && selection.anchorOffset === 0;
+      if (atStart) {
+        const text = content.innerText;
+        const previous = item.previousElementSibling;
+        if (!text && previous?.dataset.blockId && contentFor(previous)) {
+          event.preventDefault();
+          try {
+            await deleteItem(item);
+            focusContent(previous);
+          } catch (error) {
+            announce(error.message);
+          }
+          return;
+        }
+        if (text && previous?.dataset.blockId && contentFor(previous)) {
+          event.preventDefault();
+          const previousContent = contentFor(previous);
+          const merged = `${previousContent.innerText}${text}`;
+          try {
+            await request("PATCH", `/blocks/item/${previous.dataset.blockId}`, { text: merged });
+            await request("DELETE", `/blocks/item/${item.dataset.blockId}`);
+            previousContent.innerText = merged;
+            previousContent.dataset.empty = merged ? "false" : "true";
+            item.remove();
+            syncEmpty();
+            focusContent(previous);
+            announce(t("blocks.saved"));
+          } catch (error) {
+            announce(error.message);
+          }
+          return;
+        }
+      }
+    }
     if (event.altKey && ["ArrowUp", "ArrowDown"].includes(event.key)) {
       event.preventDefault();
       await moveItem(item, event.key === "ArrowUp" ? "up" : "down");

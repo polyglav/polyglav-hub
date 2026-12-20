@@ -92,16 +92,35 @@
               <button type="button" role="menuitem" data-block-action="down">{{ icon('chevron-down', 14) }}<span>{{ t('blocks.move_down') }}</span></button>
               <button type="button" role="menuitem" data-block-action="duplicate">{{ icon('copy', 14) }}<span>{{ t('blocks.duplicate') }}</span></button>
               <button type="button" role="menuitem" data-block-action="delete">{{ icon('trash', 14) }}<span>{{ t('blocks.delete') }}</span></button>
+            <details class="kb-block-submenu">
+              <summary>{{ icon('layers', 14) }}<span>{{ t('blocks.turn_into') }}</span></summary>
+              <div class="kb-block-submenu-menu">
+                <button type="button" role="menuitem" data-block-turn-type="paragraph" data-turn-properties="{}">{{ t('blocks.paragraph') }}</button>
+                {% for level in [1, 2, 3] %}<button type="button" role="menuitem" data-block-turn-type="heading" data-turn-properties='{"level": {{ level }}}'>{{ t('blocks.heading') }} {{ level }}</button>{% endfor %}
+                <button type="button" role="menuitem" data-block-turn-type="bulleted_list_item" data-turn-properties="{}">{{ t('blocks.bulleted') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="numbered_list_item" data-turn-properties="{}">{{ t('blocks.numbered') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="task" data-turn-properties='{"checked": false}'>{{ t('blocks.todo') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="quote" data-turn-properties="{}">{{ t('blocks.quote') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="code" data-turn-properties='{"language": ""}'>{{ t('blocks.code') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="callout" data-turn-properties="{}">{{ t('blocks.callout') }}</button>
+                <button type="button" role="menuitem" data-block-turn-type="divider" data-turn-properties="{}">{{ t('blocks.divider') }}</button>
+              </div>
+            </details>
             </div>
           {% endif %}
         </div>
       </article>
     {% endfor %}
+    {% if not blocks and can_write %}
+      <article class="kb-block kb-block-draft" data-block-draft role="listitem">
+        <div class="kb-block-gutter"></div>
+        <div class="kb-block-body">
+          <div class="kb-block-content" data-block-draft-text contenteditable="true" role="textbox" aria-multiline="true" aria-label="{{ t('blocks.empty_placeholder') }}" data-placeholder="{{ t('blocks.empty_placeholder') }}" data-empty="true"></div>
+        </div>
+      </article>
+    {% endif %}
   </div>
-  <div class="kb-empty" data-block-empty{% if blocks %} hidden{% endif %}>
-    <p class="muted">{{ t('blocks.empty') }}</p>
-    {% if can_write %}<button type="button" class="button button-sm" data-block-add>{{ icon('plus', 14) }}<span>{{ t('blocks.add') }}</span></button>{% endif %}
-  </div>
+  {% if not blocks and not can_write %}<p class="muted" data-block-empty>{{ t('blocks.empty') }}</p>{% endif %}
   <div class="kb-slash" data-slash-menu role="listbox" aria-label="{{ t('blocks.slash_menu') }}" hidden>
     <p class="muted kb-slash-empty" data-slash-empty hidden>{{ t('blocks.no_matches') }}</p>
     {% for block_type in (block_types or []) %}
