@@ -534,6 +534,7 @@ function initFieldManager(root) {
   const details = root.querySelector(".db-field-manager-popover");
   const list = details?.querySelector("[data-field-list]");
   if (!details || !list) return;
+  const listView = details.querySelector("[data-field-list-view]");
   const form = details.querySelector("[data-field-edit-form]");
   const errorNode = details.querySelector("[data-field-manager-error]");
   const appId = root.dataset.appId;
@@ -589,7 +590,10 @@ function initFieldManager(root) {
   };
 
   details.addEventListener("toggle", () => {
-    if (!details.open && form) form.hidden = true;
+    if (!details.open) {
+      if (form) form.hidden = true;
+      if (listView) listView.hidden = false;
+    }
     sayError("");
   });
 
@@ -711,6 +715,7 @@ function initFieldManager(root) {
       });
       const idInput = form.querySelector("[data-field-edit-id]");
       if (idInput) idInput.value = row.dataset.attributeId || "";
+      if (listView) listView.hidden = true;
       form.hidden = false;
       sayError("");
       form.querySelector('input[name="name"]')?.focus();
@@ -718,6 +723,7 @@ function initFieldManager(root) {
     form.addEventListener("click", (event) => {
       if (!event.target.closest("[data-field-edit-cancel]")) return;
       form.hidden = true;
+      if (listView) listView.hidden = false;
       sayError("");
     });
     form.addEventListener("submit", async (event) => {
@@ -753,6 +759,7 @@ function initFieldManager(root) {
         const header = root.querySelector(`.db-table th[data-field-key="${row.dataset.fieldKey}"]`);
         if (header) header.textContent = nextName;
         form.hidden = true;
+        if (listView) listView.hidden = false;
         sayError("");
         if (oldType !== nextType) window.location.reload();
       } catch (error) {

@@ -110,6 +110,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-column-quick-type" in table_html and "data-column-config" in table_html
     assert "db-field-manager-popover" in table_html
     assert "data-field-list" in table_html and "data-field-visibility" in table_html
+    assert "data-field-list-view" in table_html
     assert "data-field-edit-form" in table_html and "data-field-drag" in table_html
     views = client.get(base + "/views").get_json()["data"]["views"]
     default_view = views[0]

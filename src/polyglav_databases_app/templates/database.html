@@ -181,22 +181,25 @@
                     </form>
                   {% endcall %}
                   {% call popover(t('databases.manage_fields'), icon_name='ellipsis', trigger_class='icon-button', menu_class='db-field-manager', details_class='db-field-manager-popover') %}
-                    <p class="menu-label">{{ t('databases.fields') }}</p>
+                    <div data-field-list-view>
+                      <p class="menu-label">{{ t('databases.fields') }}</p>
+                      <ul class="db-field-list" data-field-list>
+                        {% for attr in field_manager_fields %}
+                          <li class="db-field-row" data-field-key="{{ attr['key'] }}" data-attribute-id="{{ attr['id'] }}" data-field-name="{{ attr['name'] }}" data-field-type="{{ attr['type'] }}" data-field-config="{{ attr['config']|tojson|forceescape }}" data-field-visible="{{ '1' if attr['visible'] else '0' }}">
+                            <button type="button" class="db-field-drag" data-field-drag draggable="true" aria-label="{{ t('databases.drag_field') }} {{ attr['name'] }}" title="{{ t('databases.drag_field') }}">{{ icon('grip', 14) }}</button>
+                            <span class="db-field-name">{{ attr['name'] }}</span>
+                            <span class="badge">{{ t('databases.type_' ~ attr['type']) }}</span>
+                            <button type="button" class="icon-button db-field-visibility" data-field-visibility aria-pressed="{{ 'true' if attr['visible'] else 'false' }}" aria-label="{{ (t('databases.hide_field') if attr['visible'] else t('databases.show_field')) ~ ' ' ~ attr['name'] }}" title="{{ t('databases.hide_field') if attr['visible'] else t('databases.show_field') }}"><span data-eye-on{% if not attr['visible'] %} hidden{% endif %}>{{ icon('eye', 14) }}</span><span data-eye-off{% if attr['visible'] %} hidden{% endif %}>{{ icon('eye-off', 14) }}</span></button>
+                            <button type="button" class="icon-button db-field-edit" data-field-edit aria-label="{{ t('databases.edit_field') }} {{ attr['name'] }}" title="{{ t('databases.edit_field') }}">{{ icon('edit', 14) }}</button>
+                          </li>
+                        {% else %}
+                          <li class="muted">{{ t('databases.no_fields') }}</li>
+                        {% endfor %}
+                      </ul>
+                    </div>
                     <p class="db-quick-form-error" data-field-manager-error role="alert" hidden></p>
-                    <ul class="db-field-list" data-field-list>
-                      {% for attr in field_manager_fields %}
-                        <li class="db-field-row" data-field-key="{{ attr['key'] }}" data-attribute-id="{{ attr['id'] }}" data-field-name="{{ attr['name'] }}" data-field-type="{{ attr['type'] }}" data-field-config="{{ attr['config']|tojson|forceescape }}" data-field-visible="{{ '1' if attr['visible'] else '0' }}">
-                          <button type="button" class="db-field-drag" data-field-drag draggable="true" aria-label="{{ t('databases.drag_field') }} {{ attr['name'] }}" title="{{ t('databases.drag_field') }}">{{ icon('grip', 14) }}</button>
-                          <span class="db-field-name">{{ attr['name'] }}</span>
-                          <span class="badge">{{ t('databases.type_' ~ attr['type']) }}</span>
-                          <button type="button" class="icon-button db-field-visibility" data-field-visibility aria-pressed="{{ 'true' if attr['visible'] else 'false' }}" aria-label="{{ (t('databases.hide_field') if attr['visible'] else t('databases.show_field')) ~ ' ' ~ attr['name'] }}" title="{{ t('databases.hide_field') if attr['visible'] else t('databases.show_field') }}"><span data-eye-on{% if not attr['visible'] %} hidden{% endif %}>{{ icon('eye', 14) }}</span><span data-eye-off{% if attr['visible'] %} hidden{% endif %}>{{ icon('eye-off', 14) }}</span></button>
-                          <button type="button" class="icon-button db-field-edit" data-field-edit aria-label="{{ t('databases.edit_field') }} {{ attr['name'] }}" title="{{ t('databases.edit_field') }}">{{ icon('edit', 14) }}</button>
-                        </li>
-                      {% else %}
-                        <li class="muted">{{ t('databases.no_fields') }}</li>
-                      {% endfor %}
-                    </ul>
                     <form class="form db-field-edit-form" data-field-edit-form hidden>
+                      <p class="menu-label">{{ t('databases.edit_field') }}</p>
                       <input type="hidden" name="attribute_id" data-field-edit-id>
                       <div class="field"><label for="field-manager-name">{{ t('databases.field_name') }}</label><input class="input" id="field-manager-name" name="name" type="text" required maxlength="80"></div>
                       <div class="field"><label for="field-manager-type">{{ t('databases.field_type') }}</label>
