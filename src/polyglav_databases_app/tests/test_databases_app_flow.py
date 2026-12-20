@@ -194,7 +194,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     # History and designer routes render real configuration screens.
     history = client.get(f"{database_url}/records/{record_id}/history")
     assert history.status_code == 200
-    assert "#1" in history.get_data(as_text=True)
+    assert "1.1" in history.get_data(as_text=True)
     designer = client.get(f"{database_url}/design")
     assert designer.status_code == 200
     designer_html = designer.get_data(as_text=True)

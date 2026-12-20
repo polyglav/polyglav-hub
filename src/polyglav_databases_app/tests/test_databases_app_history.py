@@ -102,25 +102,26 @@ def test_record_comments_history_restore_and_page_reference_controls(app, client
     )
     assert history.status_code == 200
     history_html = history.get_data(as_text=True)
-    assert "#2" in history_html and "restore" in history_html
-    assert "View version" in history_html
+    assert "1.2" in history_html and "restore" in history_html
+    assert "View version" in history_html and "Mark major" in history_html
     assert "Initial version" in history_html or "Title:" in history_html
-    saved_version = client.post(
-        f"/a/databases/databases/{database['id']}/records/{record['id']}/history/version",
+    marked = client.post(
+        f"/a/databases/databases/{database['id']}/records/{record['id']}/history/mark-major",
         data={"_csrf": _csrf(history_html), "label": "Release"},
-        follow_redirects=False,
+        follow_redirects=True,
     )
-    assert saved_version.status_code == 302
-    version_id = saved_version.headers["Location"].split("revision=", 1)[1]
-    preview = client.get(
-        f"/a/databases/databases/{database['id']}/records/{record['id']}/history?revision={version_id}"
-    ).get_data(as_text=True)
-    assert "Viewing version" in preview and "Major" in preview and "Release" in preview
-    assert "Changes" in preview and "Title" in preview
+    assert marked.status_code == 200 and "Version marked major." in marked.get_data(as_text=True)
     revision_rows = db.execute(
-        "SELECT id FROM revisions WHERE app_id = ? AND target_type = 'databases.record' AND target_id = ? ORDER BY revision_number ASC",
+        "SELECT id, kind, label FROM revisions WHERE app_id = ? AND target_type = 'databases.record' AND target_id = ? ORDER BY revision_number ASC",
         (app_row["id"], record["id"]),
     ).fetchall()
+    latest_row = revision_rows[-1]
+    assert latest_row["kind"] == "major" and latest_row["label"] == "Release"
+    version_page = client.get(
+        f"/a/databases/databases/{database['id']}/records/{record['id']}/history/version/{latest_row['id']}"
+    ).get_data(as_text=True)
+    assert "Version 2.0" in version_page and "Major" in version_page and "Release" in version_page
+    assert "Changes" in version_page and "Back to history" in version_page
     first_id = str(revision_rows[0]["id"])
     restored = client.post(
         f"/a/databases/databases/{database['id']}/records/{record['id']}/history/{first_id}/restore",

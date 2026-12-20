@@ -515,7 +515,7 @@ All Databases endpoints require the app to declare the `databases` module depend
 | GET | `/api/v1/apps/<app_id>/databases/<database_id>/export.csv` | Export filtered and sorted records as CSV |
 | GET | `/api/v1/apps/<app_id>/databases/page-references` | List accessible target pages for cross-app page fields |
 
-Revision records include `kind` (`minor` for automatic snapshots or `major` for user-saved versions) and an optional `label`. Snapshot endpoints accept `kind` and `label`; major versions are never coalesced. Page and record history screens show major/minor badges, changes against the previous snapshot, and a read-only version preview with a restore action.
+Revision records include `kind` (`minor` for automatic snapshots or `major` for user-marked versions) and an optional `label`. Snapshot endpoints accept `kind` and `label`; major versions are never coalesced. Revision responses include semver-style `version_label` values: automatic minors progress as `1.1`, `1.2`, and marking the current version major changes it to `2.0`, with later automatic versions using `2.1`, `2.2`, and so on. Page and record history screens show version labels, major/minor badges, change summaries, current-version Mark major controls, and icon links to full-page read-only version previews with restore actions.
 
 Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return `{"unavailable": true}` only. Archive import/export uses the scoped `databases.data` hook.
 

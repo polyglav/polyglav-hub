@@ -59,23 +59,28 @@ def test_backlinks_history_and_settings_screens(app, client, db, monkeypatch) ->
     history = client.get(f"/a/pages/pages/{target['id']}/history")
     history_html = history.get_data(as_text=True)
     assert history.status_code == 200
-    assert "#1" in history_html
+    assert "1.1" in history_html
     assert f"data-revision-id=\"{first['id']}\"" in history_html
     assert "Initial version" in history_html or "Title:" in history_html
+    assert "View version" in history_html and "Mark major" in history_html
     restore_csrf = _csrf(history_html)
-    saved_version = client.post(
-        f"/a/pages/pages/{target['id']}/history/version",
+    marked = client.post(
+        f"/a/pages/pages/{target['id']}/history/mark-major",
         data={"_csrf": restore_csrf, "label": "Launch"},
-        follow_redirects=False,
+        follow_redirects=True,
     )
-    assert saved_version.status_code == 302
-    version_id = saved_version.headers["Location"].split("revision=", 1)[1]
-    preview = client.get(
-        f"/a/pages/pages/{target['id']}/history?revision={version_id}"
+    assert marked.status_code == 200
+    assert "Version marked major." in marked.get_data(as_text=True)
+    latest_row = db.execute(
+        "SELECT id, kind, label FROM revisions WHERE app_id = ? AND target_type = 'pages.page' AND target_id = ? ORDER BY revision_number DESC LIMIT 1",
+        (app_row["id"], target["id"]),
+    ).fetchone()
+    assert latest_row["kind"] == "major" and latest_row["label"] == "Launch"
+    version_page = client.get(
+        f"/a/pages/pages/{target['id']}/history/version/{latest_row['id']}"
     ).get_data(as_text=True)
-    assert "Viewing version" in preview and "Major" in preview and "Launch" in preview
-    assert "Changes" in preview and "Title:" in preview
-    assert "Initial version" in history_html and "View version" in history_html
+    assert "Version 2.0" in version_page and "Major" in version_page and "Launch" in version_page
+    assert "Changes" in version_page and "Back to history" in version_page
     assert f"action=\"/a/pages/pages/{target['id']}/history/{first['id']}/restore\"" in history_html
     restored = client.post(
         f"/a/pages/pages/{target['id']}/history/{first['id']}/restore",

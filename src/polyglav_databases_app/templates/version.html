@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('history.version_title') }} {{ revision['version_label'] }} - {{ record['title'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}">{{ database['title'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}">{{ record['title'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history">{{ t('databases.history') }}</a><span class="breadcrumb-sep">/</span><span>{{ revision['version_label'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <div class="kb-subview">
+      <div class="kb-subview-header">
+        <div class="row">
+          <h1>{{ t('history.version_title') }} {{ revision['version_label'] }}</h1>
+          <span class="badge">{{ t('history.major') if revision['kind'] == 'major' else t('history.minor') }}</span>
+          {% if revision['label'] %}<strong>{{ revision['label'] }}</strong>{% endif %}
+        </div>
+        <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history">{{ icon('chevron-left', 14) }}<span>{{ t('history.back_to_history') }}</span></a>
+      </div>
+      <time class="muted" datetime="{{ revision['created_at'] }}" title="{{ format_time(revision['created_at'], 'absolute') }}">{{ format_time(revision['created_at']) }}</time>
+      <section class="card stack">
+        <h2>{{ t('history.changes') }}</h2>
+        <ul class="history-changes">
+          {% for change in changes %}<li>{{ change }}</li>{% endfor %}
+        </ul>
+      </section>
+      <section class="card stack history-snapshot">
+        {% set snapshot = revision['data'] or {} %}
+        <h2>{{ snapshot.get('title') or record['title'] }}</h2>
+        {% set values = snapshot.get('values') or {} %}
+        {% for attr in attributes %}
+          <div class="history-field"><strong>{{ attr['name'] }}</strong><span>{{ values.get(attr['key']) if values.get(attr['key']) is not none and values.get(attr['key']) != '' else '—' }}</span></div>
+        {% endfor %}
+      </section>
+      {% if can_write %}
+        <div>
+          <form method="post" action="/a/{{ app['slug'] }}/databases/{{ database['id'] }}/records/{{ record['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('databases.restore_confirm') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">{{ t('databases.restore') }} {{ revision['version_label'] }}</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

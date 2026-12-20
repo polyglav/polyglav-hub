@@ -133,10 +133,55 @@ def record_revision(
     return get_revision(connection, revision_id) or {}
 
 
+def version_labels(revisions: list[dict[str, Any]]) -> dict[str, str]:
+    ordered = sorted(revisions, key=lambda item: int(item.get("revision_number") or 0))
+    labels: dict[str, str] = {}
+    major = 1
+    minor = 0
+    for item in ordered:
+        if item.get("kind") == "major":
+            major += 1
+            minor = 0
+            labels[str(item["id"])] = f"{major}.0"
+        else:
+            minor += 1
+            labels[str(item["id"])] = f"{major}.{minor}"
+    return labels
+
+
+def _attach_version_labels(
+    connection: sqlite3.Connection,
+    app_id: str,
+    target_type: str,
+    target_id: str,
+    revisions: list[dict[str, Any]],
+) -> None:
+    rows = connection.execute(
+        """
+        SELECT id, kind, revision_number FROM revisions
+        WHERE app_id = ? AND target_type = ? AND target_id = ?
+        ORDER BY revision_number ASC, id ASC
+        """,
+        (app_id, str(target_type), str(target_id)),
+    ).fetchall()
+    labels = version_labels([dict(row) for row in rows])
+    for revision in revisions:
+        revision["version_label"] = labels.get(str(revision["id"]), "1.0")
+
+
 def get_revision(connection: sqlite3.Connection, revision_id: str) -> dict[str, Any] | None:
-    return revision_dict(
+    revision = revision_dict(
         connection.execute("SELECT * FROM revisions WHERE id = ?", (revision_id,)).fetchone()
     )
+    if revision is not None:
+        _attach_version_labels(
+            connection,
+            str(revision["app_id"]),
+            str(revision["target_type"]),
+            str(revision["target_id"]),
+            [revision],
+        )
+    return revision
 
 
 def list_revisions(
@@ -158,7 +203,26 @@ def list_revisions(
         """,
         (app_id, str(target_type), str(target_id), max(1, min(int(limit), 200)), max(0, int(offset))),
     ).fetchall()
-    return [revision_dict(row) or {} for row in rows]
+    revisions = [revision_dict(row) or {} for row in rows]
+    _attach_version_labels(connection, app_id, target_type, target_id, revisions)
+    return revisions
+
+
+def promote_revision(
+    connection: sqlite3.Connection,
+    app_id: str,
+    revision_id: str,
+    *,
+    label: str = "",
+) -> dict[str, Any]:
+    revision = get_revision(connection, revision_id)
+    if revision is None or revision["app_id"] != app_id:
+        raise ApiError("not_found", "Revision not found", 404)
+    connection.execute(
+        "UPDATE revisions SET kind = 'major', label = ? WHERE id = ? AND app_id = ?",
+        (str(label or "").strip()[:200], revision_id, app_id),
+    )
+    return get_revision(connection, revision_id) or {}
 
 
 def restore_revision(

@@ -14,7 +14,7 @@ from polyglav_hub.errors import ApiError
 from polyglav_hub.web import web_login_required
 from polyglav_hub.web.apps import load_web_app
 from polyglav_hub.domain.comments import list_comments
-from polyglav_hub.domain.revisions import restore_revision
+from polyglav_hub.domain.revisions import promote_revision, restore_revision
 from polyglav_pages import services as pages
 from polyglav_pages.links import backlinks as page_backlinks
 from polyglav_pages.revisions import history as page_history, page_revision_changes, snapshot_page
@@ -292,37 +292,61 @@ def backlinks(slug: str, page_id: str):
 def history(slug: str, page_id: str):
     connection = get_db()
     app_data, membership = load_web_app(connection, slug, "app.read")
+    revision_id = str(request.args.get("revision") or "").strip()
+    if revision_id:
+        return redirect(f"/a/{slug}/pages/{page_id}/history/version/{revision_id}")
     try:
         page = pages.page_dict(pages.require_page(connection, app_data["id"], page_id)) or {}
         revisions = page_history(connection, app_data["id"], page_id, limit=100)
     except ApiError:
         abort(404)
-    selected_id = str(request.args.get("revision") or "").strip()
-    selected_revision = None
-    selected_changes: list[str] = []
     for index, revision in enumerate(revisions):
         previous = revisions[index + 1] if index + 1 < len(revisions) else None
         revision["changes"] = page_revision_changes(revision, previous)
-        if selected_id and revision["id"] == selected_id:
-            selected_revision = revision
-            selected_changes = revision["changes"]
-    if selected_id and selected_revision is None:
-        abort(404)
     return render_template(
         "pages_app/history.html",
         app=app_data,
         membership=membership,
         page=page,
         revisions=revisions,
-        selected_revision=selected_revision,
-        selected_changes=selected_changes,
         can_write=can(str(membership["role"]), "content.write"),
     )
 
 
-@pages_app_web.post("/a/<slug>/pages/<page_id>/history/version")
+@pages_app_web.get("/a/<slug>/pages/<page_id>/history/version/<revision_id>")
 @web_login_required
-def save_version(slug: str, page_id: str):
+def view_version(slug: str, page_id: str, revision_id: str):
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    try:
+        page = pages.page_dict(pages.require_page(connection, app_data["id"], page_id)) or {}
+        revisions = page_history(connection, app_data["id"], page_id, limit=200)
+    except ApiError:
+        abort(404)
+    selected_revision = None
+    selected_changes: list[str] = []
+    for index, revision in enumerate(revisions):
+        previous = revisions[index + 1] if index + 1 < len(revisions) else None
+        changes = page_revision_changes(revision, previous)
+        if revision["id"] == revision_id:
+            selected_revision = revision
+            selected_changes = changes
+    if selected_revision is None:
+        abort(404)
+    return render_template(
+        "pages_app/version.html",
+        app=app_data,
+        membership=membership,
+        page=page,
+        revision=selected_revision,
+        changes=selected_changes,
+        can_write=can(str(membership["role"]), "content.write"),
+    )
+
+
+@pages_app_web.post("/a/<slug>/pages/<page_id>/history/mark-major")
+@web_login_required
+def mark_major(slug: str, page_id: str):
     user = current_user()
     assert user is not None
     connection = get_db()
@@ -330,29 +354,36 @@ def save_version(slug: str, page_id: str):
     try:
         with transaction(connection):
             pages.require_page(connection, app_data["id"], page_id)
-            revision = snapshot_page(
+            revisions = page_history(connection, app_data["id"], page_id, limit=1)
+            if not revisions:
+                snapshot_page(
+                    connection,
+                    app_data["id"],
+                    page_id,
+                    user["id"],
+                    "version",
+                    coalesce=False,
+                )
+                revisions = page_history(connection, app_data["id"], page_id, limit=1)
+            revision = promote_revision(
                 connection,
                 app_data["id"],
-                page_id,
-                user["id"],
-                "version",
-                coalesce=False,
-                kind="major",
+                revisions[0]["id"],
                 label=str(request.form.get("label") or "").strip(),
             )
             _audit(
                 connection,
                 user["id"],
-                "page.version.created",
+                "page.version.marked_major",
                 page_id,
                 app_data["id"],
                 {"revision_id": revision["id"]},
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect(f"/a/{slug}/pages/{page_id}/history")
-    flash("Version saved.", "success")
-    return redirect(f"/a/{slug}/pages/{page_id}/history?revision={revision['id']}")
+    else:
+        flash("Version marked major.", "success")
+    return redirect(f"/a/{slug}/pages/{page_id}/history")
 
 
 @pages_app_web.post("/a/<slug>/pages/<page_id>/history/<revision_id>/restore")

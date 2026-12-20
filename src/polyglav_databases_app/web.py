@@ -13,7 +13,7 @@ from polyglav_hub.db import get_db, transaction
 from polyglav_hub.domain.audit import write_audit
 from polyglav_hub.domain.comments import list_comments
 from polyglav_hub.domain.permissions import can
-from polyglav_hub.domain.revisions import get_revision, restore_revision
+from polyglav_hub.domain.revisions import get_revision, promote_revision, restore_revision
 from polyglav_hub.errors import ApiError
 from polyglav_hub.web import web_login_required
 from polyglav_hub.web.apps import load_web_app
@@ -495,6 +495,11 @@ def record_history(slug: str, database_id: str, record_id: str):
     assert user is not None
     connection = get_db()
     app_data, membership = load_web_app(connection, slug, "app.read")
+    revision_id = str(request.args.get("revision") or "").strip()
+    if revision_id:
+        return redirect(
+            f"/a/{slug}/databases/{database_id}/records/{record_id}/history/version/{revision_id}"
+        )
     try:
         detail = services.database_detail(connection, app_data["id"], database_id)
         record = services.get_record(connection, app_data["id"], record_id, user["id"])
@@ -504,17 +509,9 @@ def record_history(slug: str, database_id: str, record_id: str):
         attributes = detail["attributes"]
     except ApiError:
         abort(404)
-    selected_id = str(request.args.get("revision") or "").strip()
-    selected_revision = None
-    selected_changes: list[str] = []
     for index, revision in enumerate(history):
         previous = history[index + 1] if index + 1 < len(history) else None
         revision["changes"] = revisions.record_revision_changes(revision, previous, attributes)
-        if selected_id and revision["id"] == selected_id:
-            selected_revision = revision
-            selected_changes = revision["changes"]
-    if selected_id and selected_revision is None:
-        abort(404)
     return render_template(
         "databases_app/history.html",
         app=app_data,
@@ -523,17 +520,56 @@ def record_history(slug: str, database_id: str, record_id: str):
         record=record,
         attributes=attributes,
         revisions=history,
-        selected_revision=selected_revision,
-        selected_changes=selected_changes,
+        can_write=can(str(membership["role"]), "content.write"),
+    )
+
+
+@databases_app_web.get(
+    "/a/<slug>/databases/<database_id>/records/<record_id>/history/version/<revision_id>"
+)
+@web_login_required
+def view_record_version(slug: str, database_id: str, record_id: str, revision_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    try:
+        detail = services.database_detail(connection, app_data["id"], database_id)
+        record = services.get_record(connection, app_data["id"], record_id, user["id"])
+        if record["database_id"] != database_id:
+            abort(404)
+        history = revisions.history_records(connection, app_data["id"], record_id, limit=200)
+        attributes = detail["attributes"]
+    except ApiError:
+        abort(404)
+    selected_revision = None
+    selected_changes: list[str] = []
+    for index, revision in enumerate(history):
+        previous = history[index + 1] if index + 1 < len(history) else None
+        changes = revisions.record_revision_changes(revision, previous, attributes)
+        if revision["id"] == revision_id:
+            selected_revision = revision
+            selected_changes = changes
+    if selected_revision is None:
+        abort(404)
+    return render_template(
+        "databases_app/version.html",
+        app=app_data,
+        membership=membership,
+        database=detail["database"],
+        record=record,
+        attributes=attributes,
+        revision=selected_revision,
+        changes=selected_changes,
         can_write=can(str(membership["role"]), "content.write"),
     )
 
 
 @databases_app_web.post(
-    "/a/<slug>/databases/<database_id>/records/<record_id>/history/version"
+    "/a/<slug>/databases/<database_id>/records/<record_id>/history/mark-major"
 )
 @web_login_required
-def save_record_version(slug: str, database_id: str, record_id: str):
+def mark_record_major(slug: str, database_id: str, record_id: str):
     user = current_user()
     assert user is not None
     connection = get_db()
@@ -543,20 +579,29 @@ def save_record_version(slug: str, database_id: str, record_id: str):
         if record["database_id"] != database_id:
             abort(404)
         with transaction(connection):
-            revision = revisions.snapshot_record(
+            history = revisions.history_records(connection, app_data["id"], record_id, limit=1)
+            if not history:
+                revisions.snapshot_record(
+                    connection,
+                    app_data["id"],
+                    record_id,
+                    user["id"],
+                    "version",
+                    coalesce=False,
+                )
+                history = revisions.history_records(
+                    connection, app_data["id"], record_id, limit=1
+                )
+            revision = promote_revision(
                 connection,
                 app_data["id"],
-                record_id,
-                user["id"],
-                "version",
-                coalesce=False,
-                kind="major",
+                history[0]["id"],
                 label=str(request.form.get("label") or "").strip(),
             )
             _audit(
                 connection,
                 user["id"],
-                "record.version.created",
+                "record.version.marked_major",
                 "database_record",
                 record_id,
                 app_data["id"],
@@ -564,10 +609,10 @@ def save_record_version(slug: str, database_id: str, record_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect(f"/a/{slug}/databases/{database_id}/records/{record_id}/history")
-    flash("Version saved.", "success")
+    else:
+        flash("Version marked major.", "success")
     return redirect(
-        f"/a/{slug}/databases/{database_id}/records/{record_id}/history?revision={revision['id']}"
+        f"/a/{slug}/databases/{database_id}/records/{record_id}/history"
     )
 
 

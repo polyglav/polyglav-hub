@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('history.version_title') }} {{ revision['version_label'] }} - {{ page['title'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('pages.title') }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}">{{ page['title'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history">{{ t('pages.history') }}</a><span class="breadcrumb-sep">/</span><span>{{ revision['version_label'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <div class="kb-subview">
+      <div class="kb-subview-header">
+        <div class="row">
+          <h1>{{ t('history.version_title') }} {{ revision['version_label'] }}</h1>
+          <span class="badge">{{ t('history.major') if revision['kind'] == 'major' else t('history.minor') }}</span>
+          {% if revision['label'] %}<strong>{{ revision['label'] }}</strong>{% endif %}
+        </div>
+        <a class="button button-sm" href="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history">{{ icon('chevron-left', 14) }}<span>{{ t('history.back_to_history') }}</span></a>
+      </div>
+      <time class="muted" datetime="{{ revision['created_at'] }}" title="{{ format_time(revision['created_at'], 'absolute') }}">{{ format_time(revision['created_at']) }}</time>
+      <section class="card stack">
+        <h2>{{ t('history.changes') }}</h2>
+        <ul class="history-changes">
+          {% for change in changes %}<li>{{ change }}</li>{% endfor %}
+        </ul>
+      </section>
+      <section class="card stack history-snapshot">
+        {% set snapshot = revision['data'] or {} %}
+        {% set snapshot_page = snapshot.get('page') or {} %}
+        <h2>{{ snapshot_page.get('title') or page['title'] }}</h2>
+        {% for block in snapshot.get('blocks') or [] %}
+          <div class="history-block"><span class="badge">{{ block.get('type') }}</span><span>{{ block.get('text') }}</span></div>
+        {% else %}
+          <p class="muted">{{ t('history.no_blocks') }}</p>
+        {% endfor %}
+      </section>
+      {% if can_write %}
+        <div>
+          <form method="post" action="/a/{{ app['slug'] }}/pages/{{ page['id'] }}/history/{{ revision['id'] }}/restore" data-confirm="{{ t('pages.restore_confirm') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">{{ t('pages.restore') }} {{ revision['version_label'] }}</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
