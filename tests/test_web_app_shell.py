@@ -51,6 +51,9 @@ def test_app_shell_renders_navigation_slots_and_guards(
     assert "Sample app landing" in html
     assert "Sample module slot" in html
     assert "Sample" in html
+    assert '<span class="badge" title="Sample App Package">v2.0.0</span>' in html
+    assert '<span class="badge"></span>' not in html
+    assert 'Sample App Package 2.0.0' not in html
     assert 'href="/a/sample-app/sample-app"' in html
     assert 'aria-current="page"' in html or 'href="/a/sample-app"' in html
     assert "app_nav" not in html

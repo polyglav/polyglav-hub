@@ -18,8 +18,7 @@
       <p>{{ app['description'] or t('apps.no_description') }}</p>
     </div>
     <div class="page-actions">
-      <span class="badge">{{ app['role'] }}</span>
-      {% if package %}<span class="badge">{{ package['name'] }} {{ package['version'] }}</span>{% endif %}
+      {% if package %}<span class="badge" title="{{ package['name'] }}">v{{ package['version'] }}</span>{% endif %}
     </div>
   </div>
 

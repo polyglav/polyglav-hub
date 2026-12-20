@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed app header badges.
 - Changed search popover controls.
 
 ## v0.10.0 - 2026-12-19

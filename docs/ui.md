@@ -102,6 +102,7 @@ On hub-level routes such as Home, Apps, Notifications, Search outside an app, Pr
 ### App Landing And Sidebar
 
 - Each app definition supplies a landing route, sidebar content, and package styles through UI slots. Slot providers render only for packages in the active app dependency closure; hub chrome stays consistent.
+- App landing headers show a version-only package tag in `vX.Y.Z` form consistent with app cards.
 - The shell renders one app section header with the app title, package-provided primary create actions, and the shared app overflow menu. Package sidebar templates render content only and do not repeat headings or create controls.
 - App navigation items use icon and label with an active state on the matching route; apps with their own content-first sidebar do not duplicate navigation links.
 - App overflow menus and settings links are app-specific.
