@@ -161,6 +161,14 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-board-card" in board_html and "data-board-move" in board_html
     calendar_html = client.get(f"{database_url}?view={calendar_id}&month=2026-12").get_data(as_text=True)
     assert "db-calendar" in calendar_html and "December 2026" in calendar_html and "Bread" in calendar_html
+    assert "data-calendar" in calendar_html and 'data-focus-date="2026-12-19"' in calendar_html
+    assert 'data-calendar-date="2026-12-19"' in calendar_html
+    calendar_default = client.get(f"{database_url}?view={calendar_id}").get_data(as_text=True)
+    assert "December 2026" in calendar_default
+    calendar_selected = client.get(
+        f"{database_url}?view={calendar_id}&record={record_id}"
+    ).get_data(as_text=True)
+    assert 'data-focus-date="2026-12-18"' in calendar_selected
     gallery_html = client.get(f"{database_url}?view={gallery_id}").get_data(as_text=True)
     assert "db-gallery" in gallery_html and "Bread" in gallery_html
     list_html = client.get(f"{database_url}?view={list_id}").get_data(as_text=True)
@@ -195,7 +203,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-view-add-form" in designer_html
     assert "databases-designer.js" in designer_html
     script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js").read_text()
-    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "initFieldManager", "initBoardMovement", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete", "group_field_required", "date_field_required", "data-field-visibility", "data-field-edit-form", "showToast", "data-board-card", "rightAligned"):
+    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "initFieldManager", "initCalendarFocus", "initBoardMovement", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete", "group_field_required", "date_field_required", "data-field-visibility", "data-field-edit-form", "showToast", "data-board-card", "rightAligned"):
         assert marker in script
     assert "window.alert" not in script
     fields_script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-fields.js").read_text()

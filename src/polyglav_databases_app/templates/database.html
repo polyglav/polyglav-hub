@@ -259,13 +259,13 @@
               <h2>{{ calendar['month_label'] }}</h2>
               <a class="button button-sm" href="/a/{{ app['slug'] }}/databases/{{ database['id'] }}?view={{ active_view['id'] }}&month={{ calendar['next_month'] }}" aria-label="{{ t('databases.next_month') }}">{{ icon('chevron-right', 14) }}</a>
             </div>
-            <div class="db-calendar" role="grid" aria-label="{{ calendar['month_label'] }}">
+            <div class="db-calendar" role="grid" aria-label="{{ calendar['month_label'] }}" data-calendar data-focus-date="{{ calendar.get('focus_date', '') }}">
               {% for day_name in [t('databases.mon'), t('databases.tue'), t('databases.wed'), t('databases.thu'), t('databases.fri'), t('databases.sat'), t('databases.sun')] %}
                 <div class="db-calendar-head" role="columnheader">{{ day_name }}</div>
               {% endfor %}
               {% for week in calendar['weeks'] %}
                 {% for day in week %}
-                  <div class="db-calendar-day{% if not day['current'] %} is-outside{% endif %}" role="gridcell">
+                  <div class="db-calendar-day{% if not day['current'] %} is-outside{% endif %}{% if calendar.get('focus_date') == day['iso'] %} is-focused{% endif %}" role="gridcell" data-calendar-date="{{ day['iso'] }}"{% if calendar.get('focus_date') == day['iso'] %} tabindex="-1"{% endif %}>
                     <span class="db-calendar-date">{{ day['date'].day }}</span>
                     {% for record in day['records'] %}
                       {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}

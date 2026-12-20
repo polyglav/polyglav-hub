@@ -114,9 +114,15 @@ def _field_manager_fields(
     ]
 
 
-def _calendar_context(records: list[dict[str, Any]], date_field: str):
+def _calendar_context(
+    records: list[dict[str, Any]],
+    date_field: str,
+    month_raw: str | None = None,
+):
     today = dt.date.today()
-    month_raw = str(request.args.get("month") or today.strftime("%Y-%m"))
+    raw_month = str(month_raw or "").strip()
+    if not raw_month:
+        month_raw = str(request.args.get("month") or today.strftime("%Y-%m"))
     try:
         year_text, month_text = month_raw.split("-", 1)
         year, month = int(year_text), int(month_text)
@@ -378,9 +384,25 @@ def database_view(slug: str, database_id: str):
             records, attributes, str(config.get("group_by") or "")
         )
     elif active_view["type"] == "calendar":
-        context["calendar"] = _calendar_context(
-            records, str(config.get("date_field") or "")
+        date_field = str(config.get("date_field") or "")
+        selected_date = ""
+        if record_id:
+            selected_date = str(
+                ((record_context.get("selected_record") or {}).get("values") or {}).get(date_field)
+                or ""
+            ).strip()
+        valid_dates = sorted(
+            str((record.get("values") or {}).get(date_field) or "").strip()
+            for record in records
+            if str((record.get("values") or {}).get(date_field) or "").strip()
         )
+        focus_date = selected_date or (valid_dates[-1] if valid_dates else "")
+        month_raw = str(request.args.get("month") or "").strip()
+        if not month_raw and focus_date:
+            month_raw = focus_date[:7]
+        calendar = _calendar_context(records, date_field, month_raw)
+        calendar["focus_date"] = focus_date if focus_date.startswith(calendar["month"]) else ""
+        context["calendar"] = calendar
     return render_template("databases_app/database.html", **context)
 
 

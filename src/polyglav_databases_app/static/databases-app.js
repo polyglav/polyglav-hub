@@ -789,6 +789,19 @@ function initFieldManager(root) {
   }
 }
 
+function initCalendarFocus(root) {
+  if (!root) return;
+  const calendar = root.querySelector("[data-calendar]");
+  if (!calendar) return;
+  const focusDate = calendar.dataset.focusDate || "";
+  if (!focusDate) return;
+  const day = calendar.querySelector(`[data-calendar-date="${focusDate}"]`);
+  if (!day) return;
+  day.classList.add("is-focused");
+  day.setAttribute("tabindex", "-1");
+  day.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 function initBoardMovement(root) {
   if (!root) return;
   const board = root.querySelector("[data-board]");
@@ -875,5 +888,6 @@ initDatabaseHeader(appRoot);
 initViewControls(appRoot);
 initDatabaseQuickForms(appRoot);
 initFieldManager(appRoot);
+initCalendarFocus(appRoot);
 initBoardMovement(appRoot);
 initRecordEditors();

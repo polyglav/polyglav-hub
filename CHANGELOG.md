@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed calendar view date focus.
 - Fixed database field manager visibility and alignment.
 - Fixed slash input in block editor.
 - Changed search and comment icon controls.
