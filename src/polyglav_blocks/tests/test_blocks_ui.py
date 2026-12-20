@@ -72,7 +72,6 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         "app-1", "test.container", "doc-2", [], can_write=True, csrf="token",
         block_types=[{"key": "paragraph", "label": "Paragraph"}],
     )
-    assert "data-block-draft" in empty_html
     assert "data-block-draft-text" in empty_html
     assert "blocks.empty_placeholder" in empty_html
     assert "data-block-add" not in empty_html
@@ -100,6 +99,8 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         "data-block-draft-text",
         "data-block-turn-type",
         "openSlashFor",
+        "is-slash-open",
+        "filterSlash(query)",
     ):
         assert marker in js
     css = (root / "static" / "blocks.css").read_text(encoding="utf-8")

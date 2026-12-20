@@ -58,7 +58,10 @@
 @media (prefers-reduced-motion: reduce) { .kb-block, .kb-slash-option, .kb-page-result { transition: none; } }
 .kb-block-draft { margin-top: 0; }
 .kb-block-draft .kb-block-gutter { width: 0; }
+.kb-block-draft:hover, .kb-block-draft:focus-within { background: transparent; }
 .kb-block-draft .kb-block-content { min-height: 1.8em; }
+.kb-block-content.is-slash-open::before { content: none; }
+.kb-block.is-slash-open:hover, .kb-block.is-slash-open:focus-within { background: transparent; }
 .kb-block-submenu { position: relative; }
 .kb-block-submenu > summary { display: flex; align-items: center; gap: var(--space-2); list-style: none; cursor: pointer; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 .kb-block-submenu > summary::-webkit-details-marker { display: none; }

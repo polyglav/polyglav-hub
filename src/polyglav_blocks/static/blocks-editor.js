@@ -145,10 +145,12 @@ function bindEditor(editor) {
   }
 
   function hideSlash() {
-    if (!slashMenu) return;
-    slashMenu.hidden = true;
-    for (const option of slashMenu.querySelectorAll("[data-slash-type]")) {
-      option.setAttribute("aria-selected", "false");
+    if (slashMenu) slashMenu.hidden = true;
+    for (const node of editor.querySelectorAll(".is-slash-open")) node.classList.remove("is-slash-open");
+    if (slashMenu) {
+      for (const option of slashMenu.querySelectorAll("[data-slash-type]")) {
+        option.setAttribute("aria-selected", "false");
+      }
     }
     slashItem = null;
     slashIndex = 0;
@@ -204,6 +206,8 @@ function bindEditor(editor) {
     if (!slashMenu || !canWrite) return;
     slashItem = item;
     slashMenu.hidden = false;
+    const content = contentFor(item);
+    if (content) content.classList.add("is-slash-open");
     positionPopover(slashMenu, item);
     filterSlash(query);
   }
@@ -826,6 +830,11 @@ function bindEditor(editor) {
       if (!canWrite || draftWriting.current || !raw.trim()) return;
       draftWriting.current = true;
       const slash = raw.startsWith("/");
+      if (slash) {
+        draftText.textContent = "";
+        draftText.dataset.empty = "true";
+        draftText.classList.add("is-slash-open");
+      }
       (async () => {
         try {
           const element = await createBlock(
@@ -849,13 +858,24 @@ function bindEditor(editor) {
     const item = content.closest("[data-block-id]");
     if (!item) return;
     const text = content.innerText;
+    if (canWrite && slashItem === item && content.classList.contains("is-slash-open")) {
+      const query = text.startsWith("/") ? text.slice(1) : text;
+      content.textContent = "";
+      content.dataset.empty = "true";
+      filterSlash(query);
+      return;
+    }
     content.dataset.empty = text.length ? "false" : "true";
     if (canWrite && text.startsWith("/")) {
+      content.textContent = "";
+      content.dataset.empty = "true";
       openSlashFor(item, text.slice(1));
-    } else if (slashItem && slashItem === item) {
-      hideSlash();
+      scheduleSave(item);
+    } else {
+      content.classList.remove("is-slash-open");
+      if (slashItem === item) hideSlash();
+      scheduleSave(item);
     }
-    scheduleSave(item);
   });
 
   editor.addEventListener("blur", (event) => {
