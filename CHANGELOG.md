@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Fixed app module checks and sidebar spacing.
 - Added app sidebar persistence and notification scopes.
 - Changed search submit and add view buttons.
 - Fixed block editor initialization and status spacing.

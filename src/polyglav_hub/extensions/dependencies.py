@@ -37,7 +37,7 @@ def app_declares_module(
     app_id: str,
     module_key: str,
 ) -> bool:
-    return module_key in dependency_map(connection, "app", app_id)
+    return module_key in app_module_dependencies(connection, app_id)
 
 
 def app_module_constraints(

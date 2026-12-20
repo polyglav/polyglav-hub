@@ -136,10 +136,6 @@
   gap: 2px;
 }
 
-.nav:empty {
-  display: none;
-}
-
 .app-switcher-item {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;

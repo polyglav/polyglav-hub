@@ -13,6 +13,7 @@ from polyglav_hub.extensions.catalog import (
 )
 from polyglav_hub.extensions.dependencies import (
     active_dependents,
+    app_declares_module,
     app_definition_installable,
     catalog_definitions,
     definition_diagnostics,
@@ -158,3 +159,25 @@ def test_active_dependents_ignores_disabled_modules(db: sqlite3.Connection) -> N
     with transaction(db):
         db.execute("UPDATE modules SET enabled = 0 WHERE key = 'blocks'")
     assert active_dependents(db, "base") == []
+
+
+def test_transitive_module_dependencies_authorize_module_apis(db: sqlite3.Connection) -> None:
+    store_package(db, module="blocks")
+    store_package(db, module="pages")
+    with transaction(db):
+        replace_dependencies(db, "module", "pages", {"blocks": ">=1.0.0,<2.0.0"})
+        owner = create_user(db, "owner@example.com", "Owner", "a long password")
+        app = install_app(
+            db,
+            owner["id"],
+            {
+                "key": "pages",
+                "name": "Pages",
+                "slug": "pages",
+                "join_policy": "open",
+                "depends_on": {"pages": ">=1.0.0,<2.0.0"},
+            },
+        )
+    assert app_declares_module(db, app["id"], "pages")
+    assert app_declares_module(db, app["id"], "blocks")
+    assert not app_declares_module(db, app["id"], "missing")

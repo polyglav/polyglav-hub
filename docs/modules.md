@@ -41,6 +41,7 @@ Every dependency declaration includes a module or package key and a semantic ver
 - The catalog stores installed package versions, owning package for each module and app definition, package source, and every dependency edge and constraint.
 - Dependency resolution reports missing, disabled, incompatible, and package-blocked dependencies with structured diagnostics.
 - Dependencies are stored as individual edges in the catalog for modules, app definitions, and installed app instances. An installed app keeps the constraints captured at installation so later package metadata does not silently alter its requirements.
+- Module API availability resolves the app’s declared module dependencies transitively, so a module depended on by one of the app’s modules is available without changing the app’s captured direct dependency constraints.
 - Reverse dependents are derived from stored edges before a module or package update.
 - An update or disable operation that would violate an enabled module or installed app is blocked until the dependent is updated or disabled. Installed apps use their captured dependency snapshot. Diagnostics name the dependent, required constraint, and available version.
 - Package and module lifecycle changes are instance-administrator operations with audit records. Disabling hides routes and contributions but never deletes module tables or app data.

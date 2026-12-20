@@ -59,7 +59,10 @@
       {% endif %}
 
       {% if app %}
-        <nav class="nav" id="app-nav" aria-label="{{ t('nav.app') }}">{% block app_nav %}{% endblock %}</nav>
+        {% set app_nav_content %}{% block app_nav %}{% endblock %}{% endset %}
+        {% if app_nav_content|trim %}
+          <nav class="nav" id="app-nav" aria-label="{{ t('nav.app') }}">{{ app_nav_content }}</nav>
+        {% endif %}
         <div class="sidebar-section">
           <div class="spread sidebar-section-header">
             <span class="section-label">{{ app['name'] }}</span>
