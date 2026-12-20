@@ -179,7 +179,7 @@ These surfaces arrive with the chat and assistant module.
 - Toast stack with live region announcements.
 - Alerts for error, success, and warning messages.
 - Empty states with short explanation and primary action.
-- Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, compact actions, indented replies, attachment chips, and a compact composer with actions revealed on focus or content.
+- Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, indented replies, attachment chips, and one compact composer with actions revealed on focus or content. Reply, Resolve, Edit, and Delete sit on the author line; Reply selects a reply target, inserts or preserves an author mention in the single composer, and shows a removable reply indicator.
 - Markdown content styles limited to safe headings, paragraphs, lists, blockquotes, code, and preformatted blocks.
 
 ## Accessibility
@@ -220,7 +220,7 @@ These surfaces arrive with the chat and assistant module.
 The Blocks package supplies a reusable document-style editor macro, stylesheet, and ES module. Blocks render as a styled content area with a gutter for insert-below and drag handles, aside comment and action menus, task checkboxes, headings by level, list markers, quote, callout, code, divider, page-link, file, and image rendering. Inline text saves debounce through the block API; Enter creates the next block, markdown shortcuts convert block types, Alt+ArrowUp and Alt+ArrowDown move blocks, and drag-and-drop uses before/after indicators. The slash picker is anchored to the active block with filtering, keyboard selection, page-link picking, and file or image upload. Controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.
 
 
-The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, inline reply composers, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. All user content remains escaped and actions call the existing comment APIs.
+The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. Comment actions share the author line. Reply selects a parent comment for the single panel composer, adds or preserves the author mention, and exposes a removable reply indicator instead of rendering per-comment reply forms. All user content remains escaped and actions call the existing comment APIs.
 
 
 The Pages app landing shows real pages as a card grid with icon, title, update time, and nesting state, with an empty state that creates an untitled page directly. The Pages app adds an icon-bearing nested sidebar tree using native expandable details and a page-centric workspace inside a bordered page card. There is no duplicate page index screen; page management lives in the editor and page settings. Tree markup uses package templates and preserves escaping and keyboard-operable controls.

@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Changed comment actions and reply composer.
 - Changed app header badges.
 - Changed search popover controls.
 

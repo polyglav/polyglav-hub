@@ -1,9 +1,10 @@
 {% from "components/icons.html" import icon %}
 {% macro comments_panel(app_id, comments, target_type, target_id, can_write=False, can_moderate=False, mention_users=None, mention_pages=None) -%}
-{% macro composer(prefix, parent_id=None, compact=False) -%}
+{% macro composer(prefix) -%}
   {% set comment_user = current_user() %}
-  <form class="comment-composer comment-composer-rich" data-comment-form{% if parent_id %} data-parent-id="{{ parent_id }}"{% endif %}>
+  <form class="comment-composer comment-composer-rich" data-comment-form>
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="parent_id" value="" data-comment-reply-id>
     {% if comment_user and comment_user.get('display_name') %}<span class="avatar comment-avatar" aria-hidden="true">{{ comment_user['display_name'][0]|upper }}</span>{% endif %}
     <div class="comment-composer-main">
       <div class="comment-input-row">
@@ -11,7 +12,7 @@
         <textarea id="{{ prefix }}" name="body" rows="1" placeholder="{{ t('comments.add_placeholder') }}" data-comment-input maxlength="4000"></textarea>
         <div class="comment-composer-actions">
         <button type="button" class="icon-button" data-comment-attach aria-label="{{ t('comments.attachment') }}" title="{{ t('comments.attachment') }}">{{ icon('paperclip', 16) }}</button>
-        {% if (mention_users or mention_pages) and not compact %}
+        {% if mention_users or mention_pages %}
           <details class="popover mention-popover" data-popover>
             <summary class="icon-button" aria-label="{{ t('comments.mention') }}" title="{{ t('comments.mention') }}">{{ icon('at', 16) }}</summary>
             <div class="menu popover-menu">
@@ -33,12 +34,18 @@
         <button type="submit" class="icon-button comment-send" data-comment-send disabled aria-label="{{ t('comments.submit') }}" title="{{ t('comments.submit') }}">{{ icon('arrow-up', 16) }}</button>
         </div>
       </div>
+      <div class="comment-reply-target" data-comment-reply-target hidden>
+        {{ icon('reply', 12) }}
+        <span data-comment-reply-label></span>
+        <button type="button" class="comment-chip-remove" data-comment-reply-cancel aria-label="{{ t('comments.cancel_reply') }}" title="{{ t('comments.cancel_reply') }}">×</button>
+      </div>
       <div class="comment-chips" data-comment-chips hidden></div>
       <input type="file" data-comment-file hidden multiple>
     </div>
   </form>
 {%- endmacro %}
 {% macro render_comment(comment) -%}
+  {% set author_name = comment['author']['display_name'] if comment['author'] is defined else comment['author_id'] %}
   <article class="comment{% if comment['parent_id'] %} comment-reply{% endif %}" data-comment-id="{{ comment['id'] }}" data-status="{{ comment['status'] }}">
     <div class="comment-header">
       {% if comment['author'] is defined %}
@@ -49,6 +56,16 @@
       {% endif %}
       <time class="faint" datetime="{{ comment['created_at'] }}" title="{{ format_time(comment['created_at'], 'absolute') }}">{{ format_time(comment['created_at']) }}</time>
       <span class="badge">{{ comment['status'] }}</span>
+      {% if can_write %}
+        <div class="comment-actions">
+          <button type="button" class="comment-action" data-comment-reply data-reply-id="{{ comment['id'] }}" data-reply-author="{{ author_name }}" aria-pressed="false" aria-label="{{ t('comments.reply_to_comment') }} {{ author_name }}" title="{{ t('comments.reply') }}">{{ icon('reply', 12) }}<span>{{ t('comments.reply') }}</span></button>
+          <button type="button" class="comment-action" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ icon('check', 12) }}<span>{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</span></button>
+          {% if can_moderate or comment['author_id'] == current_user()['id'] %}
+            <button type="button" class="comment-action" data-comment-edit-toggle aria-expanded="false">{{ icon('edit', 12) }}<span>{{ t('comments.edit') }}</span></button>
+            <button type="button" class="comment-action" data-comment-delete>{{ icon('trash', 12) }}<span>{{ t('comments.delete') }}</span></button>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
     <p class="comment-body" data-comment-body>{{ comment['body'] }}</p>
     {% if comment['attachments'] %}
@@ -64,29 +81,16 @@
         {% endfor %}
       </div>
     {% endif %}
-    {% if can_write %}
-      <div class="comment-actions">
-        <button type="button" class="comment-action" data-comment-resolve data-resolved="{{ 'false' if comment['status'] == 'resolved' else 'true' }}">{{ icon('check', 12) }}<span>{{ t('comments.reopen') if comment['status'] == 'resolved' else t('comments.resolve') }}</span></button>
-        {% if can_moderate or comment['author_id'] == current_user()['id'] %}
-          <button type="button" class="comment-action" data-comment-edit-toggle aria-expanded="false">{{ icon('edit', 12) }}<span>{{ t('comments.edit') }}</span></button>
-          <button type="button" class="comment-action" data-comment-delete>{{ icon('trash', 12) }}<span>{{ t('comments.delete') }}</span></button>
-        {% endif %}
-      </div>
-      {% if can_moderate or comment['author_id'] == current_user()['id'] %}
-        <form class="form comment-edit-form" data-comment-edit-form hidden>
-          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-          <label class="sr-only" for="comment-edit-{{ comment['id'] }}">{{ t('comments.edit') }}</label>
-          <textarea id="comment-edit-{{ comment['id'] }}" name="body" required maxlength="4000">{{ comment['body'] }}</textarea>
-          <div class="row">
-            <button class="button button-primary button-sm" type="submit">{{ t('comments.save') }}</button>
-            <button class="button button-sm" type="button" data-comment-edit-cancel>{{ t('common.cancel') }}</button>
-          </div>
-        </form>
-      {% endif %}
-      <details class="comment-reply-box">
-        <summary>{{ icon('reply', 12) }}<span>{{ t('comments.reply') }}</span></summary>
-        {{ composer('comment-reply-' ~ comment['id'], comment['id'], True) }}
-      </details>
+    {% if can_write and (can_moderate or comment['author_id'] == current_user()['id']) %}
+      <form class="form comment-edit-form" data-comment-edit-form hidden>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="sr-only" for="comment-edit-{{ comment['id'] }}">{{ t('comments.edit') }}</label>
+        <textarea id="comment-edit-{{ comment['id'] }}" name="body" required maxlength="4000">{{ comment['body'] }}</textarea>
+        <div class="row">
+          <button class="button button-primary button-sm" type="submit">{{ t('comments.save') }}</button>
+          <button class="button button-sm" type="button" data-comment-edit-cancel>{{ t('common.cancel') }}</button>
+        </div>
+      </form>
     {% endif %}
     {% for child in comments if child['parent_id'] == comment['id'] %}
       {{ render_comment(child) }}

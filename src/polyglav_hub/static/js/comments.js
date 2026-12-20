@@ -61,6 +61,41 @@ function syncComposer(form) {
   resize(textarea);
 }
 
+function selectReply(panel, reply) {
+  const form = panel.querySelector("[data-comment-form]");
+  const replyId = form?.querySelector("[data-comment-reply-id]");
+  const target = form?.querySelector("[data-comment-reply-target]");
+  const label = form?.querySelector("[data-comment-reply-label]");
+  const textarea = form?.querySelector("[data-comment-input]");
+  if (!form || !replyId || !target || !label || !textarea) return;
+  const id = reply?.dataset.replyId || "";
+  const author = reply?.dataset.replyAuthor || "";
+  replyId.value = id;
+  target.hidden = !id;
+  label.textContent = id
+    ? t("comments.replying_to", "Replying to {name}", { name: author })
+    : "";
+  for (const button of panel.querySelectorAll("[data-comment-reply]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.replyId === id));
+  }
+  if (id) {
+    const mention = author ? `@${author} ` : "";
+    if (mention && !textarea.value.trim()) {
+      textarea.value = mention;
+    } else if (mention && !textarea.value.includes(mention.trim())) {
+      textarea.value = `${mention}${textarea.value}`;
+    }
+    syncComposer(form);
+    const caret = textarea.value.length;
+    textarea.setSelectionRange(caret, caret);
+  }
+  textarea.focus();
+  form.scrollIntoView({
+    block: "nearest",
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
+
 async function uploadAttachments(panel, form, csrf) {
   const ids = [];
   for (const file of filesFor(form)) {
@@ -132,6 +167,16 @@ document.addEventListener("click", async (event) => {
   }
 });
 
+document.addEventListener("click", (event) => {
+  const reply = event.target.closest("[data-comment-reply]");
+  const cancel = event.target.closest("[data-comment-reply-cancel]");
+  if (!reply && !cancel) return;
+  const panel = event.target.closest("[data-comments-panel]");
+  if (!panel) return;
+  event.preventDefault();
+  selectReply(panel, cancel ? null : reply);
+});
+
 document.addEventListener("change", (event) => {
   const input = event.target.closest?.("[data-comment-file]");
   if (!input) return;
@@ -165,15 +210,16 @@ document.addEventListener("submit", async (event) => {
       return;
     }
     const attachmentIds = await uploadAttachments(panel, form, csrf);
+    const parentId = form.querySelector("[data-comment-reply-id]")?.value || "";
     const body = {
       target_type: panel.dataset.targetType,
       target_id: panel.dataset.targetId,
       body: form.querySelector("[data-comment-input]").value,
       attachment_ids: attachmentIds,
     };
-    if (form.dataset.parentId) body.parent_id = form.dataset.parentId;
+    if (parentId) body.parent_id = parentId;
     await request(panel, "POST", "/comments", body, csrf);
-    status(panel, t(form.dataset.parentId ? "comments.reply_added" : "comments.added"));
+    status(panel, t(parentId ? "comments.reply_added" : "comments.added"));
     window.location.reload();
   } catch (error) {
     status(panel, error.message);

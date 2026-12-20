@@ -262,6 +262,8 @@
   "app_settings.uninstall": "Uninstall app",
   "comments.reply": "Reply",
   "comments.reply_to_comment": "Reply to comment",
+  "comments.replying_to": "Replying to {name}",
+  "comments.cancel_reply": "Cancel reply",
   "comments.edit": "Edit",
   "comments.save": "Save",
   "comments.detach_attachment": "Remove attachment",

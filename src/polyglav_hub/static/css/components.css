@@ -670,13 +670,11 @@ textarea:focus {
 .comment-header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
 .comment-avatar { width: 1.75rem; height: 1.75rem; font-size: var(--text-xs); }
 .comment-author { font-weight: 600; }
-.comment-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.comment-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-left: auto; }
 .comment-action { display: inline-flex; align-items: center; gap: .25rem; border: 0; background: none; color: var(--muted); padding: .25rem .4rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: var(--text-sm); }
-.comment-action:hover, .comment-action:focus-visible { background: var(--surface-2); color: var(--text); }
-.comment-reply-box { margin-top: var(--space-1); }
-.comment-reply-box > summary { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; color: var(--muted); font-size: var(--text-sm); list-style: none; }
-.comment-reply-box > summary::-webkit-details-marker { display: none; }
-.comment-reply-box[open] > summary { margin-bottom: var(--space-2); }
+.comment-action:hover, .comment-action:focus-visible, .comment-action[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
+.comment-reply-target { display: flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--text-xs); }
+.comment-reply-target[hidden] { display: none; }
 .comment-composer-rich { display: grid; gap: var(--space-1); }
 .comment-composer-main { display: grid; gap: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-2); }
 .comment-composer-main textarea { width: 100%; border: 0; background: transparent; resize: none; min-height: 1.5rem; max-height: 10rem; font: inherit; color: inherit; outline: none; }
@@ -1014,6 +1012,7 @@ textarea:focus {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+  margin-left: auto;
 }
 
 .comment-action {
@@ -1031,7 +1030,8 @@ textarea:focus {
 }
 
 .comment-action:hover,
-.comment-action:focus-visible {
+.comment-action:focus-visible,
+.comment-action[aria-pressed="true"] {
   background: var(--surface-2);
   color: var(--text);
 }
@@ -1041,26 +1041,16 @@ textarea:focus {
   margin-left: var(--space-5);
 }
 
-.comment-reply-box {
-  margin-top: var(--space-1);
-}
-
-.comment-reply-box > summary {
-  display: inline-flex;
+.comment-reply-target {
+  display: flex;
   align-items: center;
-  gap: 0.25rem;
-  cursor: pointer;
+  gap: var(--space-1);
   color: var(--muted);
-  font-size: var(--text-sm);
-  list-style: none;
+  font-size: var(--text-xs);
 }
 
-.comment-reply-box > summary::-webkit-details-marker {
+.comment-reply-target[hidden] {
   display: none;
-}
-
-.comment-reply-box[open] > summary {
-  margin-bottom: var(--space-2);
 }
 
 .comment-composer {

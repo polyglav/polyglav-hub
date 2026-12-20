@@ -55,7 +55,18 @@ def test_comments_panel_renders_reply_edit_moderation_and_attachment_controls() 
     assert "data-comment-send" in html and "disabled" in html
     assert "data-comment-edit-toggle" in html
     assert "data-comment-edit-form hidden" in html
-    assert "data-comment-reply-box" not in html and "comment-reply-box" in html
+    assert "comment-reply-box" not in html
+    assert html.count("data-comment-form") == 1
+    assert "data-comment-reply-id" in html
+    assert "data-comment-reply-target" in html
+    assert 'data-reply-id="c1"' in html
+    assert 'data-reply-author="Owner &lt;x&gt;"' in html
+    reply_at = html.index("data-comment-reply")
+    resolve_at = html.index("data-comment-resolve")
+    edit_at = html.index("data-comment-edit-toggle")
+    delete_at = html.index("data-comment-delete")
+    assert reply_at < resolve_at < edit_at < delete_at
+    assert 'name="parent_id"' in html
     assert "data-comment-detach" in html
     assert "data-mention-value=\"@member@example.com\"" in html
     assert "Member &lt;script&gt;" in html
@@ -64,7 +75,10 @@ def test_comments_panel_renders_reply_edit_moderation_and_attachment_controls() 
     js = (ROOT / "static" / "js" / "comments.js").read_text(encoding="utf-8")
     for marker in (
         "data-comment-edit-form",
-        "parentId",
+        "data-comment-reply",
+        "data-comment-reply-id",
+        "data-comment-reply-cancel",
+        "selectReply",
         "PATCH",
         "attachments/",
         "data-comments-status",
