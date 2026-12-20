@@ -230,17 +230,23 @@
             </table>
           </div>
         {% elif active_view['type'] == 'board' %}
-          <div class="db-board">
+          <div class="db-board" data-board data-group-field="{{ active_view['config'].get('group_by', '') }}">
+            {% set board_group_values = board['groups']|map(attribute='value')|list %}
             {% for group in board['groups'] %}
-              <section class="db-board-column" aria-label="{{ group['value'] or t('databases.unassigned') }}">
+              <section class="db-board-column" aria-label="{{ group['value'] or t('databases.unassigned') }}" data-board-column data-group-value="{{ group['value'] }}">
                 <h3>{{ group['value'] or t('databases.unassigned') }} ({{ group['records']|length }})</h3>
                 <div class="stack">
                   {% for record in group['records'] %}
                     {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
-                    <a class="db-board-card" href="{{ record_href }}" data-record-link>
-                      <strong>{{ record['title'] }}</strong>
+                    <article class="db-board-card" draggable="true" data-board-card data-record-id="{{ record['id'] }}">
+                      <a href="{{ record_href }}" data-record-link><strong>{{ record['title'] }}</strong></a>
                       {% for attr in view_fields[:2] %}<span class="muted">{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</span>{% endfor %}
-                    </a>
+                      <label class="sr-only" for="board-move-{{ record['id'] }}">{{ t('databases.move_to_group') }} {{ record['title'] }}</label>
+                      <select class="db-board-move" id="board-move-{{ record['id'] }}" data-board-move data-record-id="{{ record['id'] }}" aria-label="{{ t('databases.move_to_group') }} {{ record['title'] }}">
+                        {% for value in board_group_values %}<option value="{{ value }}"{% if (record['values'].get(active_view['config'].get('group_by')) or '') == value %} selected{% endif %}>{{ value or t('databases.unassigned') }}</option>{% endfor %}
+                        {% if '' not in board_group_values %}<option value="">{{ t('databases.unassigned') }}</option>{% endif %}
+                      </select>
+                    </article>
                   {% endfor %}
                 </div>
               </section>

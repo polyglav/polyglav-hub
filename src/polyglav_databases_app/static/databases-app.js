@@ -769,9 +769,91 @@ function initFieldManager(root) {
   }
 }
 
+function initBoardMovement(root) {
+  if (!root) return;
+  const board = root.querySelector("[data-board]");
+  if (!board) return;
+  const appId = root.dataset.appId;
+  const csrf = root.dataset.csrf || "";
+  const groupField = board.dataset.groupField || "";
+  if (!groupField) return;
+  let dragCard = null;
+  let dragOrigin = null;
+
+  const moveRecord = async (recordId, value) => {
+    await dbRequest(
+      appId,
+      `/records/${recordId}`,
+      "PATCH",
+      { values: { [groupField]: value || null } },
+      csrf,
+    );
+    window.location.reload();
+  };
+  const clearTargets = () => {
+    for (const column of board.querySelectorAll("[data-board-column]")) column.classList.remove("is-drop-target");
+  };
+
+  board.addEventListener("dragstart", (event) => {
+    const card = event.target.closest("[data-board-card]");
+    if (!card) return;
+    dragCard = card;
+    dragOrigin = card.parentElement;
+    card.classList.add("is-dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer?.setData("text/plain", card.dataset.recordId || "");
+  });
+  board.addEventListener("dragover", (event) => {
+    if (!dragCard) return;
+    const column = event.target.closest("[data-board-column]");
+    if (!column) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    clearTargets();
+    column.classList.add("is-drop-target");
+  });
+  board.addEventListener("drop", async (event) => {
+    if (!dragCard) return;
+    const column = event.target.closest("[data-board-column]");
+    if (!column) return;
+    event.preventDefault();
+    clearTargets();
+    dragCard.classList.remove("is-dragging");
+    const card = dragCard;
+    const origin = dragOrigin;
+    const value = column.dataset.groupValue || "";
+    dragCard = null;
+    dragOrigin = null;
+    if (origin === column.querySelector(".stack")) return;
+    column.querySelector(".stack")?.append(card);
+    try {
+      await moveRecord(card.dataset.recordId, value);
+    } catch (error) {
+      origin?.append(card);
+      showToast(error.message);
+    }
+  });
+  board.addEventListener("dragend", () => {
+    if (dragCard) dragCard.classList.remove("is-dragging");
+    dragCard = null;
+    dragOrigin = null;
+    clearTargets();
+  });
+  board.addEventListener("change", async (event) => {
+    const select = event.target.closest("[data-board-move]");
+    if (!select) return;
+    try {
+      await moveRecord(select.dataset.recordId, select.value);
+    } catch (error) {
+      showToast(error.message);
+    }
+  });
+}
+
 const appRoot = document.querySelector("[data-db-app]");
 initDatabaseHeader(appRoot);
 initViewControls(appRoot);
 initDatabaseQuickForms(appRoot);
 initFieldManager(appRoot);
+initBoardMovement(appRoot);
 initRecordEditors();

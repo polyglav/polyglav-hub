@@ -57,9 +57,15 @@
 .db-value-list { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
 .db-unavailable { opacity: .75; font-style: italic; }
 .db-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: var(--space-3); align-items: start; overflow-x: auto; padding-bottom: var(--space-2); }
-.db-board-column { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.db-board-column { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-2); padding: var(--space-3); display: grid; gap: var(--space-2); align-content: start; }
+.db-board-column.is-drop-target { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .db-board-column h3 { margin: 0; font-size: var(--text-sm); }
 .db-board-card, .db-gallery-card, .db-record-row { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.db-board-card { cursor: grab; }
+.db-board-card:active { cursor: grabbing; }
+.db-board-card.is-dragging { opacity: .55; }
+.db-board-card a { color: inherit; text-decoration: none; }
+.db-board-move { min-height: 28px; padding: 0 var(--space-1); font-size: var(--text-xs); color: var(--muted); }
 .db-board-card:hover, .db-gallery-card:hover, .db-record-row:hover { background: var(--surface-2); }
 .db-calendar-wrap { display: grid; gap: var(--space-2); }
 .db-calendar-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
