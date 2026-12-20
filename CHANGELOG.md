@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Fixed database title layout stability.
 - Changed revision version labels and version pages.
 - Changed calendar view date focus.
 - Fixed database field manager visibility and alignment.
