@@ -153,35 +153,72 @@
         {% elif active_view['type'] == 'table' %}
           <div class="db-table-wrap">
             <table class="db-table">
-              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-add-column-cell">{% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-add-column') %}
-                <form class="db-quick-form" data-column-quick-form novalidate>
-                  <label for="quick-column-name">{{ t('databases.field_name') }}</label>
-                  <input class="input" id="quick-column-name" name="name" type="text" required maxlength="80">
-                  <label for="quick-column-type">{{ t('databases.field_type') }}</label>
-                  <select class="input" id="quick-column-type" name="type" data-column-quick-type>
-                    {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
-                  </select>
-                  <div class="field" data-column-config="select multi_select" hidden>
-                    <label for="quick-column-options">{{ t('databases.field_options') }}</label>
-                    <textarea class="input" id="quick-column-options" name="options" rows="3" placeholder="{{ t('databases.options_hint') }}"></textarea>
-                  </div>
-                  <div class="field" data-column-config="relation" hidden>
-                    <label for="quick-column-relation">{{ t('databases.relation_target') }}</label>
-                    <select class="input" id="quick-column-relation" name="database_id">
-                      {% for item in relation_databases %}<option value="{{ item['id'] }}">{{ item['title'] }}</option>{% endfor %}
-                    </select>
-                  </div>
-                  <label class="row" data-column-config="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
-                  <p class="db-quick-form-error" data-quick-form-error role="alert" hidden></p>
-                  <button class="button button-primary button-sm" type="submit">{{ t('databases.add_field') }}</button>
-                </form>
-              {% endcall %}</th>{% endif %}</tr></thead>
+              <thead><tr><th scope="col" data-field-key="title">Title</th>{% for attr in view_fields %}<th scope="col" data-field-key="{{ attr['key'] }}">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-table-actions-cell">
+                <div class="db-table-actions">
+                  {% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-add-column') %}
+                    <form class="db-quick-form" data-column-quick-form novalidate>
+                      <label for="quick-column-name">{{ t('databases.field_name') }}</label>
+                      <input class="input" id="quick-column-name" name="name" type="text" required maxlength="80">
+                      <label for="quick-column-type">{{ t('databases.field_type') }}</label>
+                      <select class="input" id="quick-column-type" name="type" data-column-quick-type>
+                        {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                      </select>
+                      <div class="field" data-column-config="select multi_select" hidden>
+                        <label for="quick-column-options">{{ t('databases.field_options') }}</label>
+                        <textarea class="input" id="quick-column-options" name="options" rows="3" placeholder="{{ t('databases.options_hint') }}"></textarea>
+                      </div>
+                      <div class="field" data-column-config="relation" hidden>
+                        <label for="quick-column-relation">{{ t('databases.relation_target') }}</label>
+                        <select class="input" id="quick-column-relation" name="database_id">
+                          {% for item in relation_databases %}<option value="{{ item['id'] }}">{{ item['title'] }}</option>{% endfor %}
+                        </select>
+                      </div>
+                      <label class="row" data-column-config="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
+                      <p class="db-quick-form-error" data-quick-form-error role="alert" hidden></p>
+                      <button class="button button-primary button-sm" type="submit">{{ t('databases.add_field') }}</button>
+                    </form>
+                  {% endcall %}
+                  {% call popover(t('databases.manage_fields'), icon_name='ellipsis', trigger_class='icon-button', menu_class='db-field-manager', details_class='db-field-manager-popover') %}
+                    <p class="menu-label">{{ t('databases.fields') }}</p>
+                    <p class="db-quick-form-error" data-field-manager-error role="alert" hidden></p>
+                    <ul class="db-field-list" data-field-list>
+                      {% for attr in field_manager_fields %}
+                        <li class="db-field-row" data-field-key="{{ attr['key'] }}" data-attribute-id="{{ attr['id'] }}" data-field-name="{{ attr['name'] }}" data-field-type="{{ attr['type'] }}" data-field-config="{{ attr['config']|tojson|forceescape }}" data-field-visible="{{ '1' if attr['visible'] else '0' }}">
+                          <button type="button" class="db-field-drag" data-field-drag draggable="true" aria-label="{{ t('databases.drag_field') }} {{ attr['name'] }}" title="{{ t('databases.drag_field') }}">{{ icon('grip', 14) }}</button>
+                          <span class="db-field-name">{{ attr['name'] }}</span>
+                          <span class="badge">{{ t('databases.type_' ~ attr['type']) }}</span>
+                          <button type="button" class="icon-button db-field-visibility" data-field-visibility aria-pressed="{{ 'true' if attr['visible'] else 'false' }}" aria-label="{{ (t('databases.hide_field') if attr['visible'] else t('databases.show_field')) ~ ' ' ~ attr['name'] }}" title="{{ t('databases.hide_field') if attr['visible'] else t('databases.show_field') }}"><span data-eye-on{% if not attr['visible'] %} hidden{% endif %}>{{ icon('eye', 14) }}</span><span data-eye-off{% if attr['visible'] %} hidden{% endif %}>{{ icon('eye-off', 14) }}</span></button>
+                          <button type="button" class="icon-button db-field-edit" data-field-edit aria-label="{{ t('databases.edit_field') }} {{ attr['name'] }}" title="{{ t('databases.edit_field') }}">{{ icon('edit', 14) }}</button>
+                        </li>
+                      {% else %}
+                        <li class="muted">{{ t('databases.no_fields') }}</li>
+                      {% endfor %}
+                    </ul>
+                    <form class="form db-field-edit-form" data-field-edit-form hidden>
+                      <input type="hidden" name="attribute_id" data-field-edit-id>
+                      <div class="field"><label for="field-manager-name">{{ t('databases.field_name') }}</label><input class="input" id="field-manager-name" name="name" type="text" required maxlength="80"></div>
+                      <div class="field"><label for="field-manager-type">{{ t('databases.field_type') }}</label>
+                        <select class="input" id="field-manager-type" name="type" data-attribute-type>
+                          {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                        </select>
+                      </div>
+                      <div class="field" data-config-for="select multi_select" hidden><label for="field-manager-options">{{ t('databases.field_options') }}</label><textarea class="input" id="field-manager-options" name="options" rows="2"></textarea></div>
+                      <div class="field" data-config-for="relation" hidden><label for="field-manager-relation">{{ t('databases.relation_target') }}</label>
+                        <select class="input" id="field-manager-relation" name="database_id">{% for item in relation_databases %}<option value="{{ item['id'] }}">{{ item['title'] }}</option>{% endfor %}</select>
+                      </div>
+                      <label class="row" data-config-for="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
+                      <div class="row"><button class="button button-primary button-sm" type="submit">{{ t('databases.save') }}</button><button class="button button-sm" type="button" data-field-edit-cancel>{{ t('common.cancel') }}</button></div>
+                    </form>
+                  {% endcall %}
+                </div>
+              </th>{% endif %}</tr></thead>
               <tbody>
                 {% for record in records %}
                   {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
                   <tr data-record-row="{{ record['id'] }}"{% if selected_record and selected_record['id'] == record['id'] %} class="is-selected"{% endif %}>
-                    <td class="db-title-cell"><a href="{{ record_href }}" data-record-link>{{ record['title'] }}</a></td>
-                    {% for attr in view_fields %}<td>{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</td>{% endfor %}
+                    <td class="db-title-cell" data-field-key="title"><a href="{{ record_href }}" data-record-link>{{ record['title'] }}</a></td>
+                    {% for attr in view_fields %}<td data-field-key="{{ attr['key'] }}">{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</td>{% endfor %}
+                    {% if can_write %}<td class="db-table-actions-cell"></td>{% endif %}
                   </tr>
                 {% endfor %}
               </tbody>

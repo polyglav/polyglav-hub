@@ -108,6 +108,9 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "Bread" in table_html and "Soup" in table_html
     assert "db-table" in table_html and "db-add-column" in table_html
     assert "data-column-quick-type" in table_html and "data-column-config" in table_html
+    assert "db-field-manager-popover" in table_html
+    assert "data-field-list" in table_html and "data-field-visibility" in table_html
+    assert "data-field-edit-form" in table_html and "data-field-drag" in table_html
     views = client.get(base + "/views").get_json()["data"]["views"]
     default_view = views[0]
     title_only = client.post(
@@ -118,9 +121,10 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert title_only.status_code == 201
     title_only_id = title_only.get_json()["data"]["view"]["id"]
     title_only_html = client.get(f"{database_url}?view={title_only_id}").get_data(as_text=True)
-    assert '<th scope="col">Title</th>' in title_only_html
-    assert '<th scope="col">Status</th>' not in title_only_html
-    assert '<th scope="col">Score</th>' not in title_only_html
+    assert '<th scope="col" data-field-key="title">Title</th>' in title_only_html
+    assert 'data-field-key="status">Status</th>' not in title_only_html
+    assert 'data-field-key="score">Score</th>' not in title_only_html
+    assert 'data-field-visible="0"' in title_only_html
     board = client.post(
         base + "/views",
         json={"name": "By status", "type": "board", "config": {"group_by": "status"}},
@@ -187,8 +191,11 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-view-add-form" in designer_html
     assert "databases-designer.js" in designer_html
     script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js").read_text()
-    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete", "group_field_required", "date_field_required"):
+    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "initFieldManager", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete", "group_field_required", "date_field_required", "data-field-visibility", "data-field-edit-form"):
         assert marker in script
+    fields_script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-fields.js").read_text()
+    for marker in ("attributePayload", "bindAttributeForm", "populateAttributeForm"):
+        assert marker in fields_script
     designer_script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-designer.js").read_text()
     for marker in ("data-attribute-add-form", "data-view-add-form", "data-attribute-delete", "data-view-delete", "viewPayload"):
         assert marker in designer_script

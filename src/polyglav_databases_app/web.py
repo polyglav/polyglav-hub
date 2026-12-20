@@ -98,6 +98,22 @@ def _view_fields(
     return attributes
 
 
+def _field_manager_fields(
+    attributes: list[dict[str, Any]], config: dict[str, Any]
+) -> list[dict[str, Any]]:
+    attr_by_key = {str(attr["key"]): attr for attr in attributes}
+    order = [str(key) for key in config.get("field_order") or []]
+    ordered = [attr_by_key[key] for key in order if key in attr_by_key]
+    seen = {str(attr["key"]) for attr in ordered}
+    ordered += [attr for attr in attributes if str(attr["key"]) not in seen]
+    configured = bool(config.get("fields"))
+    visible = set(str(key) for key in config.get("fields") or []) if configured else set(attr_by_key)
+    return [
+        {**attr, "visible": str(attr["key"]) in visible}
+        for attr in ordered
+    ]
+
+
 def _calendar_context(records: list[dict[str, Any]], date_field: str):
     today = dt.date.today()
     month_raw = str(request.args.get("month") or today.strftime("%Y-%m"))
@@ -341,6 +357,7 @@ def database_view(slug: str, database_id: str):
         "membership": membership,
         "database": database,
         "attributes": attributes,
+        "field_manager_fields": _field_manager_fields(attributes, config),
         "views": views,
         "active_view": active_view,
         "view_fields": view_fields,

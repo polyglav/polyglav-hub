@@ -1,5 +1,6 @@
 import { loadMessages, t } from "/static/js/i18n.js";
 import { initInlineTitle } from "/static/js/inline-title.js";
+import { attributePayload, bindAttributeForm, populateAttributeForm } from "./databases-fields.js";
 
 await loadMessages("en");
 
@@ -349,7 +350,7 @@ function initDatabaseHeader(root) {
 
 function initQuickPopoverPositioning(root) {
   if (!root) return;
-  const popovers = root.querySelectorAll(".db-add-column, .db-view-add");
+  const popovers = root.querySelectorAll(".db-add-column, .db-view-add, .db-field-manager-popover");
   const position = (details) => {
     if (!details.open) return;
     const summary = details.querySelector(":scope > summary");
@@ -513,8 +514,242 @@ function initDatabaseQuickForms(root) {
   });
 }
 
+function initFieldManager(root) {
+  if (!root) return;
+  const details = root.querySelector(".db-field-manager-popover");
+  const list = details?.querySelector("[data-field-list]");
+  if (!details || !list) return;
+  const form = details.querySelector("[data-field-edit-form]");
+  const errorNode = details.querySelector("[data-field-manager-error]");
+  const appId = root.dataset.appId;
+  const databaseId = root.dataset.databaseId;
+  const viewId = root.dataset.viewId;
+  const csrf = root.dataset.csrf || "";
+  let dragRow = null;
+
+  const sayError = (message) => {
+    if (!errorNode) return;
+    errorNode.textContent = message || "";
+    errorNode.hidden = !message;
+  };
+  const rows = () => Array.from(list.querySelectorAll("[data-field-key]"));
+  const rowKeys = () => rows().map((row) => row.dataset.fieldKey);
+  const visibleKeys = () => rows()
+    .filter((row) => row.dataset.fieldVisible === "1")
+    .map((row) => row.dataset.fieldKey);
+  const syncTableVisibility = () => {
+    const visible = new Set(["title", ...visibleKeys()]);
+    for (const cell of root.querySelectorAll(".db-table thead th[data-field-key], .db-table tbody td[data-field-key]")) {
+      cell.hidden = !visible.has(cell.dataset.fieldKey);
+    }
+  };
+  const syncTableOrder = () => {
+    const order = ["title", ...rowKeys()];
+    for (const tr of root.querySelectorAll(".db-table tr")) {
+      const byKey = new Map();
+      for (const cell of tr.querySelectorAll(":scope > [data-field-key]")) byKey.set(cell.dataset.fieldKey, cell);
+      const actions = tr.querySelector(":scope > .db-table-actions-cell");
+      for (const key of order) {
+        const cell = byKey.get(key);
+        if (cell) tr.insertBefore(cell, actions || null);
+      }
+    }
+  };
+  const saveViewFields = () => dbRequest(
+    appId,
+    `/databases/${databaseId}/views/${viewId}`,
+    "PATCH",
+    { config: { fields: ["title", ...visibleKeys()], field_order: rowKeys() } },
+    csrf,
+  );
+  const rollbackOrder = (previousOrder) => {
+    const byKey = new Map(rows().map((row) => [row.dataset.fieldKey, row]));
+    for (const key of previousOrder) {
+      const row = byKey.get(key);
+      if (row) list.append(row);
+    }
+  };
+  const clearDropState = () => {
+    for (const row of rows()) row.classList.remove("is-dragging", "is-drop-before", "is-drop-after");
+  };
+
+  details.addEventListener("toggle", () => {
+    if (!details.open && form) form.hidden = true;
+    sayError("");
+  });
+
+  list.addEventListener("click", (event) => {
+    const visibility = event.target.closest("[data-field-visibility]");
+    if (!visibility) return;
+    const row = visibility.closest("[data-field-key]");
+    if (!row) return;
+    const key = row.dataset.fieldKey;
+    const makeVisible = visibility.getAttribute("aria-pressed") !== "true";
+    const nextVisible = rows()
+      .filter((item) => (item.dataset.fieldKey === key ? makeVisible : item.dataset.fieldVisible === "1"))
+      .map((item) => item.dataset.fieldKey);
+    const previousVisible = row.dataset.fieldVisible;
+    const applyVisibility = (visible) => {
+      row.dataset.fieldVisible = visible ? "1" : "0";
+      visibility.setAttribute("aria-pressed", String(visible));
+      visibility.setAttribute("aria-label", `${t(visible ? "databases.hide_field" : "databases.show_field")} ${row.dataset.fieldName || ""}`.trim());
+      visibility.title = t(visible ? "databases.hide_field" : "databases.show_field");
+      for (const node of visibility.querySelectorAll("[data-eye-on]")) node.hidden = !visible;
+      for (const node of visibility.querySelectorAll("[data-eye-off]")) node.hidden = visible;
+      syncTableVisibility();
+    };
+    applyVisibility(makeVisible);
+    dbRequest(
+      appId,
+      `/databases/${databaseId}/views/${viewId}`,
+      "PATCH",
+      { config: { fields: ["title", ...nextVisible], field_order: rowKeys() } },
+      csrf,
+    ).then(() => sayError("")).catch((error) => {
+      applyVisibility(previousVisible === "1");
+      sayError(error.message);
+    });
+  });
+
+  list.addEventListener("dragstart", (event) => {
+    const handle = event.target.closest("[data-field-drag]");
+    if (!handle) return;
+    const row = handle.closest("[data-field-key]");
+    if (!row) return;
+    dragRow = row;
+    row.classList.add("is-dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer?.setData("text/plain", row.dataset.fieldKey);
+  });
+  list.addEventListener("dragover", (event) => {
+    if (!dragRow) return;
+    const target = event.target.closest("[data-field-key]");
+    if (!target || target === dragRow) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    for (const row of rows()) row.classList.remove("is-drop-before", "is-drop-after");
+    const rect = target.getBoundingClientRect();
+    target.classList.add(event.clientY > rect.top + rect.height / 2 ? "is-drop-after" : "is-drop-before");
+  });
+  list.addEventListener("drop", async (event) => {
+    if (!dragRow) return;
+    const target = event.target.closest("[data-field-key]");
+    if (!target || target === dragRow) return;
+    event.preventDefault();
+    const previousOrder = rowKeys();
+    const rect = target.getBoundingClientRect();
+    list.insertBefore(dragRow, event.clientY > rect.top + rect.height / 2 ? target.nextSibling : target);
+    clearDropState();
+    dragRow = null;
+    syncTableOrder();
+    try {
+      await saveViewFields();
+      sayError("");
+    } catch (error) {
+      rollbackOrder(previousOrder);
+      syncTableOrder();
+      sayError(error.message);
+    }
+  });
+  list.addEventListener("dragend", () => {
+    dragRow = null;
+    clearDropState();
+  });
+  list.addEventListener("keydown", async (event) => {
+    if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const handle = event.target.closest("[data-field-drag]");
+    if (!handle) return;
+    const row = handle.closest("[data-field-key]");
+    const sibling = event.key === "ArrowUp" ? row?.previousElementSibling : row?.nextElementSibling;
+    if (!row || !sibling) return;
+    event.preventDefault();
+    const previousOrder = rowKeys();
+    list.insertBefore(row, event.key === "ArrowUp" ? sibling : sibling.nextSibling);
+    syncTableOrder();
+    try {
+      await saveViewFields();
+      sayError("");
+    } catch (error) {
+      rollbackOrder(previousOrder);
+      syncTableOrder();
+      sayError(error.message);
+    }
+  });
+
+  if (form) {
+    bindAttributeForm(form);
+    list.addEventListener("click", (event) => {
+      const edit = event.target.closest("[data-field-edit]");
+      if (!edit) return;
+      const row = edit.closest("[data-field-key]");
+      if (!row) return;
+      let config = {};
+      try {
+        config = JSON.parse(row.dataset.fieldConfig || "{}");
+      } catch (error) {
+        config = {};
+      }
+      populateAttributeForm(form, {
+        name: row.dataset.fieldName || "",
+        type: row.dataset.fieldType || "text",
+        config,
+      });
+      const idInput = form.querySelector("[data-field-edit-id]");
+      if (idInput) idInput.value = row.dataset.attributeId || "";
+      form.hidden = false;
+      sayError("");
+      form.querySelector('input[name="name"]')?.focus();
+    });
+    form.addEventListener("click", (event) => {
+      if (!event.target.closest("[data-field-edit-cancel]")) return;
+      form.hidden = true;
+      sayError("");
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const id = form.querySelector("[data-field-edit-id]")?.value || "";
+      const payload = attributePayload(form);
+      if (!payload.name) {
+        sayError(t("databases.field_name_required"));
+        form.querySelector('input[name="name"]')?.focus();
+        return;
+      }
+      const row = list.querySelector(`[data-attribute-id="${id}"]`);
+      if (!row) return;
+      const oldType = row.dataset.fieldType;
+      try {
+        const result = await dbRequest(
+          appId,
+          `/databases/${databaseId}/attributes/${id}`,
+          "PATCH",
+          payload,
+          csrf,
+        );
+        const attribute = result.data.attribute || {};
+        const nextName = attribute.name || payload.name;
+        const nextType = attribute.type || payload.type;
+        row.dataset.fieldName = nextName;
+        row.dataset.fieldType = nextType;
+        row.dataset.fieldConfig = JSON.stringify(attribute.config || payload.config || {});
+        const nameNode = row.querySelector(".db-field-name");
+        if (nameNode) nameNode.textContent = nextName;
+        const badge = row.querySelector(".badge");
+        if (badge) badge.textContent = t(`databases.type_${nextType}`);
+        const header = root.querySelector(`.db-table th[data-field-key="${row.dataset.fieldKey}"]`);
+        if (header) header.textContent = nextName;
+        form.hidden = true;
+        sayError("");
+        if (oldType !== nextType) window.location.reload();
+      } catch (error) {
+        sayError(error.message);
+      }
+    });
+  }
+}
+
 const appRoot = document.querySelector("[data-db-app]");
 initDatabaseHeader(appRoot);
 initViewControls(appRoot);
 initDatabaseQuickForms(appRoot);
+initFieldManager(appRoot);
 initRecordEditors();

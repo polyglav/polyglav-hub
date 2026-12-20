@@ -26,10 +26,25 @@
 .db-table th, .db-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
 .db-table th:last-child, .db-table td:last-child { border-right: 0; }
 .db-table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--surface-2); vertical-align: middle; }
-.db-table .db-add-column-cell { width: 44px; min-width: 44px; padding: 0; text-align: center; vertical-align: middle; }
+.db-table .db-table-actions-cell { width: 76px; min-width: 76px; padding: 0 4px; text-align: center; vertical-align: middle; }
+.db-table-actions { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .db-add-column { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
 .db-add-column > summary { width: 28px; height: 28px; padding: 0; color: var(--muted); }
 .db-add-column > summary:hover, .db-add-column > summary:focus-visible { color: var(--text); }
+.db-field-manager { min-width: 20rem; max-height: min(75vh, 34rem); overflow-y: auto; padding: var(--space-2); }
+.db-field-manager .menu-label { padding-left: 0; }
+.db-field-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.db-field-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--surface); }
+.db-field-row:hover { background: var(--surface-2); }
+.db-field-row.is-dragging { opacity: .55; }
+.db-field-row.is-drop-before { box-shadow: 0 -2px 0 0 var(--accent); }
+.db-field-row.is-drop-after { box-shadow: 0 2px 0 0 var(--accent); }
+.db-field-drag { display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--muted); cursor: grab; padding: 0 2px; }
+.db-field-drag:active { cursor: grabbing; }
+.db-field-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.db-field-row .icon-button { width: 26px; height: 26px; }
+.db-field-row [data-eye-on][hidden], .db-field-row [data-eye-off][hidden] { display: none; }
+.db-field-edit-form { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--border); }
 .db-table tr:last-child td { border-bottom: 0; }
 .db-table tr.is-selected, .db-table tr:hover { background: var(--surface-2); }
 .db-table tr.is-selected td, .db-table tr:hover td { background: var(--surface-2); }
