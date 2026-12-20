@@ -277,6 +277,7 @@
   "pages.tree_description": "Nested pages in this app.",
   "pages.new": "New page",
   "pages.title_label": "Page title",
+  "pages.edit_title": "Edit page title",
   "pages.parent": "Parent page",
   "pages.no_parent": "No parent",
   "pages.create": "Create page",

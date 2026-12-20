@@ -1,4 +1,5 @@
 import { formatTime, loadMessages, t } from "/static/js/i18n.js";
+import { initInlineTitle } from "/static/js/inline-title.js";
 
 await loadMessages("en");
 
@@ -47,24 +48,27 @@ function updateTreeTitle(title) {
   document.title = `${title} - ${document.title.split(" - ").slice(-1)[0]}`;
 }
 
-async function saveField(field, value) {
-  if (field === "title" && !value.trim()) {
-    const input = root.querySelector("[data-page-field='title']");
-    if (input) input.value = currentTitle;
-    status(t("pages.title_required"));
-    return;
-  }
+async function saveTitle(value) {
+  status(t("pages.saving"));
+  const updated = await api("PATCH", `/pages/${root.dataset.pageId}`, { title: value });
+  const page = updated.data.page;
+  currentTitle = page.title;
+  updateTreeTitle(page.title);
+  const snapshot = await api("POST", `/pages/${root.dataset.pageId}/snapshot`, {
+    coalesce: true,
+    reason: "autosave",
+  });
+  updateMeta(page, snapshot?.data?.revision);
+  status(t("pages.saved"));
+  return page.title;
+}
+
+function saveField(field, value) {
   status(t("pages.saving"));
   saveChain = saveChain.then(async () => {
     try {
       const updated = await api("PATCH", `/pages/${root.dataset.pageId}`, { [field]: value });
       const page = updated.data.page;
-      if (field === "title") {
-        currentTitle = page.title;
-        const input = root.querySelector("[data-page-field='title']");
-        if (input) input.dataset.previous = page.title;
-        updateTreeTitle(page.title);
-      }
       const snapshot = await api("POST", `/pages/${root.dataset.pageId}/snapshot`, {
         coalesce: true,
         reason: "autosave",
@@ -76,39 +80,6 @@ async function saveField(field, value) {
     }
   });
   return saveChain;
-}
-
-function scheduleSave(input) {
-  const field = input.dataset.pageField;
-  window.clearTimeout(timing.get(field));
-  status(t("pages.unsaved"));
-  timing.set(
-    field,
-    window.setTimeout(() => saveField(field, input.value), 600),
-  );
-}
-
-function bindPageField(input) {
-  const field = input.dataset.pageField;
-  if (field === "icon") {
-    input.addEventListener("change", () => saveField(field, input.value));
-    return;
-  }
-  input.addEventListener("input", () => scheduleSave(input));
-  input.addEventListener("blur", () => {
-    window.clearTimeout(timing.get(field));
-    saveField(field, input.value);
-  });
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      input.blur();
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      input.value = currentTitle;
-      input.blur();
-    }
-  });
 }
 
 let activeCommentButton = null;
@@ -174,12 +145,21 @@ function openBlockComments(blockId, button) {
 }
 
 if (root) {
-  const titleInput = root.querySelector("[data-page-field='title']");
-  if (titleInput) {
-    currentTitle = titleInput.value;
-    titleInput.dataset.previous = currentTitle;
-  }
+  const titleWrapper = root.querySelector(".inline-title");
+  const titleInput = titleWrapper?.querySelector("[data-inline-title-input]");
+  if (titleInput) currentTitle = titleInput.value;
+  initInlineTitle(titleWrapper, {
+    requiredMessage: t("pages.title_required"),
+    onSave: saveTitle,
+    onSaved: (title) => {
+      currentTitle = title;
+      if (titleInput) titleInput.dataset.previous = title;
+      updateTreeTitle(title);
+    },
+    onError: (error) => status(error.message || t("pages.title_required")),
+  });
   for (const input of root.querySelectorAll("[data-page-field]")) {
+    if (input.matches("[data-inline-title-input]")) continue;
     bindPageField(input);
   }
   root.addEventListener("blocks:comment", (event) => {

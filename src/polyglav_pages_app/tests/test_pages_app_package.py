@@ -150,5 +150,7 @@ def test_pages_app_creates_untitled_page_directly_and_opens_editor(
     assert "Untitled" in html
     assert 'class="inline-title-input"' in html
     assert 'data-page-field="title"' in html
+    assert 'data-inline-title-trigger' in html
+    assert 'data-inline-title-input' in html
     assert f'href="/a/pages/pages/{page_id}"' in html
     assert app_row["slug"] == "pages"

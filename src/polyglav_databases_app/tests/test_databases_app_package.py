@@ -109,14 +109,15 @@ def test_databases_app_creates_untitled_database_and_edits_header_inline(
     assert "data-icon-choice" in html
     assert '<select id="database-icon"' not in html
     assert 'data-database-status' in html
-    assert 'data-database-title-trigger' in html
-    assert 'class="inline-title-input db-title-input"' in html
+    assert 'data-inline-title-trigger' in html
+    assert 'data-inline-title-input' in html
+    assert 'class="inline-title-input"' in html
     assert 'data-database-field="title"' in html and " hidden>" in html
     assert '<span class="badge">Database</span>' not in html
     assert app_row["slug"] == "databases"
     script = (
         Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js"
     ).read_text(encoding="utf-8")
-    for marker in ("initDatabaseHeader", "data-database-field", "data-database-title-trigger", "showTitleEditor", "databases.title_required"):
+    for marker in ("initDatabaseHeader", "data-database-field", "initInlineTitle", "databases.title_required"):
         assert marker in script
     assert database_id

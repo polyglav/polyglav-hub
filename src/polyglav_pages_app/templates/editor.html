@@ -3,6 +3,7 @@
 {% from "components/comments_panel.html" import comments_panel %}
 {% from "components/icons.html" import icon %}
 {% from "components/icon_picker.html" import icon_picker %}
+{% from "components/inline_title.html" import inline_title %}
 {% block title %}{{ page['title'] }} - {{ app['name'] }}{% endblock %}
 {% block head %}
   <link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">
@@ -15,8 +16,7 @@
       <header class="kb-page-header">
         <div class="kb-page-heading">
           {{ icon_picker('icon', page['icon'], t('pages.icon'), 'data-page-field', 'page-icon', not can_write) }}
-          <label class="sr-only" for="page-title-inline">{{ t('pages.title_label') }}</label>
-          <input id="page-title-inline" class="inline-title-input" name="title" type="text" maxlength="200" autocomplete="off" value="{{ page['title'] }}" data-page-field="title" data-page-title-input{% if not can_write %} readonly{% endif %}{% if request.args.get('new') %} autofocus{% endif %}>
+          {{ inline_title('page-title-inline', page['title'], t('pages.title_label'), t('pages.edit_title'), 200, can_write, request.args.get('new') is not none, 'data-page-field', 'title', 'autocomplete="off" data-page-title-input') }}
         </div>
         <div class="kb-page-header-actions">
           <span class="kb-page-meta"><span data-page-updated>{{ t('pages.updated') }} <time datetime="{{ page['updated_at'] }}" title="{{ format_time(page['updated_at'], 'absolute') }}">{{ format_time(page['updated_at']) }}</time></span> · <span data-page-version>{{ t('pages.version') }} {{ version }}</span></span>

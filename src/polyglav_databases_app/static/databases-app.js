@@ -1,4 +1,5 @@
 import { loadMessages, t } from "/static/js/i18n.js";
+import { initInlineTitle } from "/static/js/inline-title.js";
 
 await loadMessages("en");
 
@@ -285,10 +286,9 @@ function initRecordEditors() {
 
 function initDatabaseHeader(root) {
   if (!root) return;
-  const titleInput = root.querySelector('[data-database-field="title"]');
-  const titleTrigger = root.querySelector("[data-database-title-trigger]");
+  const titleWrapper = root.querySelector(".inline-title");
   const iconSelect = root.querySelector('[data-database-field="icon"]');
-  if (!titleInput && !iconSelect) return;
+  if (!titleWrapper && !iconSelect) return;
   const appId = root.dataset.appId;
   const databaseId = root.dataset.databaseId;
   const csrf = root.dataset.csrf || "";
@@ -297,108 +297,53 @@ function initDatabaseHeader(root) {
   const say = (message) => {
     if (status) status.textContent = message;
   };
-  if (titleInput) titleInput.dataset.previous = titleInput.value;
-  let saveChain = Promise.resolve();
-
-  function showTitleEditor() {
-    if (!titleInput || !titleTrigger) return;
-    titleTrigger.hidden = true;
-    titleTrigger.setAttribute("aria-expanded", "true");
-    titleInput.hidden = false;
-    titleInput.focus();
-    titleInput.select();
-  }
-
-  function showTitleDisplay(focusTrigger = false) {
-    if (titleInput) titleInput.hidden = true;
-    if (!titleTrigger) return;
-    titleTrigger.textContent = titleInput?.dataset.previous || titleInput?.value || titleTrigger.textContent;
-    titleTrigger.hidden = false;
-    titleTrigger.setAttribute("aria-expanded", "false");
-    if (focusTrigger) titleTrigger.focus();
-  }
 
   async function saveField(field, value) {
     if (field === "title" && !value.trim()) {
-      if (titleInput) titleInput.value = titleInput.dataset.previous || "";
-      say(t("databases.title_required"));
-      return;
+      throw new Error(t("databases.title_required"));
     }
-    if (field === "title" && value === (titleInput?.dataset.previous || "")) return;
     say(t("databases.saving"));
-    saveChain = saveChain.then(async () => {
+    const result = await dbRequest(
+      appId,
+      `/databases/${databaseId}`,
+      "PATCH",
+      { [field]: value },
+      csrf,
+    );
+    const database = result.data.database || {};
+    if (field === "title") {
+      const nextTitle = database.title || value;
+      const link = document.querySelector(
+        `.db-sidebar a[href="/a/${slug}/databases/${databaseId}"] span:last-child`,
+      );
+      if (link) link.textContent = nextTitle;
+      const crumbs = document.querySelector("#breadcrumbs");
+      if (crumbs) {
+        const parts = crumbs.querySelectorAll("span");
+        const last = parts[parts.length - 1];
+        if (last && !last.classList.contains("breadcrumb-sep")) last.textContent = nextTitle;
+      }
+      document.title = `${nextTitle} - ${root.dataset.appName || ""}`;
+      say(t("databases.saved"));
+      return nextTitle;
+    }
+    say(t("databases.saved"));
+    return true;
+  }
+
+  initInlineTitle(titleWrapper, {
+    requiredMessage: t("databases.title_required"),
+    onSave: (value) => saveField("title", value),
+    onError: (error) => say(error.message || t("databases.title_required")),
+  });
+  if (iconSelect) {
+    iconSelect.addEventListener("change", async () => {
       try {
-        const result = await dbRequest(
-          appId,
-          `/databases/${databaseId}`,
-          "PATCH",
-          { [field]: value },
-          csrf,
-        );
-        const database = result.data.database || {};
-        if (field === "title") {
-          const nextTitle = database.title || value;
-          if (titleInput) {
-            titleInput.value = nextTitle;
-            titleInput.dataset.previous = nextTitle;
-          }
-          if (titleTrigger) titleTrigger.textContent = nextTitle;
-          const link = document.querySelector(
-            `.db-sidebar a[href="/a/${slug}/databases/${databaseId}"] span:last-child`,
-          );
-          if (link) link.textContent = nextTitle;
-          const crumbs = document.querySelector("#breadcrumbs");
-          if (crumbs) {
-            const parts = crumbs.querySelectorAll("span");
-            const last = parts[parts.length - 1];
-            if (last && !last.classList.contains("breadcrumb-sep")) last.textContent = nextTitle;
-          }
-          document.title = `${nextTitle} - ${root.dataset.appName || ""}`;
-        }
-        say(t("databases.saved"));
+        await saveField("icon", iconSelect.value);
       } catch (error) {
-        if (field === "title" && titleInput) {
-          titleInput.value = titleInput.dataset.previous || "";
-        }
         say(error.message);
       }
     });
-    return saveChain;
-  }
-
-  if (titleInput) {
-    titleTrigger?.addEventListener("click", showTitleEditor);
-    titleInput.addEventListener("blur", async () => {
-      if (titleInput.hidden) return;
-      const value = titleInput.value.trim();
-      if (!value) {
-        titleInput.value = titleInput.dataset.previous || "";
-        say(t("databases.title_required"));
-        showTitleDisplay();
-        return;
-      }
-      if (value !== (titleInput.dataset.previous || "")) {
-        await saveField("title", value);
-      }
-      showTitleDisplay();
-    });
-    titleInput.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        titleInput.blur();
-      } else if (event.key === "Escape") {
-        event.preventDefault();
-        titleInput.value = titleInput.dataset.previous || "";
-        showTitleDisplay(true);
-      }
-    });
-  }
-  if (iconSelect) {
-    iconSelect.addEventListener("change", () => saveField("icon", iconSelect.value));
-  }
-  if (new URLSearchParams(window.location.search).has("new") && titleInput) {
-    titleInput.focus();
-    titleInput.select();
   }
 }
 

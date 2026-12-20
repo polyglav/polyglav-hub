@@ -49,7 +49,6 @@
 @media (max-width: 760px) {
   .kb-page { padding: var(--space-4); }
   .kb-page-header { align-items: flex-start; }
-  .inline-title-input { font-size: var(--text-xl); min-width: 8rem; }
   .kb-page-meta { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .inline-title-input, .kb-tree a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kb-tree a { transition: none; } }

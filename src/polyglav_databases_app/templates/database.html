@@ -4,6 +4,7 @@
 {% from "components/comments_panel.html" import comments_panel %}
 {% from "components/popover.html" import popover %}
 {% from "components/icon_picker.html" import icon_picker %}
+{% from "components/inline_title.html" import inline_title %}
 {% block title %}{{ database['title'] }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}">{{ t('databases.title') }}</a><span class="breadcrumb-sep">/</span><span>{{ database['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
@@ -20,19 +21,7 @@
     <header class="db-header">
       <div class="db-heading" data-database-header>
         {{ icon_picker('icon', database['icon'], t('databases.icon'), 'data-database-field', 'database-icon', not can_write) }}
-        <div class="db-title-wrap">
-          <h1 class="db-title-heading">
-            {% if can_write %}
-              <button type="button" class="inline-title-trigger" data-database-title-trigger aria-label="{{ t('databases.edit_title') }}" title="{{ t('databases.edit_title') }}" aria-controls="database-title" aria-expanded="{{ 'true' if title_editing else 'false' }}"{% if title_editing %} hidden{% endif %}>{{ database['title'] }}</button>
-            {% else %}
-              {{ database['title'] }}
-            {% endif %}
-          </h1>
-          {% if can_write %}
-            <label class="sr-only" for="database-title">{{ t('databases.name') }}</label>
-            <input id="database-title" class="inline-title-input db-title-input" name="title" type="text" maxlength="120" value="{{ database['title'] }}" data-database-field="title"{% if not title_editing %} hidden{% endif %}>
-          {% endif %}
-        </div>
+        {{ inline_title('database-title', database['title'], t('databases.name'), t('databases.edit_title'), 120, can_write, title_editing, 'data-database-field', 'title') }}
         <span class="muted db-header-status" data-database-status role="status" aria-live="polite"></span>
       </div>
       <div class="db-header-actions">

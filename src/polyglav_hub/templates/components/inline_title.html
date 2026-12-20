@@ -1,0 +1,13 @@
+{% macro inline_title(id, value, label, edit_label, maxlength, can_write=True, editing=False, field_attr='', field_value='', input_extra='') -%}
+<div class="inline-title">
+  {% if can_write %}
+    <h1 class="inline-title-heading">
+      <button type="button" class="inline-title-trigger" data-inline-title-trigger aria-label="{{ edit_label }}" title="{{ edit_label }}" aria-controls="{{ id }}" aria-expanded="{{ 'true' if editing else 'false' }}"{% if field_attr %} {{ field_attr }}="{{ field_value }}"{% endif %}{% if editing %} hidden{% endif %}>{{ value }}</button>
+    </h1>
+    <label class="sr-only" for="{{ id }}">{{ label }}</label>
+    <input id="{{ id }}" class="inline-title-input" name="title" type="text" maxlength="{{ maxlength }}" value="{{ value }}" data-inline-title-input{% if field_attr %} {{ field_attr }}="{{ field_value }}"{% endif %}{% if input_extra %} {{ input_extra|safe }}{% endif %}{% if not editing %} hidden{% endif %}>
+  {% else %}
+    <h1 class="inline-title-heading">{{ value }}</h1>
+  {% endif %}
+</div>
+{%- endmacro %}
