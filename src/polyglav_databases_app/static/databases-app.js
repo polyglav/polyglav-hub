@@ -375,7 +375,9 @@ function initQuickPopoverPositioning(root) {
     const menuWidth = menu.offsetWidth || 240;
     const menuHeight = menu.offsetHeight || 0;
     const gap = 6;
-    const left = Math.min(Math.max(8, rect.left), window.innerWidth - Math.min(menuWidth, window.innerWidth - 16) - 8);
+    const rightAligned = details.classList.contains("db-field-manager-popover");
+    const preferredLeft = rightAligned ? rect.right - menuWidth : rect.left;
+    const left = Math.min(Math.max(8, preferredLeft), window.innerWidth - Math.min(menuWidth, window.innerWidth - 16) - 8);
     const below = rect.bottom + gap;
     const top = Math.min(Math.max(8, below), Math.max(8, window.innerHeight - Math.min(menuHeight, window.innerHeight - 16) - 8));
     menu.style.position = "fixed";
@@ -452,6 +454,7 @@ function initDatabaseQuickForms(root) {
   initQuickPopoverPositioning(root);
   const appId = root.dataset.appId;
   const databaseId = root.dataset.databaseId;
+  const viewId = root.dataset.viewId;
   const slug = root.dataset.slug || "";
   const csrf = root.dataset.csrf || "";
   const viewForm = root.querySelector("[data-view-quick-form]");
@@ -515,13 +518,30 @@ function initDatabaseQuickForms(root) {
       return;
     }
     try {
-      await dbRequest(
+      const result = await dbRequest(
         appId,
         `/databases/${databaseId}/attributes`,
         "POST",
         payload,
         csrf,
       );
+      const key = result?.data?.attribute?.key;
+      if (key) {
+        const managerRows = Array.from(root.querySelectorAll(".db-field-row"));
+        const order = managerRows.map((row) => row.dataset.fieldKey);
+        const visible = managerRows
+          .filter((row) => row.dataset.fieldVisible === "1")
+          .map((row) => row.dataset.fieldKey);
+        if (!order.includes(key)) order.push(key);
+        if (!visible.includes(key)) visible.push(key);
+        await dbRequest(
+          appId,
+          `/databases/${databaseId}/views/${viewId}`,
+          "PATCH",
+          { config: { fields: ["title", ...visible], field_order: order } },
+          csrf,
+        );
+      }
       window.location.reload();
     } catch (error) {
       showQuickFormError(columnForm, error.message);

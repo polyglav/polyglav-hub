@@ -249,8 +249,9 @@ textarea:focus {
   padding: var(--space-1);
 }
 
-.menu a:not(.button),
-.menu button:not(.button) {
+.menu > a:not(.button),
+.menu > button:not(.button),
+.menu form > button:not(.button) {
   display: flex;
   width: 100%;
   align-items: center;
@@ -265,8 +266,9 @@ textarea:focus {
   cursor: pointer;
 }
 
-.menu a:not(.button):hover,
-.menu button:not(.button):hover {
+.menu > a:not(.button):hover,
+.menu > button:not(.button):hover,
+.menu form > button:not(.button):hover {
   background: var(--surface-2);
 }
 

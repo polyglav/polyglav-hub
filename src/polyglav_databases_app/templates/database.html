@@ -155,7 +155,7 @@
         {% elif active_view['type'] == 'table' %}
           <div class="db-table-wrap">
             <table class="db-table">
-              <thead><tr><th scope="col" data-field-key="title">Title</th>{% for attr in view_fields %}<th scope="col" data-field-key="{{ attr['key'] }}">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-table-actions-cell">
+              <thead><tr><th scope="col" data-field-key="title">Title</th>{% for attr in field_manager_fields %}<th scope="col" data-field-key="{{ attr['key'] }}"{% if not attr['visible'] %} hidden{% endif %}>{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-table-actions-cell">
                 <div class="db-table-actions">
                   {% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-add-column') %}
                     <form class="db-quick-form" data-column-quick-form novalidate>
@@ -222,7 +222,7 @@
                   {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}
                   <tr data-record-row="{{ record['id'] }}"{% if selected_record and selected_record['id'] == record['id'] %} class="is-selected"{% endif %}>
                     <td class="db-title-cell" data-field-key="title"><a href="{{ record_href }}" data-record-link>{{ record['title'] }}</a></td>
-                    {% for attr in view_fields %}<td data-field-key="{{ attr['key'] }}">{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</td>{% endfor %}
+                    {% for attr in field_manager_fields %}<td data-field-key="{{ attr['key'] }}"{% if not attr['visible'] %} hidden{% endif %}>{{ render_value(attr, record['values'].get(attr['key']), app['slug']) }}</td>{% endfor %}
                     {% if can_write %}<td class="db-table-actions-cell"></td>{% endif %}
                   </tr>
                 {% endfor %}

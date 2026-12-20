@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.11.0
 
+- Fixed database field manager visibility and alignment.
 - Fixed slash input in block editor.
 - Changed search and comment icon controls.
 - Changed block editor canvas and block actions.
