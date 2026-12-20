@@ -68,6 +68,9 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "No records yet" in html
     assert "data-filter-form" in html and "data-sort-form" in html
     assert "db-view-add" in html
+    assert 'name="group_by"' in html and 'name="date_field"' in html
+    assert "data-view-quick-config" in html
+    assert "data-quick-form-error" in html
     assert "data-open-mode-choice" in html
     assert "databases-app.js" in html
 
@@ -104,6 +107,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     table_html = table.get_data(as_text=True)
     assert "Bread" in table_html and "Soup" in table_html
     assert "db-table" in table_html and "db-add-column" in table_html
+    assert "data-column-quick-type" in table_html and "data-column-config" in table_html
     views = client.get(base + "/views").get_json()["data"]["views"]
     default_view = views[0]
     board = client.post(
@@ -172,7 +176,7 @@ def test_databases_app_index_creation_views_record_modes_and_designer(app, clien
     assert "data-view-add-form" in designer_html
     assert "databases-designer.js" in designer_html
     script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-app.js").read_text()
-    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete"):
+    for marker in ("data-open-mode-choice", "data-filter-form", "data-sort-form", "patchView", "initRecordEditors", "initDatabaseHeader", "initDatabaseQuickForms", "initQuickPopoverPositioning", "data-view-quick-form", "data-column-quick-form", "data-database-field", "data-record-delete", "group_field_required", "date_field_required"):
         assert marker in script
     designer_script = (Path(polyglav_databases_app.__file__).parent / "static" / "databases-designer.js").read_text()
     for marker in ("data-attribute-add-form", "data-view-add-form", "data-attribute-delete", "data-view-delete", "viewPayload"):

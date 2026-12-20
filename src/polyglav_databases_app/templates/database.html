@@ -59,13 +59,32 @@
         {% endfor %}
         {% if can_write %}
           {% call popover(t('databases.add_view'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-view-add') %}
-            <form class="db-quick-form" data-view-quick-form>
+            <form class="db-quick-form" data-view-quick-form novalidate>
               <label for="quick-view-name">{{ t('databases.view_name') }}</label>
               <input class="input" id="quick-view-name" name="name" type="text" required maxlength="80">
               <label for="quick-view-type">{{ t('databases.view_type') }}</label>
-              <select class="input" id="quick-view-type" name="type">
+              <select class="input" id="quick-view-type" name="type" data-view-quick-type>
                 {% for type in ['table', 'board', 'calendar', 'gallery', 'list'] %}<option value="{{ type }}">{{ t('databases.view_' ~ type) }}</option>{% endfor %}
               </select>
+              {% set group_attributes = attributes|selectattr('type', 'equalto', 'select')|list %}
+              <div class="field" data-view-quick-config="board" hidden>
+                <label for="quick-view-group">{{ t('databases.group_by') }}</label>
+                <select class="input" id="quick-view-group" name="group_by">
+                  <option value="">{{ t('databases.choose_field') }}</option>
+                  {% for attr in group_attributes %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}
+                </select>
+                {% if not group_attributes %}<p class="muted">{{ t('databases.no_group_fields') }}</p>{% endif %}
+              </div>
+              {% set date_attributes = attributes|selectattr('type', 'equalto', 'date')|list %}
+              <div class="field" data-view-quick-config="calendar" hidden>
+                <label for="quick-view-date">{{ t('databases.date_field') }}</label>
+                <select class="input" id="quick-view-date" name="date_field">
+                  <option value="">{{ t('databases.choose_field') }}</option>
+                  {% for attr in date_attributes %}<option value="{{ attr['key'] }}">{{ attr['name'] }}</option>{% endfor %}
+                </select>
+                {% if not date_attributes %}<p class="muted">{{ t('databases.no_date_fields') }}</p>{% endif %}
+              </div>
+              <p class="db-quick-form-error" data-quick-form-error role="alert" hidden></p>
               <button class="button button-primary button-sm" type="submit">{{ t('databases.add_view') }}</button>
             </form>
           {% endcall %}
@@ -134,7 +153,29 @@
         {% elif active_view['type'] == 'table' %}
           <div class="db-table-wrap">
             <table class="db-table">
-              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-add-column-cell">{% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-add-column') %}<form class="db-quick-form" data-column-quick-form><label for="quick-column-name">{{ t('databases.field_name') }}</label><input class="input" id="quick-column-name" name="name" type="text" required maxlength="80"><label for="quick-column-type">{{ t('databases.field_type') }}</label><select class="input" id="quick-column-type" name="type">{% for type in ['text', 'number', 'checkbox', 'date', 'select'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}</select><button class="button button-primary button-sm" type="submit">{{ t('databases.add_field') }}</button></form>{% endcall %}</th>{% endif %}</tr></thead>
+              <thead><tr><th scope="col">Title</th>{% for attr in view_fields %}<th scope="col">{{ attr['name'] }}</th>{% endfor %}{% if can_write %}<th scope="col" class="db-add-column-cell">{% call popover(t('databases.add_field'), icon_name='plus', trigger_class='icon-button', menu_class='db-quick-form-menu', details_class='db-add-column') %}
+                <form class="db-quick-form" data-column-quick-form novalidate>
+                  <label for="quick-column-name">{{ t('databases.field_name') }}</label>
+                  <input class="input" id="quick-column-name" name="name" type="text" required maxlength="80">
+                  <label for="quick-column-type">{{ t('databases.field_type') }}</label>
+                  <select class="input" id="quick-column-type" name="type" data-column-quick-type>
+                    {% for type in ['text', 'number', 'checkbox', 'date', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                  </select>
+                  <div class="field" data-column-config="select multi_select" hidden>
+                    <label for="quick-column-options">{{ t('databases.field_options') }}</label>
+                    <textarea class="input" id="quick-column-options" name="options" rows="3" placeholder="{{ t('databases.options_hint') }}"></textarea>
+                  </div>
+                  <div class="field" data-column-config="relation" hidden>
+                    <label for="quick-column-relation">{{ t('databases.relation_target') }}</label>
+                    <select class="input" id="quick-column-relation" name="database_id">
+                      {% for item in relation_databases %}<option value="{{ item['id'] }}">{{ item['title'] }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <label class="row" data-column-config="relation page_reference" hidden><input type="checkbox" name="multiple"><span>{{ t('databases.field_multiple') }}</span></label>
+                  <p class="db-quick-form-error" data-quick-form-error role="alert" hidden></p>
+                  <button class="button button-primary button-sm" type="submit">{{ t('databases.add_field') }}</button>
+                </form>
+              {% endcall %}</th>{% endif %}</tr></thead>
               <tbody>
                 {% for record in records %}
                   {% set record_href = '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '/records/' ~ record['id'] if open_mode == 'full' else '/a/' ~ app['slug'] ~ '/databases/' ~ database['id'] ~ '?view=' ~ active_view['id'] ~ '&record=' ~ record['id'] %}

@@ -343,6 +343,11 @@ def database_view(slug: str, database_id: str):
         "total_records": len(records),
         "open_mode": open_mode,
         "can_write": can(str(membership["role"]), "content.write"),
+        "relation_databases": [
+            {"id": item["id"], "title": item["title"]}
+            for item in services.list_databases(connection, app_data["id"])
+            if item["id"] != database_id
+        ],
         "filter_operators": queries_operator_labels(),
         **record_context,
     }
