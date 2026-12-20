@@ -1,5 +1,6 @@
 export function initInlineTitle(wrapper, options = {}) {
   if (!wrapper || wrapper.dataset.inlineTitleBound === "true") return null;
+  const heading = wrapper.querySelector(".inline-title-heading");
   const trigger = wrapper.querySelector("[data-inline-title-trigger]");
   const input = wrapper.querySelector("[data-inline-title-input]");
   if (!trigger || !input) return null;
@@ -9,6 +10,7 @@ export function initInlineTitle(wrapper, options = {}) {
 
   function showEditor() {
     if (saving) return;
+    if (heading) heading.hidden = true;
     trigger.hidden = true;
     trigger.setAttribute("aria-expanded", "true");
     input.hidden = false;
@@ -18,6 +20,7 @@ export function initInlineTitle(wrapper, options = {}) {
 
   function showDisplay(focusTrigger = false) {
     input.hidden = true;
+    if (heading) heading.hidden = false;
     trigger.hidden = false;
     trigger.textContent = previous;
     trigger.setAttribute("aria-expanded", "false");

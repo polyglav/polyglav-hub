@@ -169,7 +169,7 @@ These surfaces arrive with the chat and assistant module.
 
 ## Shared Components
 
-- Shared inline title components render a title as heading text, activate an input on click or keyboard, save on Enter or blur, cancel on Escape, and keep title typography consistent across Pages and Databases.
+- Shared inline title components render a title as heading text, activate a full-width input on click or keyboard by hiding the heading while editing, save on Enter or blur, cancel on Escape, and keep title typography consistent across Pages and Databases.
 
 - Icon selectors use a reusable popup icon picker with a trigger, icon grid, selected state, hidden form field, outside-click close, and keyboard focus return.
 
