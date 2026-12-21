@@ -160,6 +160,18 @@ if (shell) {
       alert.className = "alert alert-error";
       alert.setAttribute("role", "alert");
       alert.textContent = event.message || t("chat.failed");
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "button button-sm";
+      retry.textContent = t("polyglav.retry");
+      retry.dataset.retryTurn = "";
+      retry.addEventListener("click", () => {
+        if (!input) return;
+        input.value = ui.promptText || "";
+        syncComposer();
+        input.focus();
+      });
+      alert.append(" ", retry);
       ui.assistant.append(alert);
     } else if (event.type === "turn.finished" || event.type === "turn.cancelled") {
       state.running = false;
@@ -197,6 +209,7 @@ if (shell) {
       syncComposer();
       if (status) status.textContent = t("chat.thinking");
       const ui = appendUserMessage(prompt, files);
+      ui.promptText = prompt;
       const response = await fetch(`/api/v1/apps/${appId}/chat/sessions/${sessionId}/turns`, {
         method: "POST",
         credentials: "same-origin",

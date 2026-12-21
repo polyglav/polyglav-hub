@@ -677,5 +677,6 @@
   "polyglav.test_connection": "Test connection",
   "polyglav.load_models": "Load models",
   "polyglav.save_settings": "Save settings",
-  "polyglav.test_result": "Connection test complete."
+  "polyglav.test_result": "Connection test complete.",
+  "polyglav.retry": "Retry"
 }

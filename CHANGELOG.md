@@ -18,6 +18,7 @@ Newest first. Each version groups code and behavior changes.
 - Added app aware assistant turn API.
 - Added floating assistant scope controls.
 - Added Polyglav app package and chat screens.
+- Added Polyglav session sidebar and actions.
 
 ## v0.11.0 - 2026-12-20
 

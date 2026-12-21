@@ -59,7 +59,12 @@ def test_polyglav_app_chat_page_sidebar_and_session_flow(app: Flask, client, db,
     page = client.get(location)
     assert page.status_code == 200
     assert "data-chat-composer" in page.get_data(as_text=True)
-    assert "Search chats" in page.get_data(as_text=True)
+    page_html = page.get_data(as_text=True)
+    assert "Search chats" in page_html
+    assert "Rename session" in page_html
+    assert "Export Markdown" in page_html
+    assert "Delete session" in page_html
+    assert 'data-session-search' in page_html
     session_id = location.rsplit("/", 1)[-1]
     renamed = client.post(
         f"/a/polyglav/chat/{session_id}/rename",
