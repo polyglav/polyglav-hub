@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, current_app, request
 
-from ..auth import admin_required, client_ip, current_user, user_agent
+from ..auth import client_ip, current_user, hub_required, user_agent
 from ..db import get_db, transaction
 from ..domain.audit import write_audit
 from ..domain.instance_settings import (
@@ -22,7 +22,7 @@ instance_api = Blueprint("instance_api", __name__, url_prefix="/api/v1/instance"
 
 
 @instance_api.get("/settings")
-@admin_required
+@hub_required("hub.settings.read")
 def get_settings() -> tuple[Response, int]:
     connection = get_db()
     return success(
@@ -34,7 +34,7 @@ def get_settings() -> tuple[Response, int]:
 
 
 @instance_api.patch("/settings")
-@admin_required
+@hub_required("hub.settings.manage")
 def patch_settings() -> tuple[Response, int]:
     user = current_user()
     assert user is not None
@@ -65,14 +65,14 @@ def patch_settings() -> tuple[Response, int]:
 
 
 @instance_api.get("/admins")
-@admin_required
+@hub_required("hub.users.read")
 def list_admins() -> tuple[Response, int]:
     connection = get_db()
     return success({"administrators": list_administrators(connection)})
 
 
 @instance_api.post("/admins")
-@admin_required
+@hub_required("hub.users.manage")
 def grant_admin() -> tuple[Response, int]:
     actor = current_user()
     assert actor is not None
@@ -110,7 +110,7 @@ def grant_admin() -> tuple[Response, int]:
 
 
 @instance_api.delete("/admins/<user_id>")
-@admin_required
+@hub_required("hub.users.manage")
 def revoke_admin(user_id: str) -> tuple[Response, int]:
     actor = current_user()
     assert actor is not None

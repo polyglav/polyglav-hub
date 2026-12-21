@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from flask import Blueprint, Response
 
-from ..auth import admin_required, client_ip, current_user, user_agent
+from ..auth import client_ip, current_user, hub_required, user_agent
 from ..db import get_db, transaction
 from ..extensions.catalog import (
     list_app_definitions,
@@ -38,7 +38,7 @@ def _safe_definition(definition: dict) -> dict:
 
 
 @extensions_api.get("/packages")
-@admin_required
+@hub_required("hub.packages.read")
 def packages() -> tuple[Response, int]:
     connection = get_db()
     return success(
@@ -54,7 +54,7 @@ def packages() -> tuple[Response, int]:
 
 
 @extensions_api.post("/packages/<key>/enable")
-@admin_required
+@hub_required("hub.packages.manage")
 def package_enable(key: str) -> tuple[Response, int]:
     user = current_user()
     assert user is not None
@@ -71,7 +71,7 @@ def package_enable(key: str) -> tuple[Response, int]:
 
 
 @extensions_api.post("/packages/<key>/disable")
-@admin_required
+@hub_required("hub.packages.manage")
 def package_disable(key: str) -> tuple[Response, int]:
     user = current_user()
     assert user is not None
@@ -88,7 +88,7 @@ def package_disable(key: str) -> tuple[Response, int]:
 
 
 @extensions_api.post("/modules/<key>/enable")
-@admin_required
+@hub_required("hub.packages.manage")
 def module_enable(key: str) -> tuple[Response, int]:
     user = current_user()
     assert user is not None
@@ -105,7 +105,7 @@ def module_enable(key: str) -> tuple[Response, int]:
 
 
 @extensions_api.post("/modules/<key>/disable")
-@admin_required
+@hub_required("hub.packages.manage")
 def module_disable(key: str) -> tuple[Response, int]:
     user = current_user()
     assert user is not None

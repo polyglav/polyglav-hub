@@ -23,6 +23,7 @@ from .api.dashboard import dashboard_api
 from .api.extensions import extensions_api
 from .api.files import files_api
 from .api.health import root_bp
+from .api.hub_admin import hub_admin_api
 from .api.instance import instance_api
 from .api.invitations import invitations_api
 from .api.members import members_api
@@ -118,6 +119,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.register_blueprint(account_api)
     app.register_blueprint(tokens_api)
     app.register_blueprint(instance_api)
+    app.register_blueprint(hub_admin_api)
     app.register_blueprint(invitations_api)
     app.register_blueprint(access_requests_api)
     app.register_blueprint(apps_api)
@@ -190,6 +192,17 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
 
     from .domain.time_format import format_datetime
 
+    def can_hub(permission: str) -> bool:
+        user = current_user()
+        if user is None:
+            return False
+        from .domain.hub_permissions import hub_can
+
+        try:
+            return hub_can(get_db(), str(user["id"]), permission)
+        except sqlite3.Error:
+            return False
+
     app.jinja_env.globals.update(
         format_time=format_datetime,
         extension_slot=extension_slot,
@@ -198,6 +211,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
         current_app_instance=current_app_instance,
         current_membership=current_membership,
         can=has_app_permission,
+        can_hub=can_hub,
         csrf_token=current_csrf_token,
     )
 

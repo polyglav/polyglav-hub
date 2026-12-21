@@ -204,6 +204,23 @@ def admin_required(view: F) -> F:
     return wrapped  # type: ignore[return-value]
 
 
+def hub_required(permission: str) -> Callable[[F], F]:
+    def decorator(view: F) -> F:
+        @wraps(view)
+        def wrapped(*args: Any, **kwargs: Any) -> Any:
+            user = current_user()
+            if user is None:
+                raise ApiError("unauthorized", "Authentication required", 401)
+            from .domain.hub_permissions import require_hub_permission
+
+            require_hub_permission(get_db(), user["id"], permission)
+            return view(*args, **kwargs)
+
+        return wrapped  # type: ignore[return-value]
+
+    return decorator
+
+
 def app_required(permission: str = "app.read") -> Callable[[F], F]:
     def decorator(view: F) -> F:
         @wraps(view)
@@ -301,7 +318,7 @@ def init_auth(app: Flask) -> None:
                 user = user_dict(get_user(connection, api_token["user_id"]))
             except sqlite3.Error:
                 return
-            if user is not None:
+            if user is not None and not user.get("disabled_at"):
                 g.user = user
                 g.api_token = api_token
                 g.auth_method = "bearer"
@@ -317,7 +334,7 @@ def init_auth(app: Flask) -> None:
             user = user_dict(get_user(connection, session["user_id"]))
         except sqlite3.Error:
             return
-        if user is not None:
+        if user is not None and not user.get("disabled_at"):
             g.user = user
             g.session = session
             g.auth_method = "cookie"

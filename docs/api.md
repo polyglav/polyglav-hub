@@ -299,6 +299,25 @@ Instance administrators are global user flags managed only by existing administr
 | POST | `/api/v1/instance/admins` | Grant administrator access to a user by email |
 | DELETE | `/api/v1/instance/admins/<user_id>` | Revoke another administrator with last-administrator protection |
 
+## Hub Roles And Users
+
+Hub-wide permissions are separate from app roles. Built-in `administrator` has every hub permission and `member` has none. Custom roles may grant any subset of `hub.settings.read`, `hub.settings.manage`, `hub.users.read`, `hub.users.manage`, `hub.roles.read`, `hub.roles.manage`, `hub.packages.read`, `hub.packages.manage`, and `hub.apps.install`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/instance/roles` | List hub roles with permissions |
+| POST | `/api/v1/instance/roles` | Create a custom hub role |
+| GET | `/api/v1/instance/roles/<role_id>` | Show one hub role |
+| PATCH | `/api/v1/instance/roles/<role_id>` | Update a custom role |
+| DELETE | `/api/v1/instance/roles/<role_id>` | Delete an unassigned custom role |
+| GET | `/api/v1/instance/users` | List users with roles, optional `q`, `limit`, and `offset` |
+| GET | `/api/v1/instance/users/<user_id>` | Show one user with hub roles |
+| PUT | `/api/v1/instance/users/<user_id>/roles` | Replace hub roles using role keys |
+| POST | `/api/v1/instance/users/<user_id>/disable` | Disable an account and revoke sessions |
+| POST | `/api/v1/instance/users/<user_id>/enable` | Re-enable a disabled account |
+
+System roles cannot be changed or deleted. Assigned roles cannot be deleted. The last active user with user or role management permissions cannot be demoted or disabled.
+
 ## Extension Packages And Modules
 
 Package, module, and app-definition catalog entries are managed by instance administrators. Package and module lifecycle changes are hub-level operations and never happen per app. The catalog response omits executable entry paths and filesystem manifest paths.
