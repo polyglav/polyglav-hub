@@ -13,7 +13,7 @@ from ..domain.hub_permissions import (
     set_user_role_keys,
     update_hub_role,
 )
-from ..domain.hub_users import get_hub_user, list_hub_users, set_user_disabled
+from ..domain.hub_users import get_hub_user, list_hub_users, set_user_deleted, set_user_disabled
 from ..errors import ApiError
 from .responses import success
 
@@ -124,6 +124,7 @@ def users() -> tuple[Response, int]:
     items, total = list_hub_users(
         get_db(),
         query=request.args.get("q", ""),
+        status=str(request.args.get("status") or "active"),
         limit=max(1, min(limit, 100)),
         offset=max(0, offset),
     )
@@ -198,6 +199,48 @@ def user_enable(user_id: str) -> tuple[Response, int]:
             connection,
             actor["id"],
             "hub.user_enabled",
+            "user",
+            user_id,
+            details={"email": user["email"]},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    return success({"user": user})
+
+
+@hub_admin_api.delete("/users/<user_id>")
+@hub_required("hub.users.manage")
+def user_delete(user_id: str) -> tuple[Response, int]:
+    actor = current_user()
+    assert actor is not None
+    connection = get_db()
+    with transaction(connection):
+        user = set_user_deleted(connection, actor["id"], user_id, True)
+        write_audit(
+            connection,
+            actor["id"],
+            "hub.user_deleted",
+            "user",
+            user_id,
+            details={"email": user["email"]},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    return success({"user": user})
+
+
+@hub_admin_api.post("/users/<user_id>/restore")
+@hub_required("hub.users.manage")
+def user_restore(user_id: str) -> tuple[Response, int]:
+    actor = current_user()
+    assert actor is not None
+    connection = get_db()
+    with transaction(connection):
+        user = set_user_deleted(connection, actor["id"], user_id, False)
+        write_audit(
+            connection,
+            actor["id"],
+            "hub.user_restored",
             "user",
             user_id,
             details={"email": user["email"]},

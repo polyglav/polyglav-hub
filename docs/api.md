@@ -310,11 +310,13 @@ Hub-wide permissions are separate from app roles. Built-in `administrator` has e
 | GET | `/api/v1/instance/roles/<role_id>` | Show one hub role |
 | PATCH | `/api/v1/instance/roles/<role_id>` | Update a custom role |
 | DELETE | `/api/v1/instance/roles/<role_id>` | Delete an unassigned custom role |
-| GET | `/api/v1/instance/users` | List users with roles, optional `q`, `limit`, and `offset` |
+| GET | `/api/v1/instance/users` | List users with roles, optional `q`, `status` (`active` or `deleted`), `limit`, and `offset` |
 | GET | `/api/v1/instance/users/<user_id>` | Show one user with hub roles |
 | PUT | `/api/v1/instance/users/<user_id>/roles` | Replace hub roles using role keys |
 | POST | `/api/v1/instance/users/<user_id>/disable` | Disable an account and revoke sessions |
 | POST | `/api/v1/instance/users/<user_id>/enable` | Re-enable a disabled account |
+| DELETE | `/api/v1/instance/users/<user_id>` | Soft delete an account and revoke sessions |
+| POST | `/api/v1/instance/users/<user_id>/restore` | Restore a soft-deleted account |
 
 System roles cannot be changed or deleted. Assigned roles cannot be deleted. The last active user with user or role management permissions cannot be demoted or disabled.
 

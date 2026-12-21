@@ -714,5 +714,16 @@
   "settings.version": "Version",
   "settings.signed_in_as": "Signed in as",
   "settings.edit_role": "Edit role",
-  "settings.create_role_hint": "Create a custom hub role and choose its permissions."
+  "settings.create_role_hint": "Create a custom hub role and choose its permissions.",
+  "settings.active_users": "Current users",
+  "settings.deleted_users": "Deleted users",
+  "settings.status": "Status",
+  "settings.deleted": "Deleted",
+  "settings.edit_user": "Edit user",
+  "settings.delete_user": "Delete user",
+  "settings.delete_user_confirm": "Soft delete this user and revoke sessions?",
+  "settings.restore_user": "Restore user",
+  "settings.disable_user_confirm": "Disable this user and revoke sessions?",
+  "settings.account": "Account",
+  "settings.no_users": "No users match this view."
 }

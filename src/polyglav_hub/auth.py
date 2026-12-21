@@ -318,7 +318,7 @@ def init_auth(app: Flask) -> None:
                 user = user_dict(get_user(connection, api_token["user_id"]))
             except sqlite3.Error:
                 return
-            if user is not None and not user.get("disabled_at"):
+            if user is not None and not user.get("disabled_at") and not user.get("deleted_at"):
                 g.user = user
                 g.api_token = api_token
                 g.auth_method = "bearer"
@@ -334,7 +334,7 @@ def init_auth(app: Flask) -> None:
             user = user_dict(get_user(connection, session["user_id"]))
         except sqlite3.Error:
             return
-        if user is not None and not user.get("disabled_at"):
+        if user is not None and not user.get("disabled_at") and not user.get("deleted_at"):
             g.user = user
             g.session = session
             g.auth_method = "cookie"

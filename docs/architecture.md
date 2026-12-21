@@ -132,7 +132,7 @@ Kernel tables planned across work packages:
 
 | Table | Purpose |
 |---|---|
-| `users` | Accounts and instance administrator flag |
+| `users` | Accounts, administrator compatibility flag, disabled state, and soft deletion |
 | `instance_settings` | Runtime overrides for editable settings |
 | `user_sessions` | Browser sessions |
 | `api_tokens` | Automation tokens |

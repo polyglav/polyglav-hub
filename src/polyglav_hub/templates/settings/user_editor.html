@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ target_user['display_name'] }} - {{ t('nav.settings') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span><a href="/settings?tab=users">{{ t('nav.settings') }}</a><span class="breadcrumb-sep">/</span><span>{{ target_user['display_name'] }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ target_user['display_name'] }}</h1>
+      <p class="muted">{{ target_user['email'] }}</p>
+    </div>
+    <div class="page-actions"><a class="button" href="/settings?tab=users">{{ t('common.cancel') }}</a></div>
+  </div>
+  <section class="card stack">
+    <h2>{{ t('settings.account') }}</h2>
+    <dl class="detail-list">
+      <div><dt>{{ t('access.name') }}</dt><dd>{{ target_user['display_name'] }}</dd></div>
+      <div><dt>{{ t('access.email') }}</dt><dd>{{ target_user['email'] }}</dd></div>
+      <div><dt>{{ t('settings.status') }}</dt><dd>{% if target_user['deleted_at'] %}{{ t('settings.deleted') }}{% elif target_user['disabled_at'] %}{{ t('settings.disabled') }}{% else %}{{ t('settings.active') }}{% endif %}</dd></div>
+    </dl>
+  </section>
+  <section class="card stack">
+    <h2>{{ t('settings.user_roles') }}</h2>
+    {% if can_hub('hub.users.manage') %}
+      <form class="form" method="post" action="/settings/users/{{ target_user['id'] }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        {% set assigned_keys = target_user['roles']|map(attribute='key')|list %}
+        <fieldset>
+          <legend>{{ t('settings.user_roles') }}</legend>
+          {% for role in roles %}
+            <label class="row"><input type="checkbox" name="roles" value="{{ role['key'] }}" {% if role['key'] in assigned_keys %}checked{% endif %}><span>{{ role['name'] }}</span>{% if role['is_system'] %} <span class="badge">{{ t('settings.system_role') }}</span>{% endif %}</label>
+          {% endfor %}
+        </fieldset>
+        <div class="row"><button class="button button-primary" type="submit">{{ icon('check') }}<span>{{ t('common.save') }}</span></button></div>
+      </form>
+    {% else %}
+      <div class="row">{% for role in target_user['roles'] %}<span class="badge">{{ role['name'] }}</span>{% else %}<span class="muted">—</span>{% endfor %}</div>
+    {% endif %}
+  </section>
+{% endblock %}

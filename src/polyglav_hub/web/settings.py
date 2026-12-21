@@ -16,7 +16,7 @@ from ..domain.hub_permissions import (
     set_user_role_keys,
     update_hub_role,
 )
-from ..domain.hub_users import list_hub_users, set_user_disabled
+from ..domain.hub_users import get_hub_user, list_hub_users, set_user_deleted, set_user_disabled
 from ..domain.instance_settings import (
     EDITABLE_KEYS,
     deployment_summary,
@@ -46,7 +46,7 @@ def _tab_items(connection, user_id: str):
     return items
 
 
-def _render_settings(connection, user_id: str, active_tab: str):
+def _render_settings(connection, user_id: str, active_tab: str, user_status: str = "active"):
     from polyglav_hub.i18n import t
 
     available = _tab_items(connection, user_id)
@@ -71,12 +71,13 @@ def _render_settings(connection, user_id: str, active_tab: str):
         "roles": [],
         "administrators": [],
         "hub_permissions": HUB_PERMISSIONS,
+        "user_status": user_status,
     }
     if active_tab in {"roles", "users"}:
         context["roles"] = list_hub_roles(connection)
         context["hub_permissions"] = HUB_PERMISSIONS
     if active_tab == "users":
-        context["users"], _total = list_hub_users(connection, limit=100)
+        context["users"], _total = list_hub_users(connection, status=user_status, limit=100)
     return render_template("settings/index.html", **context)
 
 
@@ -98,7 +99,10 @@ def index():
     available = [item[0] for item in _tab_items(connection, user["id"])]
     requested = str(request.args.get("tab") or "").strip()
     active = requested or (available[0] if available else "")
-    return _render_settings(connection, user["id"], active)
+    user_status = str(request.args.get("status") or "active").strip()
+    if user_status not in {"active", "deleted"}:
+        user_status = "active"
+    return _render_settings(connection, user["id"], active, user_status)
 
 
 @web_settings.get("/settings/roles/new")
@@ -157,6 +161,91 @@ def save():
         return redirect("/settings?tab=system")
     flash("Settings saved.", "success")
     return redirect("/settings?tab=system")
+
+
+@web_settings.get("/settings/users/<user_id>")
+@web_hub_any(("hub.users.read", "hub.users.manage"))
+def user_edit(user_id: str):
+    connection = get_db()
+    user = get_hub_user(connection, user_id)
+    return render_template(
+        "settings/user_editor.html",
+        target_user=user,
+        roles=list_hub_roles(connection),
+    )
+
+
+@web_settings.post("/settings/users/<user_id>")
+@web_hub_required("hub.users.manage")
+def user_edit_submit(user_id: str):
+    actor = current_user()
+    assert actor is not None
+    selected = request.form.getlist("roles")
+    connection = get_db()
+    try:
+        with transaction(connection):
+            assigned = set_user_role_keys(connection, actor["id"], user_id, selected)
+            write_audit(
+                connection,
+                actor["id"],
+                "hub.user_roles_updated",
+                "user",
+                user_id,
+                details={"roles": [item["key"] for item in assigned]},
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/settings/users/{user_id}")
+    flash("User roles saved.", "success")
+    return redirect("/settings?tab=users")
+
+
+@web_settings.post("/settings/users/<user_id>/delete")
+@web_hub_required("hub.users.manage")
+def user_delete_submit(user_id: str):
+    actor = current_user()
+    assert actor is not None
+    connection = get_db()
+    try:
+        with transaction(connection):
+            user = set_user_deleted(connection, actor["id"], user_id, True)
+            write_audit(
+                connection,
+                actor["id"],
+                "hub.user_deleted",
+                "user",
+                user_id,
+                details={"email": user["email"]},
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect("/settings?tab=users")
+    flash(f"Deleted {user['display_name']}.", "success")
+    return redirect("/settings?tab=users")
+
+
+@web_settings.post("/settings/users/<user_id>/restore")
+@web_hub_required("hub.users.manage")
+def user_restore_submit(user_id: str):
+    actor = current_user()
+    assert actor is not None
+    connection = get_db()
+    try:
+        with transaction(connection):
+            user = set_user_deleted(connection, actor["id"], user_id, False)
+            write_audit(
+                connection,
+                actor["id"],
+                "hub.user_restored",
+                "user",
+                user_id,
+                details={"email": user["email"]},
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect("/settings?tab=users&status=deleted")
+    flash(f"Restored {user['display_name']}.", "success")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/admins")

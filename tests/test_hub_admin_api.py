@@ -80,6 +80,19 @@ def test_role_and_user_management_api(app: Flask, client: FlaskClient, csrf: str
         f"/api/v1/instance/users/{admin['id']}/disable", headers={"X-CSRF-Token": csrf}
     )
     assert self_disable.status_code == 409
+    deleted = client.delete(
+        f"/api/v1/instance/users/{other['id']}", headers={"X-CSRF-Token": csrf}
+    )
+    assert deleted.status_code == 200
+    assert deleted.get_json()["data"]["user"]["deleted_at"]
+    assert client.get("/api/v1/instance/users").get_json()["data"]["users"][0]["id"] == admin["id"]
+    deleted_list = client.get("/api/v1/instance/users?status=deleted").get_json()["data"]["users"]
+    assert [item["email"] for item in deleted_list] == ["other@example.com"]
+    restored = client.post(
+        f"/api/v1/instance/users/{other['id']}/restore", headers={"X-CSRF-Token": csrf}
+    )
+    assert restored.status_code == 200
+    assert restored.get_json()["data"]["user"]["deleted_at"] is None
     member_client, member_csrf = _login(app, "other@example.com")
     assert member_client.get("/api/v1/instance/roles").status_code == 403
     assert (

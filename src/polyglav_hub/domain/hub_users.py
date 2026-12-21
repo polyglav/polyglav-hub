@@ -22,16 +22,26 @@ def list_hub_users(
     connection: sqlite3.Connection,
     *,
     query: str = "",
+    status: str = "active",
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[dict[str, Any]], int]:
     clean = str(query or "").strip().lower()
-    where = ""
+    clauses: list[str] = []
     params: list[Any] = []
+    if status == "deleted":
+        clauses.append("deleted_at IS NOT NULL")
+    elif status == "all":
+        pass
+    elif status == "active":
+        clauses.append("deleted_at IS NULL")
+    else:
+        raise ApiError("validation_error", "Unknown user status filter", 422, {"field": "status"})
     if clean:
-        where = " WHERE lower(email) LIKE ? OR lower(display_name) LIKE ?"
+        clauses.append("(lower(email) LIKE ? OR lower(display_name) LIKE ?)")
         like = f"%{clean}%"
         params.extend([like, like])
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
     total = int(
         connection.execute(f"SELECT COUNT(*) FROM users{where}", params).fetchone()[0]
     )
@@ -55,6 +65,8 @@ def set_user_disabled(
     if not isinstance(disabled, bool):
         raise ApiError("validation_error", "disabled must be a boolean", 422)
     target = require_user(connection, user_id)
+    if "deleted_at" in target.keys() and target["deleted_at"] is not None:
+        raise ApiError("conflict", "User is deleted", 409)
     if disabled and user_id == actor_id:
         raise ApiError("conflict", "You cannot disable your own account", 409)
     currently_disabled = bool(target["disabled_at"]) if "disabled_at" in target.keys() else False
@@ -94,6 +106,60 @@ def set_user_disabled(
     else:
         connection.execute(
             "UPDATE users SET disabled_at = NULL, disabled_by = NULL, updated_at = ? WHERE id = ?",
+            (now, user_id),
+        )
+    return get_hub_user(connection, user_id)
+
+
+def set_user_deleted(
+    connection: sqlite3.Connection,
+    actor_id: str,
+    user_id: str,
+    deleted: bool,
+) -> dict[str, Any]:
+    if not isinstance(deleted, bool):
+        raise ApiError("validation_error", "deleted must be a boolean", 422)
+    target = require_user(connection, user_id)
+    if deleted and user_id == actor_id:
+        raise ApiError("conflict", "You cannot delete your own account", 409)
+    currently_deleted = bool(target["deleted_at"]) if "deleted_at" in target.keys() else False
+    if deleted == currently_deleted:
+        raise ApiError(
+            "conflict",
+            "User is already deleted" if deleted else "User is already active",
+            409,
+        )
+    if deleted:
+        permissions = effective_hub_permissions(connection, user_id)
+        for permission in ("hub.users.manage", "hub.roles.manage"):
+            if permission not in permissions:
+                continue
+            peers = 0
+            for row in connection.execute(
+                "SELECT id FROM users WHERE disabled_at IS NULL AND deleted_at IS NULL AND id != ?",
+                (user_id,),
+            ).fetchall():
+                if permission in effective_hub_permissions(connection, str(row["id"])):
+                    peers += 1
+            if peers == 0:
+                raise ApiError(
+                    "conflict",
+                    "At least one active user must retain user and role management permissions",
+                    409,
+                )
+    now = now_iso()
+    if deleted:
+        connection.execute(
+            "UPDATE users SET deleted_at = ?, deleted_by = ?, updated_at = ? WHERE id = ?",
+            (now, actor_id, now, user_id),
+        )
+        connection.execute(
+            "UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+            (now, user_id),
+        )
+    else:
+        connection.execute(
+            "UPDATE users SET deleted_at = NULL, deleted_by = NULL, updated_at = ? WHERE id = ?",
             (now, user_id),
         )
     return get_hub_user(connection, user_id)

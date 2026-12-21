@@ -85,6 +85,7 @@ def user_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
         "display_name": row["display_name"],
         "is_admin": bool(row["is_admin"]),
         "disabled_at": row["disabled_at"] if "disabled_at" in keys else None,
+        "deleted_at": row["deleted_at"] if "deleted_at" in keys else None,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -164,6 +165,8 @@ def authenticate(
     if row is None:
         return None
     if "disabled_at" in row.keys() and row["disabled_at"] is not None:
+        return None
+    if "deleted_at" in row.keys() and row["deleted_at"] is not None:
         return None
     if not verify_password(row["password_hash"], password):
         return None

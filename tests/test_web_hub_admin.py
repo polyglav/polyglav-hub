@@ -37,6 +37,10 @@ def test_hub_admin_screen_creates_roles_and_assigns_users(
     assert client.get("/settings/roles/new").status_code == 200
     users_html = client.get("/settings?tab=users").get_data(as_text=True)
     assert "Users" in users_html and "other@example.com" in users_html
+    assert 'href="/settings/users/' in users_html
+    assert 'aria-label="Edit user"' in users_html
+    assert 'aria-label="Delete user"' in users_html
+    assert "Make administrator" not in users_html
     created = client.post(
         "/settings/roles",
         data={"_csrf": token, "key": "installer", "name": "Installer", "permissions": "hub.apps.install"},
@@ -49,8 +53,10 @@ def test_hub_admin_screen_creates_roles_and_assigns_users(
     assert "Edit role" in editor and "hub.apps.install" in editor
     role = db.execute("SELECT id FROM hub_roles WHERE key = 'installer'").fetchone()
     assert role is not None
+    editor = client.get(f"/settings/users/{other['id']}").get_data(as_text=True)
+    assert "other@example.com" in editor and "Installer" in editor
     assigned = client.post(
-        f"/settings/users/{other['id']}/roles",
+        f"/settings/users/{other['id']}",
         data={"_csrf": token, "roles": ["member", "installer"]},
         follow_redirects=True,
     )
@@ -64,3 +70,19 @@ def test_hub_admin_screen_creates_roles_and_assigns_users(
     )
     assert "Disabled Other." in disabled.get_data(as_text=True)
     assert db.execute("SELECT disabled_at FROM users WHERE id = ?", (other["id"],)).fetchone()[0]
+    enabled = client.post(
+        f"/settings/users/{other['id']}/enable", data={"_csrf": token}, follow_redirects=True
+    )
+    assert "Enabled Other." in enabled.get_data(as_text=True)
+    deleted = client.post(
+        f"/settings/users/{other['id']}/delete", data={"_csrf": token}, follow_redirects=True
+    )
+    assert "Deleted Other." in deleted.get_data(as_text=True)
+    assert db.execute("SELECT deleted_at FROM users WHERE id = ?", (other["id"],)).fetchone()[0]
+    deleted_view = client.get("/settings?tab=users&status=deleted").get_data(as_text=True)
+    assert "other@example.com" in deleted_view and 'aria-label="Restore user"' in deleted_view
+    restored = client.post(
+        f"/settings/users/{other['id']}/restore", data={"_csrf": token}, follow_redirects=True
+    )
+    assert "Restored Other." in restored.get_data(as_text=True)
+    assert db.execute("SELECT deleted_at FROM users WHERE id = ?", (other["id"],)).fetchone()[0] is None
