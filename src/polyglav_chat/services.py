@@ -397,7 +397,38 @@ def provider_options() -> list[dict[str, Any]]:
     return [dict(item) for item in options]
 
 
-def _workspace_runtime(data_dir: Any, app_id: str):
+PROVIDER_PLUGIN_KEYS = {
+    "openai": "polyglav-core-openai",
+    "anthropic": "polyglav-core-anthropic",
+    "groq": "polyglav-core-groq",
+    "ollama": "polyglav-core-ollama",
+    "opencode": "polyglav-core-opencode",
+    "opencode-go": "polyglav-core-opencode",
+}
+
+
+def ensure_provider_plugin(config: Any, provider: str) -> None:
+    key = PROVIDER_PLUGIN_KEYS.get(str(provider or "").strip())
+    if not key or not hasattr(config, "apply"):
+        return
+    plugins = [str(item) for item in (config.get("plugins") or [])]
+    if key not in plugins:
+        plugins.append(key)
+        config.apply("plugins", plugins)
+
+
+def normalize_model_name(provider: str, model: Any) -> str:
+    text = str(model or "").strip()
+    if not text or "/" not in text:
+        return text
+    prefix, rest = text.split("/", 1)
+    known = {item["key"] for item in provider_options()}
+    if prefix in known and rest:
+        return rest
+    return text
+
+
+def _workspace_runtime(data_dir: Any, app_id: str, provider: str = ""):
     from polyglav.config import Config
     from polyglav.embed import Runtime
     from polyglav.ui import NullUI
@@ -407,6 +438,7 @@ def _workspace_runtime(data_dir: Any, app_id: str):
     root.mkdir(parents=True, exist_ok=True)
     global_dir = secret_global_dir(data_dir, app_id)
     config = Config(path=str(root), global_dir=str(global_dir))
+    ensure_provider_plugin(config, provider)
     workspace = Workspace(id=str(app_id), root=root, global_dir=global_dir)
     return Runtime.open(
         path=str(root),
@@ -444,7 +476,7 @@ def connect_provider(
     key = str(api_key).strip() if api_key is not None else None
     runtime = None
     try:
-        runtime = _workspace_runtime(data_dir, app_id)
+        runtime = _workspace_runtime(data_dir, app_id, name)
         result = runtime.connect_provider(
             name,
             base_url=base,
@@ -471,12 +503,15 @@ def connect_provider(
             registry_path.chmod(0o600)
         except OSError:
             pass
-    models = [str(item) for item in (result.get("models") or [])]
+    models = [
+        normalize_model_name(name, item)
+        for item in (result.get("models") or [])
+    ]
     return {
         "provider": name,
         "connected": bool(result.get("connected")),
         "message": str(result.get("message") or ""),
-        "models": models,
+        "models": [item for item in models if item],
     }
 
 
@@ -496,7 +531,7 @@ def provider_models(
         )
     runtime = None
     try:
-        runtime = _workspace_runtime(data_dir, app_id)
+        runtime = _workspace_runtime(data_dir, app_id, name)
         result = runtime.provider_models(name, refresh=True)
     except Exception as error:  # noqa: BLE001
         return {"provider": name, "models": [], "error": str(error)}
@@ -508,7 +543,11 @@ def provider_models(
                 pass
     return {
         "provider": name,
-        "models": [str(item) for item in (result.get("models") or [])],
+        "models": [
+            normalize_model_name(name, item)
+            for item in (result.get("models") or [])
+            if normalize_model_name(name, item)
+        ],
         "error": str(result.get("error") or ""),
     }
 
@@ -696,6 +735,11 @@ def update_profile(
             if key == "system_prompt" and len(text) > 20000:
                 raise ApiError("validation_error", "system_prompt is too long", 422, {"field": key})
             changes[key] = text
+    if "model" in changes or "provider" in changes:
+        effective_provider = str(changes.get("provider", row["provider"]) or "")
+        effective_model = str(changes.get("model", row["model"]) or "")
+        if effective_provider and effective_model:
+            changes["model"] = normalize_model_name(effective_provider, effective_model)
     if changes:
         assignments = ", ".join(f"{key} = ?" for key in changes)
         values = list(changes.values())

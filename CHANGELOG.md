@@ -32,6 +32,8 @@ Newest first. Each version groups code and behavior changes.
 - Added hub user editor and soft delete.
 - Removed legacy administrator settings.
 - Removed chat composer border and background.
+- Changed Polyglav provider settings to reveal models after connection.
+- Fixed OpenCode provider session headers.
 
 ## v0.11.0 - 2026-12-20
 

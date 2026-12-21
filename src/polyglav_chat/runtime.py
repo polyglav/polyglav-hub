@@ -324,54 +324,55 @@ def run_embedded(
         )
         yield make_event("turn.finished", status="error")
         return
-    try:
-        from polyglav.config import Config
-        from polyglav.embed import Runtime
-        from polyglav.providers.registry import ProviderRegistry
-        from polyglav.ui import NullUI
-        from polyglav.workspace import Workspace
-    except Exception as error:  # noqa: BLE001
-        yield make_event(
-            "error",
-            code="runtime_unavailable",
-            message=f"Polyglav embedded runtime is unavailable: {error}",
-            retryable=False,
-        )
-        yield make_event("turn.finished", status="error")
-        return
+def build_embedded_runtime(
+    data_dir: Any,
+    owner: str,
+    profile: dict[str, Any],
+    scope: str,
+    context: dict[str, Any],
+):
+    from polyglav.config import Config
+    from polyglav.embed import Runtime
+    from polyglav.providers.registry import ProviderRegistry
+    from polyglav.ui import NullUI
+    from polyglav.workspace import Workspace
 
-    data_dir = Path(str(context.get("data_dir") or "data")).resolve()
-    owner = str(record.owner_app_id or record.context_app_id or "global")
-    root = data_dir / "agents" / owner
-    global_dir = data_dir / "secrets" / "apps" / owner
+    from .services import ensure_provider_plugin, normalize_model_name
+
+    provider = str(profile.get("provider") or "").strip()
+    model = normalize_model_name(provider, profile.get("model"))
+    root = Path(str(data_dir)).resolve() / "agents" / owner
+    global_dir = Path(str(data_dir)).resolve() / "secrets" / "apps" / owner
     root.mkdir(parents=True, exist_ok=True)
     global_dir.mkdir(parents=True, exist_ok=True)
     try:
         os.chmod(global_dir, 0o700)
     except OSError:
         pass
+    base_url = (
+        str(profile.get("base_url") or "").strip()
+        if provider == "openai-compatible"
+        else ""
+    )
     api_key = ""
     try:
         registry = ProviderRegistry(global_dir=global_dir)
         api_key = registry.api_key_for(provider)
-        registry.put(
-            provider,
-            base_url=str(profile.get("base_url") or ""),
-            api_key=api_key,
-        )
+        registry.put(provider, base_url=base_url, api_key=api_key)
     except Exception:
         api_key = ""
     cfg = Config(path=str(root), global_dir=str(global_dir))
-    model_ref = model if "/" in model else f"{provider}/{model}"
+    ensure_provider_plugin(cfg, provider)
+    model_ref = f"{provider}/{model}" if provider and model else model
     cfg.apply("model", model_ref)
     cfg.apply("mode", str(profile.get("mode") or "read"))
-    cfg.apply("system_prompt", _scope_prompt(record.scope, context, profile.get("system_prompt") or ""))
-    cfg.apply("temperature", float(profile.get("temperature", 0.2)))
-    cfg.apply("max_tokens", int(profile.get("max_tokens", 2048)))
-    cfg.apply("reasoning", str(profile.get("reasoning") or "medium"))
+    cfg.apply("system_prompt", _scope_prompt(scope, context, profile.get("system_prompt") or ""))
+    cfg.apply("temperature", float(profile.get("temperature", 0.7)))
+    cfg.apply("max_tokens", int(profile.get("max_tokens", 8192)))
+    cfg.apply("reasoning", str(profile.get("reasoning") or "auto"))
     cfg.apply("tool_calling", True)
     cfg.apply("stream_retry_delay", 0)
-    if record.scope == "web":
+    if scope == "web":
         cfg.apply("tools.allow", ["web_search", "web_fetch"])
         cfg.apply(
             "tool_permission",
@@ -413,13 +414,66 @@ def run_embedded(
         global_dir=global_dir,
         plugin_roots=[],
     )
-    runtime = Runtime.open(
+    return Runtime.open(
         path=str(root),
         config=cfg,
         workspace=workspace,
         ui=NullUI(),
         approve_models=True,
     )
+
+
+def run_embedded(
+    record: TurnRecord,
+    prompt: str,
+    profile: dict[str, Any],
+    context: dict[str, Any],
+) -> Iterator[dict[str, Any]]:
+    provider = str(profile.get("provider") or "").strip()
+    model = str(profile.get("model") or "").strip()
+    if not provider or not model:
+        yield make_event(
+            "error",
+            code="provider_not_configured",
+            message="Configure a provider and model in Polyglav settings.",
+            retryable=False,
+        )
+        yield make_event("turn.finished", status="error")
+        return
+    data_dir = Path(str(context.get("data_dir") or "data")).resolve()
+    owner = str(record.owner_app_id or record.context_app_id or "global")
+    try:
+        runtime = build_embedded_runtime(
+            data_dir, owner, profile, record.scope, context
+        )
+        engine = runtime.default_engine()
+        provider_obj = getattr(engine, "provider", None)
+        if provider in {"opencode", "opencode-go"} and (
+            provider_obj is None
+            or not str(getattr(provider_obj, "session_id", "") or "").strip()
+            or "OpenCode" not in provider_obj.__class__.__name__
+        ):
+            runtime.close()
+            yield make_event(
+                "error",
+                code="provider_plugin_unavailable",
+                message=(
+                    "Polyglav OpenCode provider plugin is unavailable. "
+                    "Enable the Polyglav OpenCode plugin and retry."
+                ),
+                retryable=False,
+            )
+            yield make_event("turn.finished", status="error")
+            return
+    except Exception as error:  # noqa: BLE001
+        yield make_event(
+            "error",
+            code="runtime_unavailable",
+            message=f"Polyglav embedded runtime is unavailable: {error}",
+            retryable=False,
+        )
+        yield make_event("turn.finished", status="error")
+        return
 
     def decision_handler(event: dict[str, Any]) -> dict[str, Any]:
         normalized = normalize_polyglav_event(event)

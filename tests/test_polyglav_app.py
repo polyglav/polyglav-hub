@@ -94,6 +94,8 @@ def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, d
     assert "openai-compatible" in html and "anthropic" in html
     assert 'type="password"' in html
     assert 'data-agent-base-url-field' in html
+    assert 'data-agent-model-field' in html
+    assert 'data-agent-spinner' in html
     assert '<select class="input" id="agent-reasoning"' in html
     assert 'value="0.7"' in html and 'value="8192"' in html
     saved = client.post(
@@ -137,6 +139,7 @@ def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, d
     page_after = client.get("/a/polyglav/settings").get_data(as_text=True)
     assert "top-secret-key" not in page_after
     assert "API key is set" in page_after
+    assert 'data-agent-model-field hidden' not in page_after
     from polyglav_chat import services as chat_services
 
     monkeypatch.setattr(

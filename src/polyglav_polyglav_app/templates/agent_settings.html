@@ -26,9 +26,9 @@
       <input class="input" id="agent-api-key" name="api_key" type="password" autocomplete="off" placeholder="{{ t('polyglav.api_key_set') if profile['api_key_configured'] else t('polyglav.api_key_unset') }}">
       <p class="muted">{{ t('polyglav.api_key_hint') }}</p>
     </div>
-    <div class="field">
+    <div class="field" data-agent-model-field {% if not profile['model'] %}hidden{% endif %}>
       <label for="agent-model">{{ t('polyglav.model') }}</label>
-      <select class="input" id="agent-model" name="model" data-agent-model required>
+      <select class="input" id="agent-model" name="model" data-agent-model required {% if not profile['model'] %}disabled{% endif %}>
         {% if profile['model'] %}
           <option value="{{ profile['model'] }}" selected>{{ profile['model'] }}</option>
         {% else %}
@@ -37,8 +37,8 @@
       </select>
     </div>
     <div class="row">
-      <button type="button" class="button" data-agent-test>{{ t('polyglav.test_connection') }}</button>
-      <button type="button" class="button" data-agent-models>{{ t('polyglav.load_models') }}</button>
+      <button type="button" class="button" data-agent-test><span class="agent-spinner" data-agent-spinner hidden aria-hidden="true"></span><span>{{ t('polyglav.test_connection') }}</span></button>
+      <button type="button" class="button" data-agent-models><span class="agent-spinner" data-agent-spinner hidden aria-hidden="true"></span><span>{{ t('polyglav.load_models') }}</span></button>
     </div>
     <div class="field">
       <label for="agent-mode">{{ t('polyglav.mode') }}</label>
@@ -89,7 +89,7 @@
       </div>
     </div>
     <div class="row">
-      <button type="submit" class="button button-primary">{{ t('polyglav.save_settings') }}</button>
+      <button type="submit" class="button button-primary" data-agent-save {% if not profile['model'] %}disabled{% endif %}>{{ t('polyglav.save_settings') }}</button>
     </div>
     <p class="muted" data-agent-status role="status" aria-live="polite"></p>
   </form>

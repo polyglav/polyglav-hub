@@ -63,3 +63,20 @@
 @media (max-width: 900px) {
   .page-chat .shell-chat { padding: var(--space-3) var(--space-4) 0; }
 }
+
+.agent-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: var(--space-1);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: agent-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+.agent-spinner[hidden] { display: none; }
+@keyframes agent-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .agent-spinner { animation-duration: 1.6s; }
+}

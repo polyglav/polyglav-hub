@@ -719,5 +719,7 @@
   "settings.restore_user": "Restore user",
   "settings.disable_user_confirm": "Disable this user and revoke sessions?",
   "settings.account": "Account",
-  "settings.no_users": "No users match this view."
+  "settings.no_users": "No users match this view.",
+  "polyglav.no_models": "Connected but no models were returned.",
+  "polyglav.provider_connected": "Connected."
 }
