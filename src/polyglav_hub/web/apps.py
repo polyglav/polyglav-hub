@@ -6,6 +6,7 @@ from ..auth import client_ip, current_user, user_agent
 from ..db import get_db, transaction
 from ..domain.access_requests import list_user_access_requests, request_app_access
 from ..domain.portability import import_app_archive
+from ..domain.app_visibility import is_app_visible, set_app_visibility
 from ..domain.apps import (
     get_app,
     install_from_catalog,
@@ -18,7 +19,7 @@ from ..domain.apps import (
 )
 from ..domain.audit import write_audit
 from ..domain.hub_permissions import hub_can
-from ..domain.permissions import app_access, require_permission
+from ..domain.permissions import app_access, can, require_permission
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
 from ..extensions.dependencies import catalog_definitions
@@ -96,12 +97,32 @@ def catalog():
         package = get_package(connection, definition["package_key"])
         definition["package_name"] = package["name"] if package else None
         definition["package_version"] = package["version"] if package else None
+        user = current_user()
+        assert user is not None
         installed_slug = None
+        hidden = False
+        member = False
+        can_manage = False
+        installed_disabled = False
         if definition["installed_app_id"]:
-            installed = get_app(connection, str(definition["installed_app_id"]))
-            if installed is not None:
-                installed_slug = installed["slug"]
+            installed_row = connection.execute(
+                "SELECT * FROM apps WHERE id = ?", (str(definition["installed_app_id"]),)
+            ).fetchone()
+            if installed_row is not None:
+                installed_slug = str(installed_row["slug"])
+                installed_disabled = installed_row["disabled_at"] is not None
+                hidden = not is_app_visible(connection, str(installed_row["id"]), user["id"])
+                membership = get_membership(connection, str(installed_row["id"]), user["id"])
+                member = membership is not None
+                can_manage = bool(
+                    membership is not None
+                    and can(str(membership["role"]), "app.settings.manage")
+                )
         definition["installed_slug"] = installed_slug
+        definition["installed_hidden"] = hidden
+        definition["installed_member"] = member
+        definition["installed_disabled"] = installed_disabled
+        definition["can_manage"] = can_manage
         definitions.append(definition)
     return render_template("apps/catalog.html", definitions=definitions)
 
@@ -269,6 +290,60 @@ def enable(app_id: str):
         )
     flash(f"Enabled {app_data['name']}.", "success")
     return redirect(f"/a/{app_data['slug']}")
+
+
+@web_apps.post("/apps/<app_id>/hide")
+@web_login_required
+def hide_app(app_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    if get_app(connection, app_id, include_disabled=True) is None:
+        from ..errors import ApiError as Error
+
+        raise Error("not_found", "App not found", 404)
+    with transaction(connection):
+        set_app_visibility(connection, app_id, user["id"], False, actor_id=user["id"])
+        write_audit(
+            connection,
+            user["id"],
+            "app.visibility_updated",
+            "app",
+            app_id,
+            app_id=app_id,
+            details={"visible": False, "user_id": user["id"]},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    flash("App hidden.", "success")
+    return redirect("/apps/catalog")
+
+
+@web_apps.post("/apps/<app_id>/show")
+@web_login_required
+def show_app(app_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    if get_app(connection, app_id, include_disabled=True) is None:
+        from ..errors import ApiError as Error
+
+        raise Error("not_found", "App not found", 404)
+    with transaction(connection):
+        set_app_visibility(connection, app_id, user["id"], True, actor_id=user["id"])
+        write_audit(
+            connection,
+            user["id"],
+            "app.visibility_updated",
+            "app",
+            app_id,
+            app_id=app_id,
+            details={"visible": True, "user_id": user["id"]},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    flash("App shown.", "success")
+    return redirect("/apps/catalog")
 
 
 @web_apps.get("/apps/import")

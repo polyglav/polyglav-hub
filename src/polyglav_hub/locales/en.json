@@ -618,5 +618,9 @@
   "settings.enable_user": "Enable account",
   "settings.disabled": "Disabled",
   "settings.active": "Active",
-  "settings.user_roles": "Hub roles"
+  "settings.user_roles": "Hub roles",
+  "apps.hidden": "Hidden",
+  "apps.show": "Show",
+  "apps.hide": "Hide",
+  "apps.manage": "Manage"
 }
