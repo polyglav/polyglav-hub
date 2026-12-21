@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.12.0 on top of v0.11.0. Identity, hub RBAC roles and user management, app catalog and shell, core services, Blocks and Pages modules and apps, the Databases module and app, archive flows, the Chat module with embedded Polyglav runtime and assistant scopes, and the Polyglav app are available. The interactive product demo is available at `demo/index.html`. v0.12.0 verification and acceptance evidence remain open.
+Status: operational guidance for v0.12.0 on top of v0.11.0. Identity, hub RBAC roles and user management, app catalog and shell, core services, Blocks and Pages modules and apps, the Databases module and app, archive flows, the Chat module with embedded Polyglav runtime and assistant scopes, and the Polyglav app are available. The interactive product demo is available at `demo/index.html`.
 
 ## Configuration
 
@@ -188,6 +188,13 @@ Acceptance evidence for a work package records the exact commands run and outcom
 v0.11.0 acceptance evidence (2026-12-20):
 
 - `pytest -q`: `265 passed in 328.06s (0:05:28)`.
+- `ruff check src tests scripts`: all checks passed.
+- `python -m compileall -q src scripts`: passed.
+- `python scripts/smoke.py`: passed all checks through logout.
+
+v0.12.0 acceptance evidence (2026-12-21):
+
+- `pytest -q`: `287 passed in 386.98s (0:06:26)`.
 - `ruff check src tests scripts`: all checks passed.
 - `python -m compileall -q src scripts`: passed.
 - `python scripts/smoke.py`: passed all checks through logout.

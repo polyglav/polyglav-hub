@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import threading
 import time
@@ -312,6 +313,33 @@ def _scope_prompt(scope: str, context: dict[str, Any], base_prompt: str) -> str:
     return "\n\n".join(line for line in lines if line)
 
 
+def polyglav_session_name(
+    user_id: str,
+    owner: str,
+    scope: str,
+    session_id: str | None = None,
+) -> str:
+    seed = ":".join(
+        [
+            str(user_id or "user"),
+            str(owner or "global"),
+            str(session_id or f"scope:{scope}"),
+        ]
+    )
+    digest = hashlib.blake2b(seed.encode("utf-8"), digest_size=8).digest()
+    number = int.from_bytes(digest, "big")
+    alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
+    chars: list[str] = []
+    for _ in range(6):
+        number, remainder = divmod(number, 36)
+        chars.append(alphabet[remainder])
+    code = "".join(reversed(chars)).rjust(6, "0")
+    # Polyglav parses the provider session id from coded names and rebinds the
+    # provider after loading a session. Keep the timestamp synthetic but stable
+    # and derive the suffix from Hub identity so every turn reuses one session.
+    return f"ses_20260101_000000_{code}"
+
+
 def run_embedded(
     record: TurnRecord,
     prompt: str,
@@ -511,9 +539,12 @@ def run_embedded(
         return {"decision": "allow" if result.get("decision") == "allow" else "deny"}
 
     runtime.set_decision_handler(decision_handler, timeout=120.0)
-    session_name = f"{record.user_id or 'user'}-{owner}-{record.scope}"
-    if record.session_id:
-        session_name = f"{record.user_id or 'user'}-{record.session_id}"
+    session_name = polyglav_session_name(
+        record.user_id,
+        owner,
+        record.scope,
+        record.session_id,
+    )
     handle = runtime.chat(prompt, session=session_name, origin="hub")
     record.add_cancel_hook(lambda: runtime.cancel(handle.turn_id))
     countdown = 0

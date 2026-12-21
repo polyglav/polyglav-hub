@@ -2,7 +2,7 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.12.0
+## v0.12.0 - 2026-12-21
 
 - Added hub roles and permission checks.
 - Added hub role and user management API.
@@ -43,6 +43,7 @@ Newest first. Each version groups code and behavior changes.
 - Changed floating assistant into a bottom-right floating panel with outside click close.
 - Added shared icon scope controls and a no-context assistant scope.
 - Changed assistant actions and send button styling.
+- Fixed OpenCode session headers on Hub chat turns.
 
 ## v0.11.0 - 2026-12-20
 

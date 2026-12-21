@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import time
 
 from polyglav_chat import runtime
@@ -81,3 +82,18 @@ def test_embedded_runner_requires_profile() -> None:
     events, closed = turn.wait_events(0, timeout=3)
     assert closed
     assert any(e["type"] == "error" and e["code"] == "provider_not_configured" for e in events)
+
+
+def test_polyglav_session_name_is_coded_and_stable() -> None:
+    name = runtime.polyglav_session_name("user-1", "app-1", "app", "session-1")
+    assert re.fullmatch(r"ses_\d{8}_\d{6}_[0-9a-z]{6}", name)
+    assert name == runtime.polyglav_session_name("user-1", "app-1", "app", "session-1")
+    assert name != runtime.polyglav_session_name("user-2", "app-1", "app", "session-1")
+    assert name != runtime.polyglav_session_name("user-1", "app-2", "app", "session-1")
+    assert name != runtime.polyglav_session_name("user-1", "app-1", "app", "session-2")
+    assistant = runtime.polyglav_session_name("user-1", "app-1", "app")
+    assert assistant == runtime.polyglav_session_name("user-1", "app-1", "app")
+    assert assistant != runtime.polyglav_session_name("user-1", "app-1", "web")
+    assert assistant != runtime.polyglav_session_name(
+        "user-1", "app-1", "app", "session-1"
+    )

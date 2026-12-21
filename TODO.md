@@ -13,4 +13,3 @@ Open tasks only. Grouping and order in `PLAN.md` decide what comes next. Finishe
 - [ ] Add security, schema invariant, tenant isolation, cross-app reference, and accessibility coverage.
 - [ ] Add the full real-server acceptance script.
 - [ ] Add deployment and reverse proxy checks.
-- [ ] Verify v0.12.0 in a running hub and record acceptance evidence before closing the version.
