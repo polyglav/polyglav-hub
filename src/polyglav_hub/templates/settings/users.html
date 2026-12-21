@@ -9,7 +9,7 @@
   </div>
   <div class="card table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">{{ t('access.name') }}</th><th scope="col">{{ t('access.email') }}</th><th scope="col">{{ t('settings.user_roles') }}</th><th scope="col">{{ t('settings.status') }}</th><th scope="col">{{ t('settings.actions') }}</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('access.name') }}</th><th scope="col">{{ t('access.email') }}</th><th scope="col">{{ t('settings.user_roles') }}</th><th scope="col">{{ t('settings.status') }}</th><th scope="col" class="actions-col">{{ t('settings.actions') }}</th></tr></thead>
       <tbody>
         {% set me = current_user() %}
         {% for user in users %}
@@ -22,8 +22,8 @@
               {% elif user['disabled_at'] %}<span class="badge">{{ t('settings.disabled') }}</span>
               {% else %}<span class="badge">{{ t('settings.active') }}</span>{% endif %}
             </td>
-            <td>
-              <div class="row">
+            <td class="actions-col">
+              <div class="table-actions">
                 <a class="button button-icon button-sm" href="/settings/users/{{ user['id'] }}" aria-label="{{ t('settings.edit_user') }}" title="{{ t('settings.edit_user') }}">{{ icon('edit') }}</a>
                 {% if can_hub('hub.users.manage') and user['id'] != me['id'] %}
                   {% if user['deleted_at'] %}

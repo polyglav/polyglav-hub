@@ -8,23 +8,25 @@
   </div>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th scope="col">{{ t('settings.name') }}</th><th scope="col">{{ t('settings.key') }}</th><th scope="col">{{ t('settings.permissions') }}</th><th scope="col">{{ t('settings.actions') }}</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('settings.name') }}</th><th scope="col">{{ t('settings.key') }}</th><th scope="col">{{ t('settings.permissions') }}</th><th scope="col" class="actions-col">{{ t('settings.actions') }}</th></tr></thead>
       <tbody>
         {% for role in roles %}
           <tr>
             <td>{{ role['name'] }}{% if role['is_system'] %} <span class="badge">{{ t('settings.system_role') }}</span>{% endif %}{% if role['description'] %}<br><span class="muted">{{ role['description'] }}</span>{% endif %}</td>
             <td class="mono">{{ role['key'] }}</td>
             <td>{% for permission in role['permissions'] %}<span class="badge mono">{{ permission }}</span> {% else %}<span class="muted">—</span>{% endfor %}</td>
-            <td>
-              <div class="row">
+            <td class="actions-col">
+              {% if not role['is_system'] %}
+              <div class="table-actions">
                 <a class="button button-icon button-sm" href="/settings/roles/{{ role['id'] }}" aria-label="{{ t('settings.edit_role') }}" title="{{ t('settings.edit_role') }}">{{ icon('edit') }}</a>
-                {% if can_hub('hub.roles.manage') and not role['is_system'] %}
+                {% if can_hub('hub.roles.manage') %}
                   <form method="post" action="/settings/roles/{{ role['id'] }}/delete" data-confirm="{{ t('settings.delete_role_confirm') }}">
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
                     <button class="button button-icon button-sm" type="submit" aria-label="{{ t('settings.delete_role') }}" title="{{ t('settings.delete_role') }}">{{ icon('trash') }}</button>
                   </form>
                 {% endif %}
               </div>
+              {% endif %}
             </td>
           </tr>
         {% endfor %}

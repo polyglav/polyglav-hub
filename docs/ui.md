@@ -154,7 +154,7 @@ Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, 
 - Tabs: Info, System, Roles, and Users, visible per hub permission.
 - Info shows hub version and the non-secret deployment configuration table.
 - System contains the instance settings form with allow registration, invitation lifetime, minimum password length, session lifetime, maximum upload size, and base URL fields.
-- Roles lists hub roles with icon-only edit and delete actions. Create and edit use dedicated role editor pages with name, description, permission checkboxes, and save or cancel actions. System roles are read-only.
+- Roles lists hub roles with icon-only edit and delete actions on custom roles only. Actions stay in one horizontal row in a compact non-wrapping column. Create and edit use dedicated role editor pages with name, description, permission checkboxes, and save or cancel actions. System roles are read-only and show no edit control.
 - Users lists current and soft-deleted accounts with hub roles, account state, and icon-only edit, disable or enable, soft delete, and restore actions. Edit opens a dedicated user page with one role checkbox form and one Save action.
 
 ### Assistant Surfaces

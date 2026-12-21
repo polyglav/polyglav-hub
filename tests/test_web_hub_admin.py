@@ -33,6 +33,8 @@ def test_hub_admin_screen_creates_roles_and_assigns_users(
         other = create_user(db, "other@example.com", "Other", "a long password")
     roles_html = client.get("/settings?tab=roles").get_data(as_text=True)
     assert "Roles" in roles_html and "Create role" in roles_html
+    administrator = db.execute("SELECT id FROM hub_roles WHERE key = 'administrator'").fetchone()
+    assert f'href="/settings/roles/{administrator["id"]}"' not in roles_html
     token = _csrf_from(roles_html)
     assert client.get("/settings/roles/new").status_code == 200
     users_html = client.get("/settings?tab=users").get_data(as_text=True)
@@ -49,6 +51,8 @@ def test_hub_admin_screen_creates_roles_and_assigns_users(
     assert "Created role Installer." in created.get_data(as_text=True)
     role_row = db.execute("SELECT id FROM hub_roles WHERE key = 'installer'").fetchone()
     assert role_row is not None
+    roles_after = client.get("/settings?tab=roles").get_data(as_text=True)
+    assert "table-actions" in roles_after
     editor = client.get(f"/settings/roles/{role_row['id']}").get_data(as_text=True)
     assert "Edit role" in editor and "hub.apps.install" in editor
     role = db.execute("SELECT id FROM hub_roles WHERE key = 'installer'").fetchone()

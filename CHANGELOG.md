@@ -37,6 +37,7 @@ Newest first. Each version groups code and behavior changes.
 - Changed chat session titles to inline editing and removed duplicate rename actions.
 - Removed duplicate export button from chat header.
 - Moved new chat action beside app sidebar menu.
+- Fixed role and user table action alignment.
 
 ## v0.11.0 - 2026-12-20
 
