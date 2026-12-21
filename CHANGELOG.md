@@ -24,6 +24,7 @@ Newest first. Each version groups code and behavior changes.
 - Fixed assistant scope button contrast and test kernel constraints.
 - Fixed package sync migration output.
 - Changed install app card actions to icons.
+- Changed temporary messages to top right toasts.
 
 ## v0.11.0 - 2026-12-20
 

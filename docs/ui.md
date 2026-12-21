@@ -147,7 +147,7 @@ Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, 
 
 - Account details form with display name and email.
 - Change password form with current, new, and confirmation fields and password hint.
-- Action feedback uses inline alerts and toasts.
+- Flash messages and temporary action feedback render as dismissible top-right toasts below the topbar. Errors stay announced as alerts; persistent form validation stays inline.
 
 ### Settings
 
