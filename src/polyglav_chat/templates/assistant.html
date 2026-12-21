@@ -8,7 +8,7 @@
         <span class="assistant-context" data-assistant-context>{{ assistant_context_label }}</span>
       </div>
       <div class="assistant-header-actions">
-        {% if assistant_open_chat_url %}<a class="icon-button" data-assistant-open-chat href="{{ assistant_open_chat_url }}" aria-label="{{ t('chat.open_in_chat') }}" title="{{ t('chat.open_in_chat') }}">{{ icon('layers', 16) }}</a>{% endif %}
+        <a class="icon-button" data-assistant-open-chat href="{{ assistant_open_chat_url or '/apps' }}" aria-label="{{ t('chat.open_in_chat') if assistant_open_chat_url else t('nav.apps') }}" title="{{ t('chat.open_in_chat') if assistant_open_chat_url else t('nav.apps') }}">{{ icon('box-arrow-up-right', 16) }}</a>
         <button type="button" class="icon-button" data-assistant-close aria-label="{{ t('chat.close') }}" title="{{ t('chat.close') }}">{{ icon('x', 16) }}</button>
       </div>
     </header>

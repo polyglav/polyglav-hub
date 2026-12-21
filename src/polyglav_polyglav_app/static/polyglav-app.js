@@ -1,6 +1,6 @@
 import { loadMessages, t } from "/static/js/i18n.js";
 
-await loadMessages("en");
+loadMessages("en").catch(() => {});
 
 const EVENT_TYPES = [
   "turn.started", "token", "thinking", "tool.started", "tool.updated",

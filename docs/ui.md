@@ -162,7 +162,7 @@ Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, 
 These surfaces are provided by the Chat module.
 
 - A floating assistant button appears on hub and app pages except auth and full-page chat routes.
-- The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, open-in-chat link when Polyglav is accessible, and close button.
+- The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, a box-arrow-up-right link to the Polyglav app chat or apps window, and close button. The floating button binds immediately without waiting for locale loading.
 - The composer remains pinned to the bottom of the panel and the page chat composer occupies its own fixed bottom row without overlapping borders. It contains a radio group with compact icon-labelled scope options beside the send button: This app inside an app, All apps everywhere, and Web only. The selected scope is submitted with each turn. Switching scope clears transient turns and attachments.
 - Empty state shows a context title, copy, and suggestion buttons that fill and submit prompts.
 - Turns show user prompt and safe assistant answer in a live region.

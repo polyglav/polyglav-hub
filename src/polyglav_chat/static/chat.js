@@ -6,7 +6,7 @@ const EVENT_TYPES = [
   "usage", "footer", "error", "turn.cancelled", "turn.finished",
 ];
 
-await loadMessages("en");
+loadMessages("en").catch(() => {});
 
 const root = document.querySelector("[data-chat-assistant]");
 if (root) {
@@ -102,7 +102,8 @@ if (root) {
 
   function setOpen(open) {
     panel.hidden = !open;
-    root.closest(".app-shell")?.classList.toggle("assistant-open", open);
+    const shell = root.closest(".app-shell") || document.getElementById("app-shell");
+    shell?.classList.toggle("assistant-open", open);
     fab.setAttribute("aria-expanded", String(open));
     if (open) input.focus();
   }

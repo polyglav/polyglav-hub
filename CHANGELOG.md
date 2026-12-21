@@ -27,6 +27,7 @@ Newest first. Each version groups code and behavior changes.
 - Changed temporary messages to top right toasts.
 - Fixed chat composer bottom layout.
 - Added Polyglav provider and model selection.
+- Fixed assistant button and app link.
 
 ## v0.11.0 - 2026-12-20
 

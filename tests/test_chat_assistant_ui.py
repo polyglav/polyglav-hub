@@ -78,7 +78,12 @@ def test_assistant_markup_scope_radio_and_assets(app: Flask, client, db, tmp_pat
     assert re.search(r'value="app"[^>]*checked', app_page)
     assert 'value="all"' in app_page and 'value="web"' in app_page
     assert "This app" in app_page and "All apps" in app_page and "Web only" in app_page
+    assert 'data-assistant-open-chat' in app_page
+    assert 'data-assistant-open-chat href="/apps"' in app_page
     script = client.get("/packages/chat/static/chat.js")
     assert script.status_code == 200
+    js = script.get_data(as_text=True)
+    assert 'await loadMessages' not in js
+    assert 'root.closest(".app-shell")' in js
     css = client.get("/packages/chat/static/chat.css")
     assert css.status_code == 200
