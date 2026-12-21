@@ -139,3 +139,62 @@ def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, d
     )
     assert test.status_code == 200
     assert test.get_json()["data"]["result"]["connected"] is True
+
+
+def test_polyglav_archive_excludes_sessions_and_secrets_and_uninstall_cleans(
+    app: Flask, client, db, monkeypatch
+) -> None:
+    import io
+    import zipfile
+
+    from polyglav_chat import MANIFEST as CHAT_MANIFEST
+    from polyglav_chat import portability as chat_portability
+    from polyglav_chat import services as chat_services
+    from polyglav_hub.domain.portability import export_app_archive
+    from polyglav_hub.domain.uninstall import uninstall_app
+
+    owner, app_row, csrf = _setup(app, client, db, monkeypatch)
+    movie = client.post(
+        "/a/polyglav/chat/new", data={"_csrf": csrf}, follow_redirects=False
+    )
+    session_id = movie.headers["Location"].rsplit("/", 1)[-1]
+    with transaction(db):
+        chat_services.update_profile(
+            db, app_row["id"], {"provider": "openai", "model": "test-model"}
+        )
+    chat_services.set_secret(app.config["DATA_DIR"], app_row["id"], "openai", "archive-secret")
+    with transaction(db):
+        chat_services.create_turn(db, app_row["id"], owner["id"], session_id, "private prompt text")
+    with app.app_context():
+        archive_bytes = export_app_archive(db, app_row["id"], data_dir=app.config["DATA_DIR"])
+        with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+            assert "manifest.json" in archive.namelist()
+            data_text = archive.read("data.json").decode("utf-8")
+        assert "private prompt text" not in data_text
+        assert "archive-secret" not in data_text
+        assert session_id not in data_text
+        assert "test-model" in data_text
+        handler = chat_portability.export_handler()
+        exported = handler["export"](db, app_row["id"])
+        assert exported["profiles"][0]["model"] == "test-model"
+        assert "api_key" not in str(exported)
+        with transaction(db):
+            handler["import_"](db, app_row["id"], {"profiles": exported["profiles"]}, {})
+            imported = db.execute(
+                "SELECT model FROM chat_agent_profiles WHERE app_id = ?", (app_row["id"],)
+            ).fetchone()
+            assert imported["model"] == "test-model"
+        workspace = Path(app.config["DATA_DIR"]) / "agents" / app_row["id"]
+        workspace.mkdir(parents=True, exist_ok=True)
+        (workspace / "note.txt").write_text("agent workspace")
+        with transaction(db):
+            uninstall_app(
+                db,
+                app_row["id"],
+                owner["id"],
+                confirm_slug="polyglav",
+                archive_confirmed=True,
+            )
+    assert not (Path(app.config["DATA_DIR"]) / "secrets" / "apps" / app_row["id"]).exists()
+    assert not workspace.exists()
+    assert db.execute("SELECT COUNT(*) FROM chat_sessions WHERE app_id = ?", (app_row["id"],)).fetchone()[0] == 0

@@ -48,6 +48,39 @@ def export_handler() -> dict[str, Any]:
         return {"profiles": profiles}
 
     def import_(connection: sqlite3.Connection, app_id: str, data: dict[str, Any], file_ids: dict[str, str]) -> dict[str, Any]:
+        from polyglav_chat.services import PROFILE_FIELDS
+        from polyglav_hub.domain.clock import new_id, now_iso
+
+        profiles = data.get("profiles") if isinstance(data, dict) else None
+        if not isinstance(profiles, list):
+            return {}
+        for item in profiles[:1]:
+            if not isinstance(item, dict):
+                continue
+            values = {
+                key: item.get(key)
+                for key in PROFILE_FIELDS
+                if key in item
+            }
+            now = now_iso()
+            existing = connection.execute(
+                "SELECT id FROM chat_agent_profiles WHERE app_id = ? AND app_key = 'chat'",
+                (app_id,),
+            ).fetchone()
+            if existing is None:
+                profile_id = new_id()
+                columns = ["id", "app_id", "app_key", *values.keys(), "created_at", "updated_at"]
+                placeholders = ", ".join("?" for _ in columns)
+                connection.execute(
+                    f"INSERT INTO chat_agent_profiles ({', '.join(columns)}) VALUES ({placeholders})",
+                    (profile_id, app_id, "chat", *values.values(), now, now),
+                )
+            elif values:
+                assignments = ", ".join(f"{key} = ?" for key in values)
+                connection.execute(
+                    f"UPDATE chat_agent_profiles SET {assignments}, updated_at = ? WHERE id = ?",
+                    (*values.values(), now, existing["id"]),
+                )
         return {}
 
     return {"key": "chat.data", "export": export, "import_": import_}
