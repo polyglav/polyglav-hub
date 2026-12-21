@@ -299,6 +299,11 @@ def _scope_prompt(scope: str, context: dict[str, Any], base_prompt: str) -> str:
             "You have web-only scope. Do not access hub or app data, tools, or files. "
             "Answer from general knowledge and web search results only."
         )
+    elif scope == "none":
+        lines.append(
+            "You have no app or web context. Answer only from your general knowledge. "
+            "Do not access apps, tools, files, or web search."
+        )
     else:
         lines.append(
             "You have global hub scope. You may use apps the current user can access, "
@@ -372,7 +377,25 @@ def build_embedded_runtime(
     cfg.apply("reasoning", str(profile.get("reasoning") or "auto"))
     cfg.apply("tool_calling", True)
     cfg.apply("stream_retry_delay", 0)
-    if scope == "web":
+    if scope == "none":
+        cfg.apply("tools.allow", ["__no_tools__"])
+        cfg.apply(
+            "tool_permission",
+            {
+                "read": "deny",
+                "list": "deny",
+                "bash": "deny",
+                "edit": "deny",
+                "vcs": "deny",
+                "call": "deny",
+                "delegate": "deny",
+                "catalog": "deny",
+                "mcp": "deny",
+                "ask": "deny",
+                "web": "deny",
+            },
+        )
+    elif scope == "web":
         cfg.apply("tools.allow", ["web_search", "web_fetch"])
         cfg.apply(
             "tool_permission",

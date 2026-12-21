@@ -1,6 +1,7 @@
 {% from "components/icons.html" import icon %}
 {% from "components/logo.html" import logo %}
 {% from "components/popover.html" import popover %}
+{% from "components/icon_options.html" import icon_options %}
 {% set current = current_user() %}
 {% set app = current_app_instance() %}
 <!doctype html>
@@ -122,18 +123,15 @@
         <div class="topbar-actions">
           <button type="button" class="icon-button" data-theme-toggle aria-label="{{ t('nav.theme') }}" title="{{ t('nav.theme') }}" aria-pressed="false">{{ icon('sun') }}</button>
           {% set initial_scope = 'app' if app else 'global' %}
+          {% set search_scopes = ([{'key': 'app', 'icon': 'layers', 'label': t('search.this_app'), 'selected': initial_scope == 'app'}] if app else []) + [{'key': 'global', 'icon': 'grid', 'label': t('search.all_apps'), 'selected': initial_scope == 'global'}, {'key': 'web', 'icon': 'globe', 'label': t('search.web'), 'selected': initial_scope == 'web'}] %}
           {% call popover(t('nav.search'), icon_name='search', menu_class='search-menu', details_class='search-popover') %}
             <form class="search-popover-form" method="get" action="{{ '/a/' ~ app['slug'] ~ '/search' if app else '/search' }}">
               <input type="hidden" name="scope" value="{{ initial_scope }}" data-search-scope-input>
               <div class="search-popover-field">
                 <label class="sr-only" for="topbar-search-input">{{ t('search.title') }}</label>
                 <textarea id="topbar-search-input" name="q" rows="1" required autocomplete="off" placeholder="{{ t('search.placeholder') }}" data-search-input></textarea>
-                <div class="search-popover-actions" role="group" aria-label="{{ t('search.scope') }}">
-                  {% if app %}
-                    <button type="button" class="icon-button search-scope-button" data-search-scope="app" aria-label="{{ t('search.this_app') }}" title="{{ t('search.this_app') }}" aria-pressed="true">{{ icon('layers', 16) }}</button>
-                  {% endif %}
-                  <button type="button" class="icon-button search-scope-button" data-search-scope="global" aria-label="{{ t('search.all_apps') }}" title="{{ t('search.all_apps') }}" aria-pressed="{{ 'true' if not app else 'false' }}">{{ icon('grid', 16) }}</button>
-                  <button type="button" class="icon-button search-scope-button" data-search-scope="web" aria-label="{{ t('search.web') }}" title="{{ t('search.web') }}" aria-pressed="false">{{ icon('globe', 16) }}</button>
+                <div class="search-popover-actions">
+                  {{ icon_options(search_scopes, t('search.scope'), mode='switch', group_class='search-scope-group', item_attr='data-search-scope', item_class='search-scope-button') }}
                   <button type="submit" class="icon-button search-submit" aria-label="{{ t('search.button') }}" title="{{ t('search.button') }}" disabled>{{ icon('search', 16) }}</button>
                 </div>
               </div>

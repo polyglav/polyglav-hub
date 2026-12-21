@@ -25,11 +25,11 @@ if (root) {
   const appId = root.dataset.appId || "";
   const appSlug = root.dataset.appSlug || "";
   const appName = root.dataset.appName || "";
-  const scopeRadios = Array.from(root.querySelectorAll("[data-assistant-scope]"));
+  const scopeInput = root.querySelector("[data-icon-option-input]");
   const state = { running: false, turnId: null, source: null, files: [], pendingDecision: null, turns: [] };
 
   function selectedScope() {
-    return scopeRadios.find((radio) => radio.checked)?.value || "all";
+    return scopeInput?.value || "none";
   }
 
   function setStatus(message) {
@@ -75,6 +75,10 @@ if (root) {
       label.textContent = t("chat.scope_web");
       title.textContent = t("chat.ask_web");
       copy.textContent = t("chat.web_context_copy");
+    } else if (scope === "none") {
+      label.textContent = t("chat.scope_none");
+      title.textContent = t("chat.ask_knowledge");
+      copy.textContent = t("chat.none_context_copy");
     } else {
       label.textContent = root.dataset.contextLabel || t("chat.scope_all");
       title.textContent = t("chat.ask_about_context");
@@ -227,8 +231,7 @@ if (root) {
       form.requestSubmit();
     }
   });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function submitForm() {
     const prompt = input.value.trim() || (state.files.length ? t("chat.review_attachments") : "");
     if (!prompt || state.running) return;
     const files = state.files.slice();
@@ -236,6 +239,16 @@ if (root) {
     state.files = [];
     syncComposer();
     submitTurn(prompt, files);
+  }
+
+  send.addEventListener("click", (event) => {
+    if (send.disabled) return;
+    event.preventDefault();
+    form.requestSubmit();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitForm();
   });
   stop.addEventListener("click", () => {
     if (!state.turnId) return;
@@ -252,18 +265,17 @@ if (root) {
     syncComposer();
     input.focus();
   });
-  for (const radio of scopeRadios) {
-    radio.addEventListener("change", () => {
-      if (state.running && state.turnId) {
-        fetch(`/api/v1/chat/assistant/turns/${state.turnId}/cancel`, {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "X-CSRF-Token": csrf },
-        }).catch(() => {});
-      }
-      resetTransient();
-    });
-  }
+  scopeInput?.addEventListener("change", () => {
+    if (state.running && state.turnId) {
+      fetch(`/api/v1/chat/assistant/turns/${state.turnId}/cancel`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrf },
+      }).catch(() => {});
+    }
+    resetTransient();
+  });
+  input.addEventListener("compositionend", syncComposer);
   for (const suggestion of root.querySelectorAll("[data-assistant-suggestion]")) {
     suggestion.addEventListener("click", () => {
       input.value = suggestion.dataset.assistantSuggestion || "";

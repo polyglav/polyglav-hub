@@ -8,7 +8,7 @@ from typing import Any
 from polyglav_hub.domain.clock import new_id, now_iso
 from polyglav_hub.errors import ApiError
 
-SCOPES = ("app", "global", "web")
+SCOPES = ("app", "global", "web", "none")
 REQUESTED_TITLE = "New chat"
 
 

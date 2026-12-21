@@ -1,0 +1,12 @@
+{% from "components/icons.html" import icon %}
+{% macro icon_options(items, label, mode='switch', group_class='', item_attr='', hidden_name='', hidden_value='', item_class='') -%}
+{% set selected_items = items|selectattr('selected')|list %}
+<div class="icon-option-group {{ group_class }}" data-icon-option-group data-mode="{{ mode }}" role="{{ 'group' if mode == 'switch' else 'radiogroup' }}" aria-label="{{ label }}">
+  {% for item in items %}
+    <button type="button" class="icon-button icon-option{% if item_class %} {{ item_class }}{% endif %}{% if item.selected %} is-selected{% endif %}"{% if mode != 'switch' %} role="radio"{% endif %}{% if item_attr %} {{ item_attr }}="{{ item.key }}"{% endif %} data-icon-option-value="{{ item.key }}" aria-label="{{ item.label }}" title="{{ item.label }}"{% if mode == 'switch' %} aria-pressed="{{ 'true' if item.selected else 'false' }}"{% else %} aria-checked="{{ 'true' if item.selected else 'false' }}" tabindex="{{ '0' if item.selected or (not selected_items and loop.first) else '-1' }}"{% endif %}>{{ icon(item.icon, 16) }}</button>
+  {% endfor %}
+</div>
+{% if mode == 'radio' -%}
+<input type="hidden" name="{{ hidden_name }}" value="{{ hidden_value or 'none' }}" data-icon-option-input>
+{%- endif %}
+{%- endmacro %}

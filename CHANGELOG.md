@@ -40,6 +40,9 @@ Newest first. Each version groups code and behavior changes.
 - Fixed role and user table action alignment.
 - Fixed assistant script loading on app pages.
 - Fixed assistant placement to hide inside the Polyglav app.
+- Changed floating assistant into a bottom-right floating panel with outside click close.
+- Added shared icon scope controls and a no-context assistant scope.
+- Changed assistant actions and send button styling.
 
 ## v0.11.0 - 2026-12-20
 

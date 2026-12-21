@@ -119,6 +119,23 @@ def test_assistant_scope_validation_and_streaming_turn(app: Flask, db, tmp_path,
         assert web.status_code == 202
         tools = client.get("/api/v1/chat/tools?scope=web").get_json()["data"]["tools"]
         assert tools == []
+        none_turn = client.post(
+            "/api/v1/chat/assistant/turns",
+            json={"prompt": "hello", "scope": "none"},
+            headers={"X-CSRF-Token": csrf},
+        )
+        assert none_turn.status_code == 202
+        none_id = none_turn.get_json()["data"]["turn"]["id"]
+        deadline = time.time() + 3
+        none_state = None
+        while time.time() < deadline:
+            none_state = client.get(f"/api/v1/chat/assistant/turns/{none_id}").get_json()["data"]["turn"]
+            if none_state["closed"]:
+                break
+            time.sleep(0.02)
+        assert none_state and none_state["content"] == "none:hello"
+        none_tools = client.get("/api/v1/chat/tools?scope=none").get_json()["data"]["tools"]
+        assert none_tools == []
     finally:
         runtime.set_runner_factory(None)
 

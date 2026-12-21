@@ -1,4 +1,5 @@
 {% from "components/icons.html" import icon %}
+{% from "components/icon_options.html" import icon_options %}
 <div data-chat-assistant data-app-id="{{ assistant_app_id }}" data-app-slug="{{ assistant_app_slug }}" data-app-name="{{ assistant_app_name }}" data-initial-scope="{{ assistant_initial_scope }}" data-context-label="{{ assistant_context_label }}">
   <button type="button" class="assistant-fab" data-assistant-toggle aria-label="{{ t('chat.open_assistant') }}" title="{{ t('chat.ask_polyglav') }}" aria-controls="assistant-panel" aria-expanded="false">{{ icon('message-circle', 20) }}</button>
   <aside class="assistant-panel" id="assistant-panel" role="complementary" aria-label="{{ t('chat.assistant') }}" hidden>
@@ -30,30 +31,15 @@
       <div class="assistant-composer-box">
         <textarea id="assistant-input" name="prompt" rows="1" placeholder="{{ t('chat.placeholder') }}" data-assistant-input></textarea>
         <div class="assistant-attachments" data-assistant-attachments></div>
+        <span class="assistant-status" data-assistant-status role="status" aria-live="polite"></span>
+        {% set assistant_scopes = ([{'key': 'app', 'icon': 'layers', 'label': t('chat.scope_app'), 'selected': assistant_initial_scope == 'app'}] if assistant_app_id else []) + [{'key': 'all', 'icon': 'grid', 'label': t('chat.scope_all'), 'selected': assistant_initial_scope == 'all'}, {'key': 'web', 'icon': 'globe', 'label': t('chat.scope_web'), 'selected': assistant_initial_scope == 'web'}] %}
         <div class="assistant-input-actions">
-          <span class="assistant-status" data-assistant-status role="status" aria-live="polite"></span>
-          <div class="assistant-scope-group" role="radiogroup" aria-label="{{ t('chat.scope') }}">
-            {% if assistant_app_id %}
-            <label class="assistant-scope-option" title="{{ t('chat.scope_app') }}">
-              <input type="radio" name="scope" value="app" data-assistant-scope {% if assistant_initial_scope == 'app' %}checked{% endif %}>
-              <span class="icon" aria-hidden="true">{{ icon('layers', 16) }}</span>
-              <span class="sr-only">{{ t('chat.scope_app') }}</span>
-            </label>
-            {% endif %}
-            <label class="assistant-scope-option" title="{{ t('chat.scope_all') }}">
-              <input type="radio" name="scope" value="all" data-assistant-scope {% if assistant_initial_scope == 'all' %}checked{% endif %}>
-              <span class="icon" aria-hidden="true">{{ icon('grid', 16) }}</span>
-              <span class="sr-only">{{ t('chat.scope_all') }}</span>
-            </label>
-            <label class="assistant-scope-option" title="{{ t('chat.scope_web') }}">
-              <input type="radio" name="scope" value="web" data-assistant-scope {% if assistant_initial_scope == 'web' %}checked{% endif %}>
-              <span class="icon" aria-hidden="true">{{ icon('globe', 16) }}</span>
-              <span class="sr-only">{{ t('chat.scope_web') }}</span>
-            </label>
+          {{ icon_options(assistant_scopes, t('chat.scope'), mode='radio', group_class='assistant-scope-group', item_attr='data-assistant-scope', hidden_name='scope', hidden_value=assistant_initial_scope) }}
+          <div class="assistant-action-buttons">
+            <button type="button" class="icon-button" data-assistant-attach aria-label="{{ t('chat.attach') }}" title="{{ t('chat.attach') }}">{{ icon('paperclip', 16) }}</button>
+            <button type="button" class="icon-button" data-assistant-stop aria-label="{{ t('chat.stop') }}" title="{{ t('chat.stop') }}" hidden>{{ icon('x', 16) }}</button>
+            <button type="submit" class="icon-button assistant-send" data-assistant-send aria-label="{{ t('chat.send') }}" title="{{ t('chat.send') }}" disabled>{{ icon('arrow-up', 16) }}</button>
           </div>
-          <button type="button" class="icon-button" data-assistant-attach aria-label="{{ t('chat.attach') }}" title="{{ t('chat.attach') }}">{{ icon('paperclip', 16) }}</button>
-          <button type="button" class="icon-button" data-assistant-stop aria-label="{{ t('chat.stop') }}" title="{{ t('chat.stop') }}" hidden>{{ icon('x', 16) }}</button>
-          <button type="submit" class="icon-button icon-button-primary assistant-send" data-assistant-send aria-label="{{ t('chat.send') }}" title="{{ t('chat.send') }}" disabled>{{ icon('arrow-up', 16) }}</button>
         </div>
       </div>
       <input type="file" data-assistant-file hidden multiple>

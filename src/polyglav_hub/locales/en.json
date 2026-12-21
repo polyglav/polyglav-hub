@@ -724,5 +724,9 @@
   "polyglav.provider_connected": "Connected.",
   "polyglav.session_title": "Session title",
   "polyglav.edit_session_title": "Edit session title",
-  "polyglav.title_required": "Session title is required."
+  "polyglav.title_required": "Session title is required.",
+  "chat.scope_none": "No context",
+  "chat.ask_knowledge": "Ask Polyglav",
+  "chat.none_context_copy": "Answers from the model's general knowledge only.",
+  "chat.no_context": "No context"
 }

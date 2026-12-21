@@ -451,7 +451,7 @@ Chat turns stream over SSE with JSON event payloads and sequence ids. Event type
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/v1/chat/assistant/turns` | Start an assistant turn with `prompt`, `scope` (`app`, `all`, `web`), and `app_id` for app scope |
+| POST | `/api/v1/chat/assistant/turns` | Start an assistant turn with `prompt`, `scope` (`app`, `all`, `web`, `none`), and `app_id` for app scope |
 | GET | `/api/v1/chat/assistant/turns/<turn_id>` | Read current turn status and accumulated output |
 | GET | `/api/v1/chat/assistant/turns/<turn_id>/events` | Stream SSE events, optional `after` sequence replay |
 | POST | `/api/v1/chat/assistant/turns/<turn_id>/cancel` | Cancel one owned running turn |
@@ -481,7 +481,7 @@ Chat turns stream over SSE with JSON event payloads and sequence ids. Event type
 | POST | `/api/v1/apps/<app_id>/chat/profile/models` | Refresh provider models using stored credentials |
 | POST | `/api/v1/apps/<app_id>/chat/profile/test` | Probe the stored profile provider connection |
 
-Assistant app scope requires app access and can use only tools from the current app's package closure. Global scope can address only apps the user can access and rechecks permissions per tool call. Web-only scope exposes no hub or app tools. Secrets are never returned by APIs or included in exports.
+Assistant app scope requires app access and can use only tools from the current app's package closure. Global scope can address only apps the user can access and rechecks permissions per tool call. Web-only scope exposes no hub or app tools. No-context scope exposes no tools and answers only from model knowledge. Secrets are never returned by APIs or included in exports.
 
 
 ## Conventions For Modules And Apps

@@ -43,6 +43,7 @@ The floating assistant is available from hub pages and non-Polyglav app pages. I
 - **This app** requires app access and pins the trusted app id. Tools are restricted to the active app's package dependency closure. Cross-app access is denied.
 - **All apps** starts on hub pages and can use apps the current user can access. Each tool call validates target app membership, visibility, and permissions.
 - **Web only** exposes no hub or app tools and includes no app context. Only web tools are allowed when configured.
+- **No context** is represented by clearing all radio selections. It exposes no tools or web access and answers only from the model's general knowledge.
 
 Scope is selected per turn and validated server-side. Changing scope clears transient turns and attachments. Assistant turns are transient; full-page chats persist in the Polyglav app.
 

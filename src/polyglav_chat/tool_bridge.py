@@ -45,7 +45,7 @@ def allowed_tool_entries(
     scope: str,
     context_app_id: str | None = None,
 ) -> list[dict[str, Any]]:
-    if scope == "web":
+    if scope in {"web", "none"}:
         return []
     if scope not in {"app", "all"}:
         raise ApiError("validation_error", "Unknown chat scope", 422, {"field": "scope"})
@@ -102,10 +102,10 @@ def execute_tool(
     context_app_id: str | None = None,
     request_id: str | None = None,
 ) -> Any:
-    if scope == "web":
+    if scope in {"web", "none"}:
         raise ApiError(
             "forbidden",
-            "Hub and app tools are not available in web-only scope",
+            "Tools are not available in this scope",
             403,
         )
     if arguments is None:

@@ -68,27 +68,44 @@ def test_assistant_markup_scope_radio_and_assets(app: Flask, client, db, tmp_pat
     home = client.get("/home").get_data(as_text=True)
     assert "data-chat-assistant" in home
     assert 'role="radiogroup"' in home
-    assert 'value="all"' in home and 'value="web"' in home
-    assert 'value="app"' not in home
+    assert 'role="radio"' in home
+    assert 'data-assistant-scope="all"' in home and 'data-assistant-scope="web"' in home
+    assert 'data-assistant-scope="app"' not in home
+    assert 'aria-checked="true"' in home
+    assert 'tabindex="-1"' in home
     assert '/packages/chat/static/chat.js' in home
     assert '/packages/chat/static/chat.css' in home
     app_page = client.get(f"/a/{app_row['slug']}").get_data(as_text=True)
     assert "data-chat-assistant" in app_page
     import re
-    assert re.search(r'value="app"[^>]*checked', app_page)
-    assert 'value="all"' in app_page and 'value="web"' in app_page
+    assert re.search(r'data-assistant-scope="app"[^>]*aria-checked="true"', app_page)
+    assert 'data-assistant-scope="all"' in app_page and 'data-assistant-scope="web"' in app_page
     assert "This app" in app_page and "All apps" in app_page and "Web only" in app_page
+    assert 'aria-pressed="true"' in home
     assert 'data-assistant-open-chat' in app_page
     assert 'data-assistant-open-chat href="/apps"' in app_page
     script = client.get("/packages/chat/static/chat.js")
-    assert script.status_code == 200
     js = script.get_data(as_text=True)
-    assert 'await loadMessages' not in js
+    assert 'data-icon-option-input' in js
+    assert 'scopeInput?.value || "none"' in js
+    assert 'data-assistant-scope' not in js
     app_js = client.get("/static/js/app.js").get_data(as_text=True)
     assert 'data-assistant-toggle' in app_js
     assert 'setAssistantOpen' in app_js
+    assert 'data-icon-option-input' in app_js
+    assert 'bindIconOptionGroups' in app_js
+    assert 'event.target.closest("[data-chat-assistant]")' in app_js
     css = client.get("/packages/chat/static/chat.css")
     assert css.status_code == 200
+    css_text = css.get_data(as_text=True)
+    assert "border-radius: 14px" in css_text
+    assert "bottom: calc(20px + 46px + 12px)" in css_text
+    assert ".assistant-suggestions { display: grid" in css_text
+    assert 'class="icon-button assistant-send"' in app_page
+    assert "icon-button-primary" not in app_page
+    app_css = client.get("/static/css/components.css").get_data(as_text=True)
+    assert ".assistant-input-actions .assistant-send" in app_css
+    assert "background: transparent" in app_css
 
 
 def test_assistant_shows_on_non_chat_app_and_hides_in_polyglav_app(

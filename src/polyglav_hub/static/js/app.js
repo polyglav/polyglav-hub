@@ -61,6 +61,73 @@ document.addEventListener("click", (event) => {
   }
 });
 
+function syncOptionInput(group, value) {
+  const input = group.nextElementSibling?.matches?.("[data-icon-option-input]")
+    ? group.nextElementSibling
+    : null;
+  if (!input) return;
+  input.value = value || "none";
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+function selectOption(group, button) {
+  const buttons = Array.from(group.querySelectorAll('[role="radio"]'));
+  const currentlySelected = buttons.find(
+    (item) => item.getAttribute("aria-checked") === "true",
+  );
+  const deselect = currentlySelected === button;
+  let selectedButton = null;
+  for (const item of buttons) {
+    const selected = !deselect && item === button;
+    item.setAttribute("aria-checked", String(selected));
+    item.setAttribute("tabindex", String(selected ? "0" : "-1"));
+    if (selected) selectedButton = item;
+  }
+  if (!selectedButton && buttons.length) {
+    const fallback = deselect ? button : buttons[0];
+    fallback.setAttribute("tabindex", "0");
+  }
+  syncOptionInput(group, selectedButton?.dataset.iconOptionValue || "none");
+}
+
+function bindIconOptionGroups() {
+  for (const group of document.querySelectorAll('[data-icon-option-group][data-mode="radio"]')) {
+    if (group.dataset.iconOptionBound === "true") continue;
+    group.dataset.iconOptionBound = "true";
+    group.addEventListener("click", (event) => {
+      const button = event.target.closest('[role="radio"]');
+      if (!button || !group.contains(button)) return;
+      selectOption(group, button);
+    });
+    group.addEventListener("keydown", (event) => {
+      const buttons = Array.from(group.querySelectorAll('[role="radio"]'));
+      const current = event.target.closest('[role="radio"]');
+      if (!current || !buttons.includes(current)) return;
+      const index = buttons.indexOf(current);
+      let next = null;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        next = buttons[(index + 1) % buttons.length];
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        next = buttons[(index - 1 + buttons.length) % buttons.length];
+      } else if (event.key === "Home") {
+        next = buttons[0];
+      } else if (event.key === "End") {
+        next = buttons[buttons.length - 1];
+      } else if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        selectOption(group, current);
+        return;
+      }
+      if (!next) return;
+      event.preventDefault();
+      selectOption(group, next);
+      next.focus();
+    });
+  }
+}
+
+bindIconOptionGroups();
+
 function syncSearchSubmit(form) {
   const input = form?.querySelector("[data-search-input]");
   const submit = form?.querySelector(".search-submit");
@@ -125,6 +192,13 @@ document.addEventListener("click", (event) => {
   if (assistantClose) {
     setAssistantOpen(false, "close");
   }
+});
+
+document.addEventListener("click", (event) => {
+  const panel = document.getElementById("assistant-panel");
+  if (!panel || panel.hidden) return;
+  if (event.target.closest("[data-chat-assistant]")) return;
+  setAssistantOpen(false);
 });
 
 document.addEventListener("click", (event) => {

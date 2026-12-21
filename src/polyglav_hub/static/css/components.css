@@ -1382,3 +1382,51 @@ textarea:focus {
 }
 .table-actions form { margin: 0; display: inline-flex; }
 .table .actions-col { width: 1%; white-space: nowrap; }
+
+.icon-option-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.icon-option {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon-option:hover,
+.icon-option:focus-visible {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-option[aria-pressed="true"],
+.icon-option[aria-checked="true"] {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.icon-option:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.comment-composer-actions .comment-send,
+.assistant-input-actions .assistant-send {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.comment-composer-actions .comment-send:disabled,
+.assistant-input-actions .assistant-send:disabled {
+  background: transparent;
+  color: var(--muted);
+}

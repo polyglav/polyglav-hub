@@ -137,7 +137,7 @@ def assistant_turn_start() -> tuple[Response, int]:
     if not prompt:
         raise ApiError("validation_error", "Prompt is required", 422, {"field": "prompt"})
     scope = str(payload.get("scope") or "all").strip()
-    if scope not in {"app", "all", "web"}:
+    if scope not in {"app", "all", "web", "none"}:
         raise ApiError("validation_error", "Unknown chat scope", 422, {"field": "scope"})
     connection = get_db()
     context_app_id = None
@@ -162,6 +162,8 @@ def assistant_turn_start() -> tuple[Response, int]:
             {"id": item["id"], "name": item["name"], "slug": item["slug"]}
             for item in list_apps_for_user(connection, user["id"])
         ]
+    elif scope == "none":
+        context["no_context"] = True
     profile = _profile_for_context(connection, context_app_id, scope)
     turn = start_turn(
         prompt=prompt,
