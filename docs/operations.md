@@ -1,6 +1,6 @@
 # Operations
 
-Status: operational guidance for v0.11.0 on top of v0.10.0. Identity, app catalog and shell, core services, Blocks and Pages modules/app, the Databases module/app with typed schema designer, views, filters, sorting, CSV, relations, cross-app page references, comments, history, trash, search, tools, portability, and archive flows are available. The interactive product demo is available at `demo/index.html`. Later work packages add Chat, the Polyglav app, and the complete product demo.
+Status: operational guidance for v0.12.0 on top of v0.11.0. Identity, hub RBAC roles and user management, app catalog and shell, core services, Blocks and Pages modules and apps, the Databases module and app, archive flows, the Chat module with embedded Polyglav runtime and assistant scopes, and the Polyglav app are available. The interactive product demo is available at `demo/index.html`. v0.12.0 verification and acceptance evidence remain open.
 
 ## Configuration
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: platform architecture. v0.1.0 implements the foundation layer: configuration, database boundary, migrations, Flask application factory, API envelopes, request logging, security headers, health endpoints, CLI, tests, smoke script, Docker, and CI. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency update diagnostics, namespaced package migrations, guarded package routes and assets, lifecycle safeguards, runtime registries, definition-driven installation, declared app settings, app visibility and disablement, and app package diagnostics. v0.4.0 adds the server-rendered monochrome shell, web authentication and invitation flows, dashboard layouts, catalog installation screens, app shell composition from slots and components, settings and access screens, and administrative web surfaces. v0.5.0 adds files, threaded comments with attachments, notifications and delivery channels, access-filtered search behind a backend interface, revisions, trash, archive export/import with ID remapping, and safe uninstall cleanup hooks. v0.6.0 adds separate bundled Blocks and Pages module packages using installed distribution discovery, active template namespaces, package migrations, reusable block and page services, and module-level UI primitives without adding kernel imports of product modules. v0.7.0 adds the separate Pages app package with product navigation, package templates and assets, landing and sidebar slots, and app-scoped browser screens composed over module APIs. v0.8.0 adds the Databases module with typed attributes, records, relations, cross-app page references, views, query filtering and sorting, CSV, comments, history, trash, search, tools, and portability; it declares a direct dependency on the Pages module for page validation. v0.9.0 adds the separate Databases product app with table, board, calendar, gallery, and list views, designer, record modes, and app-scoped assets. Later work packages add the layers described here without changing these contracts. v0.11.0 refines search and comment controls, adds the shared inline title, editable block canvas, database field management, board movement, revision versioning and history previews, app-persistent sidebars, notification scopes, and the interactive product demo.
+Status: platform architecture. v0.1.0 implements the foundation layer. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency diagnostics, package migrations, guarded routes, lifecycle safeguards, and runtime registries. v0.4.0 adds the server-rendered shell and administrative screens. v0.5.0 adds files, comments, notifications, search, revisions, trash, export/import, and uninstall cleanup. v0.6.0 adds Blocks and Pages modules. v0.7.0 adds the Pages app. v0.8.0 adds the Databases module. v0.9.0 adds the Databases app. v0.10.0 and v0.11.0 refine shell screens, database controls, revisions, notifications, and add the interactive product demo. v0.12.0 adds hub RBAC roles, permissions, user management, app install permission, per-user hide and manage actions, the Chat module with embedded Polyglav runtime, streaming events, permission broker, tool bridge, app-scoped profiles and secrets, assistant scopes, and the Polyglav app.
 
 ## Purpose
 
@@ -147,7 +147,12 @@ Kernel tables planned across work packages:
 | `app_settings` | Declared per-app setting overrides |
 | `app_visibility` | Per-user visibility overrides for installed apps |
 | `dashboard_layouts` | User dashboard widget layout and spans |
-| `agent_profiles` | App agent configuration without secrets |
+| `hub_roles` | Hub roles and built-in administrator and member roles |
+| `hub_role_permissions` | Hub role permission assignments |
+| `user_hub_roles` | Hub role assignments per user |
+| `chat_agent_profiles` | App-scoped agent configuration without secrets |
+| `chat_sessions` | User-owned chat sessions with scope and app context |
+| `chat_turns` | Persisted chat prompts, answers, tools, usage, cost, and status |
 | `comments` | Generic comment rows with registered target type and id |
 | `comment_attachments` | File references attached to comments |
 | `notifications` | In-app inbox rows |
@@ -211,7 +216,7 @@ Detailed author contracts live in `docs/modules.md`.
 Polyglav is a core integration. The kernel owns app agent profiles, sessions, streaming events, permission prompts, cancellation, and the tool bridge.
 
 - Embedded runtime is the default and acceptance path. It runs the Polyglav engine in process behind an isolated adapter.
-- A reduced HTTP adapter supports remote Polyglav instances with completed turns, health, version, and global cancel only. It does not promise streaming, interactive prompts, tools, roles, or per-turn cancellation.
+- The Polyglav dependency is pinned to a tested 0.60 line. Its event schema v1, TurnHandle cancellation, permission broker, sessions, workspaces, providers, and workspace-scoped credentials are used through the isolated adapter. The remote HTTP path supports streaming turns, decisions, sessions, and provider configuration through the serve API. Hub and app tools over remote HTTP require an MCP bridge; embedded mode is the complete acceptance path.
 - A custom UI sink converts runtime events into token, thinking, tool, status, footer, and error events.
 - SSE streams events to the browser through the chat module.
 - A pending permission broker holds write-class tool calls until the browser grants or denies them.

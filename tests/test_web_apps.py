@@ -51,7 +51,7 @@ def _seed_packages(db, tmp_path: Path, monkeypatch):
             "name": "Blocks",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.4.0,<0.11.0",
+            "kernel_version": ">=0.4.0,<0.13.0",
             "entry": "entry.py:register",
             "modules": [{"key": "blocks", "name": "Blocks", "version": "1.0.0"}],
         },
@@ -59,14 +59,14 @@ def _seed_packages(db, tmp_path: Path, monkeypatch):
     )
     (blocks_dir / "manifest.json").write_text(__import__("json").dumps({
         "key": "blocks", "name": "Blocks", "version": "1.0.0", "api_version": 1,
-        "kernel_version": ">=0.4.0,<0.11.0", "entry": "entry.py:register",
+        "kernel_version": ">=0.4.0,<0.13.0", "entry": "entry.py:register",
         "modules": [{"key": "blocks", "name": "Blocks", "version": "1.0.0"}],
     }), encoding="utf-8")
     pages_dir = root / "pages-app"
     pages_dir.mkdir(parents=True)
     pages_data = {
         "key": "pages-app", "name": "Pages App", "version": "2.0.0", "api_version": 1,
-        "kernel_version": ">=0.4.0,<0.11.0", "entry": "entry.py:register",
+        "kernel_version": ">=0.4.0,<0.13.0", "entry": "entry.py:register",
         "apps": [{
             "key": "pages", "slug": "pages", "name": "Pages", "version": "2.0.0",
             "description": "Nested pages", "join_policy": "open",
@@ -78,7 +78,7 @@ def _seed_packages(db, tmp_path: Path, monkeypatch):
     inv_dir.mkdir(parents=True)
     inv_data = {
         "key": "private-app", "name": "Private App", "version": "1.0.0", "api_version": 1,
-        "kernel_version": ">=0.4.0,<0.11.0", "entry": "entry.py:register",
+        "kernel_version": ">=0.4.0,<0.13.0", "entry": "entry.py:register",
         "apps": [{
             "key": "private", "slug": "private", "name": "Private", "version": "1.0.0",
             "description": "Private app", "join_policy": "invite_only",

@@ -45,7 +45,7 @@ The Polyglav app is the central agent product and exercises the runtime end to e
 - Agent profile settings for provider, model, mode, system prompt, web search, and tool permissions.
 - Local and global search across chats.
 
-The hub exposes the shared chat module as a floating context-aware assistant on hub and app pages, and as contextual chat surfaces for apps that register context providers.
+The hub exposes the shared chat module as a floating context-aware assistant on hub and app pages, and as contextual chat surfaces for apps that register context providers. The assistant offers app, all-apps, and web-only scopes with server-enforced tool and context isolation.
 
 ### Pages
 
@@ -72,7 +72,7 @@ Expected shape:
 
 ## Product Demo
 
-A later work package provides a complete interactive product demo at `demo/index.html` with supporting assets. The demo presents the full interface and behavior with clearly simulated data. Hosting it on a dedicated page is a separate deployment step. The demo is never installed as production seed content.
+The interactive product demo at `demo/index.html` presents the full interface and behavior with clearly simulated data. Expanding coverage and hosting it on a dedicated entry point remain follow-up work. The demo is never installed as production seed content.
 
 ## Future App Families
 

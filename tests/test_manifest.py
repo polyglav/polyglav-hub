@@ -22,7 +22,7 @@ def module_manifest(**overrides):
         "name": "Blocks",
         "version": "1.2.0",
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "description": "Shared block content and editor primitives",
         "entry": "entry.py:register",
         "modules": [
@@ -45,7 +45,7 @@ def app_manifest(**overrides):
         "name": "Pages App",
         "version": "2.0.0",
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "icon": "note",
         "entry": "entry.py:register",
         "apps": [

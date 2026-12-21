@@ -1,6 +1,6 @@
 # API
 
-Status: v0.9.0 adds Databases module APIs and the installable Databases app routes. Databases endpoints live under app-scoped prefixes and require the app to declare the `databases` module dependency. The Databases app routes live under `/a/<slug>/databases...` and use package-owned screens and assets.
+Status: v0.12.0 adds hub role and user management APIs, app install permission enforcement, app-scoped chat session and profile APIs, and hub-wide assistant turns with SSE events. Databases APIs remain under app-scoped prefixes and require the app to declare the `databases` module dependency.
 
 ## Base Path
 
@@ -453,14 +453,42 @@ The shell work package establishes the resource families below. Exact fields liv
 - Trash: list soft-deleted handlers for an app, restore entry, purge entry with confirmation.
 - Portability: export app archive download, import archive upload with validation errors.
 
-## Agent Streaming
+## Agent Streaming And Chat
 
-Chat turn streams use server-sent events on an app-scoped `/api/v1` path. Events are JSON objects with a type and payload. Planned event types cover turn start, token, thinking, tool start, tool update, tool result, permission request, permission decision acknowledgment, status, footer or usage, error, cancellation, and done.
+Chat turns stream over SSE with JSON event payloads and sequence ids. Event types are `turn.started`, `token`, `thinking`, `tool.started`, `tool.updated`, `tool.finished`, `permission.requested`, `permission.resolved`, `status`, `usage`, `footer`, `error`, `turn.cancelled`, and `turn.finished`.
 
-- The server uses `text/event-stream`, disables proxy buffering, and sends periodic keepalive comments for long turns.
-- Permission decisions are sent through a separate decision endpoint keyed by request id. Pending prompts expire on cancellation or disconnect.
-- Cancellation targets a specific turn id.
-- Reconnect does not duplicate tokens. Session transcript endpoints provide persisted turns.
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/v1/chat/assistant/turns` | Start an assistant turn with `prompt`, `scope` (`app`, `all`, `web`), and `app_id` for app scope |
+| GET | `/api/v1/chat/assistant/turns/<turn_id>` | Read current turn status and accumulated output |
+| GET | `/api/v1/chat/assistant/turns/<turn_id>/events` | Stream SSE events, optional `after` sequence replay |
+| POST | `/api/v1/chat/assistant/turns/<turn_id>/cancel` | Cancel one owned running turn |
+| POST | `/api/v1/chat/assistant/turns/<turn_id>/decisions/<request_id>` | Allow, deny, or answer a pending permission or ask request |
+| GET | `/api/v1/chat/tools?scope=&app_id=` | List hub and app tools visible to the scope |
+
+## App Chat APIs
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/chat/sessions` | List the caller's sessions with optional search |
+| POST | `/api/v1/apps/<app_id>/chat/sessions` | Create a session with title, scope, and optional context app |
+| GET | `/api/v1/apps/<app_id>/chat/sessions/<session_id>` | Read a session and its turns |
+| PATCH | `/api/v1/apps/<app_id>/chat/sessions/<session_id>` | Rename a session |
+| DELETE | `/api/v1/apps/<app_id>/chat/sessions/<session_id>` | Soft delete a session into trash |
+| POST | `/api/v1/apps/<app_id>/chat/sessions/<session_id>/restore` | Restore a soft deleted session |
+| GET | `/api/v1/apps/<app_id>/chat/sessions/<session_id>/export?format=json\|md` | Export a transcript without secrets |
+| POST | `/api/v1/apps/<app_id>/chat/sessions/<session_id>/turns` | Start a persisted app chat turn |
+| GET | `/api/v1/apps/<app_id>/chat/turns/<turn_id>/events` | Stream app chat turn SSE events |
+| POST | `/api/v1/apps/<app_id>/chat/turns/<turn_id>/cancel` | Cancel an app chat turn |
+| POST | `/api/v1/apps/<app_id>/chat/turns/<turn_id>/decisions/<request_id>` | Resolve a pending permission or ask request |
+| GET | `/api/v1/apps/<app_id>/chat/profile` | Read agent profile metadata and secret configured state |
+| PATCH | `/api/v1/apps/<app_id>/chat/profile` | Update agent profile with `app.settings.manage` |
+| PUT | `/api/v1/apps/<app_id>/chat/profile/secret` | Store a provider API key outside the database with mode 0600 |
+| DELETE | `/api/v1/apps/<app_id>/chat/profile/secret` | Remove stored provider credentials |
+| POST | `/api/v1/apps/<app_id>/chat/profile/test` | Validate profile readiness and connection settings |
+
+Assistant app scope requires app access and can use only tools from the current app's package closure. Global scope can address only apps the user can access and rechecks permissions per tool call. Web-only scope exposes no hub or app tools. Secrets are never returned by APIs or included in exports.
+
 
 ## Conventions For Modules And Apps
 

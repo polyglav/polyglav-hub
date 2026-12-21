@@ -31,7 +31,7 @@ def store_package(db: sqlite3.Connection, *, module=None, app=None, key=None, ve
                 "name": module.title(),
                 "version": version,
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.11.0",
+                "kernel_version": ">=0.3.0,<0.13.0",
                 "entry": "entry.py:register",
                 "modules": [
                     {
@@ -53,7 +53,7 @@ def store_package(db: sqlite3.Connection, *, module=None, app=None, key=None, ve
             "name": app.title(),
             "version": version,
             "api_version": 1,
-            "kernel_version": ">=0.3.0,<0.11.0",
+            "kernel_version": ">=0.3.0,<0.13.0",
             "entry": "entry.py:register",
             "apps": [
                 {

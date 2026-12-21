@@ -1,6 +1,6 @@
 # Polyglav Hub Plan
 
-Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, the Pages app v0.7.0, the Databases module v0.8.0, and the Databases app v0.9.0 are complete. v0.10.0 cleanup work is in progress. Ordered work packages remain. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
+Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, extension runtime and app catalog v0.3.0, shell and hub surfaces v0.4.0, core service modules v0.5.0, Blocks and Pages modules v0.6.0, the Pages app v0.7.0, the Databases module v0.8.0, the Databases app v0.9.0, v0.10.0 cleanup, and v0.11.0 product demo are complete. v0.12.0 work adds hub RBAC, app install controls, the Chat module with app-aware Polyglav assistant scopes, and the Polyglav app and is awaiting verification. Ordered open work packages remain below. Atomic tasks live in `TODO.md`. Architecture and contracts live in `docs/`.
 
 ## Direction
 
@@ -8,7 +8,7 @@ Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, exte
 - The hub is app-agnostic. Shared capabilities are modules. Domain products are apps that depend on modules.
 - Polyglav is the central agent runtime and product app, not an optional sidecar.
 - Apps are workspace and tenancy units. Do not add nested workspaces.
-- Users install product apps from the catalog or restore them from archives. Users never create blank apps or choose module combinations.
+- Users install product apps from the catalog or restore them from archives. Installation requires the hub app install permission. Users never create blank apps or choose module combinations.
 - Each app definition has at most one installed instance in a hub.
 - Modules are enabled for the hub and declare versioned contracts. Apps declare module dependencies. Modules are never configured per app.
 - Packages are independently versioned. Reusable modules and product apps have separate package boundaries so dependency rules and safe updates remain explicit.
@@ -20,7 +20,7 @@ Status: platform foundation v0.1.0, identity, access, and app model v0.2.0, exte
 
 ## Model
 
-- Kernel: identity, installed apps, membership, invitations, request access, RBAC, settings, package and module registries, UI shell, API, audit, extension runtime, and agent runtime bridge.
+- Kernel: identity, installed apps, membership, invitations, request access, hub RBAC roles and permissions, settings, package and module registries, UI shell, API, audit, extension runtime, and agent runtime bridge.
 - Package: independently versioned trusted deployable bundle with manifest, entry, migrations, code, templates, static assets, and declared modules or app definitions.
 - Module: shared hub capability such as blocks, pages, databases, comments, files, notifications, search, revisions, trash, or chat.
 - App definition: installable product shape declared by a package with required modules, routes, nav, permissions, settings, tools, and portability hooks.
@@ -35,38 +35,32 @@ Reusable module and product app boundaries are separate packages. Packages decla
 - `pages-app`: Pages app definition with navigation, screens, and product workflows. Declares direct dependencies on the modules it consumes.
 - `databases`: Databases module with schema definitions, attributes, records, relations, query, view, filter, sort, export, and comment/revision/trash/portability handlers.
 - `databases-app`: Databases app definition with navigation, screens, and product workflows.
-- `chat`: Chat and assistant module with runtime adapter, streaming, permission broker, tool bridge, profiles, sessions, and context surfaces.
-- `polyglav-app`: Polyglav app definition with full chat product surfaces.
+- `chat`: Chat and assistant module with runtime adapter, event schema, streaming, permission broker, tool bridge, profiles, secret storage, sessions, scopes, reusable assistant surfaces, and context providers.
+- `polyglav-app`: Polyglav app definition with full-page chat, session sidebar, settings, and archive integration.
 - Kernel modules for comments, files, notifications, search, revisions, trash, audit integration, and portability remain reusable hub capabilities with versioned contracts.
 
 The Blocks package owns the generic editor and content block tables. The Pages module owns only page semantics. The Pages app owns only product composition. Future apps can depend directly on Blocks without adopting Pages.
 
 ## Work Packages
 
-### Chat And Assistant Module
-
-Embedded Polyglav runtime adapter, SSE event bus, UI sink, permission broker, cancellation, agent profiles and secret storage, tool bridge, plugin profile, safe Markdown, provider model loading where supported, attachments, retry and copy, suggestions, context reset, floating context-aware assistant, page and record chat surfaces, session indexing, and reduced HTTP fallback.
-
-### Polyglav App
-
-Installable Polyglav product app. Full-page chat sessions, streaming output, thinking and tool activity, permission prompts, session search, rename, export, delete, restore, agent profile settings, connection testing, app visibility, and tests.
-
 ### Product Demo
 
-Self-contained interactive product demo at `demo/index.html` with supporting assets. It presents the complete interface and behavior with clearly simulated data, does not seed production hubs, and can be hosted on a dedicated page later.
+Self-contained interactive product demo at `demo/index.html` with supporting assets. Expand it to present the complete interface and behavior with clearly simulated data, verify coverage, provide a dedicated hosting entry point, and keep production hubs free of seeded demo content.
 
 ### Hardening And Acceptance
 
-Security review, schema and tenant invariants including cross-app references, accessibility coverage, reverse proxy and deployment checks, performance sanity, full real-server acceptance script including the product demo, current documentation, and verified acceptance evidence.
+Security review, schema and tenant invariants including cross-app references, accessibility coverage, reverse proxy and deployment checks, performance sanity, full real-server acceptance script, current documentation, and verified acceptance evidence before closing v0.12.0.
 
 ## Definition Of Done
 
 - A fresh checkout installs, migrates, starts, and serves the hub.
-- A user can register or accept an invite, sign in, install an app from the catalog, join an open installed app or request access, and switch installed apps.
+- A user can register or accept an invite, sign in, install an app when permitted, join an open installed app or request access, and switch installed apps.
+- Hub administrators manage hub roles, permissions, users, and disabled accounts. Install app access is controlled by a hub permission.
 - An app admin can manage declared settings, access, invitations, and request approvals and can inspect read-only package and dependency diagnostics. Module dependencies are explicit and never per-app configured.
 - The package catalog shows installed versions, dependency constraints, reverse dependents, and safe update diagnostics for built-in and external packages.
 - A user can edit pages with the shared drag-and-drop block editor and use Pages and Databases product apps.
-- A user can chat with streaming output, thinking, tool calls, permission prompts, cancellation, and clear errors.
+- A user can chat with Polyglav using streaming output, thinking, tool calls, permission prompts, cancellation, and clear errors.
+- The assistant supports isolated app scope, global app scope, and web-only scope with server-enforced tool access.
 - The agent can call kernel tools and an app tool under the current app and user.
 - Comments, notifications, files, search, revisions, trash, and portability work through registered targets and handlers.
 - The product demo presents the complete interface without becoming production seed content.

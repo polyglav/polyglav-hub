@@ -21,7 +21,7 @@ def module_manifest(key: str = "blocks", version: str = "1.0.0", **overrides):
         "name": key.title(),
         "version": version,
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "entry": "entry.py:register",
         "modules": [{"key": key, "name": key.title(), "version": version}],
     }
@@ -35,7 +35,7 @@ def app_manifest(key: str = "pages", slug: str = "pages", version: str = "1.0.0"
         "name": f"{key.title()} App",
         "version": version,
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "entry": "entry.py:register",
         "apps": [
             {

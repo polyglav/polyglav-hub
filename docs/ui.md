@@ -1,6 +1,6 @@
 # User Interface
 
-Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. v0.8.0 adds reusable Databases query/export contracts and v0.9.0 adds the Databases product screens: index, table, board, calendar, gallery, list, record side/dialog/full modes, filters/sorts, designer, comments, history, CSV, and trash actions. Assistant surfaces arrive with the chat module. v0.11.0 refines search and comment controls, adds the shared inline title, editable block canvas, database field management, board movement, revision versioning and history previews, app-persistent sidebars, notification scopes, and the interactive product demo.
+Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. v0.8.0 adds reusable Databases query/export contracts and v0.9.0 adds the Databases product screens: index, table, board, calendar, gallery, list, record side/dialog/full modes, filters/sorts, designer, comments, history, CSV, and trash actions.  v0.11.0 refines search and comment controls, adds the shared inline title, editable block canvas, database field management, board movement, revision versioning and history previews, app-persistent sidebars, notification scopes, and the interactive product demo. v0.12.0 adds hub role and user management screens, app install hide/manage actions, the floating Polyglav assistant, and the Polyglav chat app.
 
 ## Visual Language
 
@@ -159,15 +159,16 @@ Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, 
 
 ### Assistant Surfaces
 
-These surfaces arrive with the chat and assistant module.
+These surfaces are provided by the Chat module.
 
 - A floating assistant button appears on hub and app pages except auth and full-page chat routes.
-- The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, open-in-chat link, and close button.
+- The assistant panel opens as a right-side sheet with header showing Polyglav, current context label, open-in-chat link when Polyglav is accessible, and close button.
+- The composer contains a radio group with compact icon-labelled scope options beside the send button: This app inside an app, All apps everywhere, and Web only. The selected scope is submitted with each turn. Switching scope clears transient turns and attachments.
 - Empty state shows a context title, copy, and suggestion buttons that fill and submit prompts.
 - Turns show user prompt and safe assistant answer in a live region.
-- Composer has an auto-growing textarea, attachment picker, attachment chips with remove actions, and send button disabled when empty or running.
+- Composer has an auto-growing textarea, attachment picker, attachment chips with remove actions, scope radio group, stop button while running, and send button disabled when empty or running.
 - Context follows the current hub, app, page, record, or module route. Changing context resets transient turns and files.
-- Chat module page surfaces provide full chat inside the Polyglav app and optional page chat panels for apps that register context.
+- The Polyglav app provides full-page chat with a session sidebar, search, new chat, rename, export Markdown or JSON, delete and restore, streaming output, thinking and tool activity, permission prompts, error retry, and copy actions. Its settings panel is composed into app settings and never shows stored secrets.
 
 ## Shared Components
 

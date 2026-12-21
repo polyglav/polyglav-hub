@@ -21,6 +21,7 @@ Newest first. Each version groups code and behavior changes.
 - Added Polyglav session sidebar and actions.
 - Added Polyglav settings and connection testing.
 - Added Polyglav archive and uninstall cleanup.
+- Fixed assistant scope button contrast and test kernel constraints.
 
 ## v0.11.0 - 2026-12-20
 

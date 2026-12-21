@@ -24,7 +24,7 @@ def _module_manifest(version: str = "1.0.0") -> dict:
         "name": "Blocks",
         "version": version,
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "entry": "entry.py:register",
         "modules": [{"key": "blocks", "name": "Blocks", "version": version}],
     }
@@ -36,7 +36,7 @@ def _app_manifest(version: str = "2.0.0", depends=None, join_policy: str = "open
         "name": "Pages App",
         "version": version,
         "api_version": 1,
-        "kernel_version": ">=0.3.0,<0.11.0",
+        "kernel_version": ">=0.3.0,<0.13.0",
         "entry": "entry.py:register",
         "apps": [
             {

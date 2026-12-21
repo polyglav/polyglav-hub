@@ -61,7 +61,7 @@
 .assistant-scope-option { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-sm); color: var(--muted); cursor: pointer; }
 .assistant-scope-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .assistant-scope-option:hover { background: var(--surface-2); color: var(--text); }
-.assistant-scope-option:has(input:checked) { background: var(--text); color: var(--background); }
+.assistant-scope-option:has(input:checked) { background: var(--text); color: var(--bg); }
 .assistant-scope-option:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
 .assistant-scope-option .icon { display: inline-flex; }
 .assistant-scope-option svg { width: 16px; height: 16px; }

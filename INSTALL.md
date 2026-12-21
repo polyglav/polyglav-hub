@@ -113,3 +113,8 @@ python scripts/smoke.py
 ```
 
 The smoke script starts a real server on a free loopback port with a temporary database, checks health, readiness, and API metadata, and stops the server.
+
+
+## Polyglav Agent Runtime
+
+Install the agent extra with `pip install -e ".[agent]"`. The embedded runtime requires `polyglav>=0.60,<1`. Provider credentials are stored in private files under the data directory and are never included in exports. Configure provider, model, and permissions in the Polyglav app settings after installing the Chat module and Polyglav app packages.

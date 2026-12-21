@@ -159,7 +159,7 @@ def test_active_extension_widget_is_available_and_filtered(app: Flask, db) -> No
             "name": "Sample",
             "version": "1.0.0",
             "api_version": 1,
-            "kernel_version": ">=0.4.0,<0.11.0",
+            "kernel_version": ">=0.4.0,<0.13.0",
             "entry": "entry.py:register",
             "modules": [{"key": "sample", "name": "Sample", "version": "1.0.0"}],
         }

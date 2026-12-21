@@ -198,7 +198,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke Module",
                 "version": "1.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.11.0",
+                "kernel_version": ">=0.3.0,<0.13.0",
                 "entry": "entry.py:register",
                 "migrations": "migrations",
                 "modules": [
@@ -229,7 +229,7 @@ def write_smoke_packages(root: Path) -> Path:
                 "name": "Smoke App Package",
                 "version": "2.0.0",
                 "api_version": 1,
-                "kernel_version": ">=0.3.0,<0.11.0",
+                "kernel_version": ">=0.3.0,<0.13.0",
                 "entry": "entry.py:register",
                 "apps": [
                     {
@@ -322,9 +322,9 @@ def run_smoke() -> int:
             [sys.executable, "-m", "polyglav_hub", "packages", "sync"],
             env,
         )
-        if "Synced 7 package(s)" not in sync.stdout:
+        if "Synced 9 package(s)" not in sync.stdout:
             raise RuntimeError("Package catalog sync did not report smoke and bundled packages")
-        for bundle in ("blocks", "pages", "pages-app", "databases", "databases-app"):
+        for bundle in ("blocks", "pages", "pages-app", "databases", "databases-app", "chat", "polyglav-app"):
             if f"  {bundle}\n" not in sync.stdout:
                 raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
         print("PASS package catalog sync")
@@ -465,7 +465,7 @@ def run_smoke() -> int:
 
             code, payload = client.get("/api/v1/app-definitions")
             definitions = payload.get("data", {}).get("app_definitions", [])
-            if code != 200 or sorted(item["key"] for item in definitions) != ["databases", "pages", "smoke-app"]:
+            if code != 200 or sorted(item["key"] for item in definitions) != ["databases", "pages", "polyglav", "smoke-app"]:
                 raise RuntimeError(f"App catalog check failed: {code} {payload}")
             code, payload = client.post(
                 "/api/v1/app-definitions/smoke-app/install",
