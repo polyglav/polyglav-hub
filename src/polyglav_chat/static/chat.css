@@ -1,0 +1,76 @@
+.assistant-fab {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 35;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+}
+.assistant-fab:hover { background: var(--surface-2); }
+.app-shell.assistant-open .assistant-fab { display: none; }
+.assistant-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  width: min(420px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.assistant-panel[hidden] { display: none; }
+.assistant-header,
+.assistant-heading,
+.assistant-header-actions,
+.assistant-input-actions,
+.assistant-scope-group {
+  display: flex;
+  align-items: center;
+}
+.assistant-header { justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+.assistant-heading { gap: var(--space-2); min-width: 0; }
+.assistant-context { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assistant-body { flex: 1; overflow-y: auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.assistant-empty { display: flex; flex-direction: column; gap: var(--space-3); }
+.assistant-suggestions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.assistant-suggestion { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--text); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.assistant-suggestion:hover { background: var(--surface-2); }
+.assistant-turns { display: flex; flex-direction: column; gap: var(--space-3); }
+.assistant-turn { display: flex; flex-direction: column; gap: var(--space-1); }
+.assistant-prompt { background: var(--surface-2); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); align-self: flex-end; max-width: 90%; white-space: pre-wrap; }
+.assistant-answer { white-space: pre-wrap; }
+.assistant-answer details { margin-top: var(--space-2); }
+.assistant-composer { border-top: 1px solid var(--border); padding: var(--space-3) var(--space-4) var(--space-4); }
+.assistant-composer-box { border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-2); background: var(--surface); }
+.assistant-composer-box:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+.assistant-composer textarea { width: 100%; border: 0; resize: none; background: transparent; color: var(--text); font: inherit; min-height: 24px; outline: none; }
+.assistant-input-actions { justify-content: flex-end; gap: var(--space-1); }
+.assistant-scope-group { margin-right: auto; gap: 2px; }
+.assistant-scope-option { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--radius-sm); color: var(--muted); cursor: pointer; }
+.assistant-scope-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.assistant-scope-option:hover { background: var(--surface-2); color: var(--text); }
+.assistant-scope-option:has(input:checked) { background: var(--text); color: var(--background); }
+.assistant-scope-option:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.assistant-scope-option .icon { display: inline-flex; }
+.assistant-scope-option svg { width: 16px; height: 16px; }
+.assistant-attachments { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.assistant-status { margin: var(--space-1) 0 0; min-height: 1.2em; color: var(--muted); font-size: var(--text-xs); }
+@media (max-width: 700px) {
+  .assistant-panel { width: 100vw; }
+  .assistant-fab { right: var(--space-4); bottom: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-fab, .assistant-panel { transition: none; }
+}

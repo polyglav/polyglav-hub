@@ -1,0 +1,71 @@
+{% from "components/icons.html" import icon %}
+<div data-chat-assistant data-app-id="{{ assistant_app_id }}" data-app-slug="{{ assistant_app_slug }}" data-app-name="{{ assistant_app_name }}" data-initial-scope="{{ assistant_initial_scope }}" data-context-label="{{ assistant_context_label }}">
+  <button type="button" class="assistant-fab" data-assistant-toggle aria-label="{{ t('chat.open_assistant') }}" title="{{ t('chat.ask_polyglav') }}" aria-controls="assistant-panel" aria-expanded="false">{{ icon('message-circle', 20) }}</button>
+  <aside class="assistant-panel" id="assistant-panel" role="complementary" aria-label="{{ t('chat.assistant') }}" hidden>
+    <header class="assistant-header">
+      <div class="assistant-heading">
+        <strong>Polyglav</strong>
+        <span class="assistant-context" data-assistant-context>{{ assistant_context_label }}</span>
+      </div>
+      <div class="assistant-header-actions">
+        {% if assistant_open_chat_url %}<a class="icon-button" data-assistant-open-chat href="{{ assistant_open_chat_url }}" aria-label="{{ t('chat.open_in_chat') }}" title="{{ t('chat.open_in_chat') }}">{{ icon('layers', 16) }}</a>{% endif %}
+        <button type="button" class="icon-button" data-assistant-close aria-label="{{ t('chat.close') }}" title="{{ t('chat.close') }}">{{ icon('x', 16) }}</button>
+      </div>
+    </header>
+    <div class="assistant-body">
+      <div class="assistant-empty" data-assistant-empty>
+        <h2 data-assistant-title>{{ t('chat.ask_about_context') }}</h2>
+        <p data-assistant-copy>{{ t('chat.context_copy') }}</p>
+        <div class="assistant-suggestions" data-assistant-suggestions>
+          <button type="button" class="assistant-suggestion" data-assistant-suggestion="{{ t('chat.suggestion_summary') }}">{{ t('chat.suggestion_summary') }}</button>
+          <button type="button" class="assistant-suggestion" data-assistant-suggestion="{{ t('chat.suggestion_find') }}">{{ t('chat.suggestion_find') }}</button>
+          <button type="button" class="assistant-suggestion" data-assistant-suggestion="{{ t('chat.suggestion_plan') }}">{{ t('chat.suggestion_plan') }}</button>
+        </div>
+      </div>
+      <div class="assistant-turns" data-assistant-turns aria-live="polite"></div>
+    </div>
+    <form class="assistant-composer" data-assistant-form>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="sr-only" for="assistant-input">{{ t('chat.message') }}</label>
+      <div class="assistant-composer-box">
+        <textarea id="assistant-input" name="prompt" rows="1" placeholder="{{ t('chat.placeholder') }}" data-assistant-input></textarea>
+        <div class="assistant-attachments" data-assistant-attachments></div>
+        <div class="assistant-input-actions">
+          <div class="assistant-scope-group" role="radiogroup" aria-label="{{ t('chat.scope') }}">
+            {% if assistant_app_id %}
+            <label class="assistant-scope-option" title="{{ t('chat.scope_app') }}">
+              <input type="radio" name="scope" value="app" data-assistant-scope {% if assistant_initial_scope == 'app' %}checked{% endif %}>
+              <span class="icon" aria-hidden="true">{{ icon('layers', 16) }}</span>
+              <span class="sr-only">{{ t('chat.scope_app') }}</span>
+            </label>
+            {% endif %}
+            <label class="assistant-scope-option" title="{{ t('chat.scope_all') }}">
+              <input type="radio" name="scope" value="all" data-assistant-scope {% if assistant_initial_scope == 'all' %}checked{% endif %}>
+              <span class="icon" aria-hidden="true">{{ icon('grid', 16) }}</span>
+              <span class="sr-only">{{ t('chat.scope_all') }}</span>
+            </label>
+            <label class="assistant-scope-option" title="{{ t('chat.scope_web') }}">
+              <input type="radio" name="scope" value="web" data-assistant-scope {% if assistant_initial_scope == 'web' %}checked{% endif %}>
+              <span class="icon" aria-hidden="true">{{ icon('globe', 16) }}</span>
+              <span class="sr-only">{{ t('chat.scope_web') }}</span>
+            </label>
+          </div>
+          <button type="button" class="icon-button" data-assistant-attach aria-label="{{ t('chat.attach') }}" title="{{ t('chat.attach') }}">{{ icon('paperclip', 16) }}</button>
+          <button type="button" class="icon-button" data-assistant-stop aria-label="{{ t('chat.stop') }}" title="{{ t('chat.stop') }}" hidden>{{ icon('x', 16) }}</button>
+          <button type="submit" class="icon-button icon-button-primary assistant-send" data-assistant-send aria-label="{{ t('chat.send') }}" title="{{ t('chat.send') }}" disabled>{{ icon('arrow-up', 16) }}</button>
+        </div>
+      </div>
+      <input type="file" data-assistant-file hidden multiple>
+      <p class="assistant-status" data-assistant-status role="status" aria-live="polite"></p>
+    </form>
+    <dialog class="dialog" data-assistant-permission aria-labelledby="assistant-permission-title">
+      <h2 id="assistant-permission-title">{{ t('chat.permission_title') }}</h2>
+      <p data-assistant-permission-label></p>
+      <p class="muted" data-assistant-permission-question></p>
+      <div class="row">
+        <button type="button" class="button" data-assistant-deny>{{ t('chat.deny') }}</button>
+        <button type="button" class="button button-primary" data-assistant-allow>{{ t('chat.allow') }}</button>
+      </div>
+    </dialog>
+  </aside>
+</div>

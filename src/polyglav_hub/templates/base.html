@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   {% block head %}{% endblock %}
   {{ extension_slot('app_head', {'slug': app['slug']}) if app else '' }}
+  {{ extension_slot('shell_head') }}
   <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
 </head>
 <body>
@@ -181,7 +182,9 @@
     </div>
   </dialog>
   <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+  {{ extension_component('chat_assistant') }}
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {{ extension_slot('shell_foot') }}
   {% block scripts %}{% endblock %}
 </body>
 </html>

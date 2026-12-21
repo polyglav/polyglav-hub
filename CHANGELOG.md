@@ -16,6 +16,7 @@ Newest first. Each version groups code and behavior changes.
 - Added chat session services and portability hooks.
 - Added app scoped agent profiles and secret storage.
 - Added app aware assistant turn API.
+- Added floating assistant scope controls.
 
 ## v0.11.0 - 2026-12-20
 
