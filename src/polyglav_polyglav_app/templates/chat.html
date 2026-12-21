@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
+{% block page_class %} page-chat{% endblock %}
 {% block title %}{{ (session['title'] if session else t('polyglav.chat')) }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ session['title'] if session else t('polyglav.chat') }}</span>{% endblock %}
 {% block content %}

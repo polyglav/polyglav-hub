@@ -25,6 +25,7 @@ Newest first. Each version groups code and behavior changes.
 - Fixed package sync migration output.
 - Changed install app card actions to icons.
 - Changed temporary messages to top right toasts.
+- Fixed chat composer bottom layout.
 
 ## v0.11.0 - 2026-12-20
 
