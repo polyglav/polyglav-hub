@@ -31,6 +31,7 @@ Newest first. Each version groups code and behavior changes.
 - Added hub settings tabs and role editor pages.
 - Added hub user editor and soft delete.
 - Removed legacy administrator settings.
+- Removed chat composer border and background.
 
 ## v0.11.0 - 2026-12-20
 

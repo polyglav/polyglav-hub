@@ -42,7 +42,7 @@
 .shell-assistant { display: flex; flex-direction: column; gap: var(--space-2); }
 .shell-message-body { white-space: normal; overflow-wrap: anywhere; }
 .shell-turn-actions { display: flex; align-items: center; gap: var(--space-2); }
-.shell-composer { position: static; flex: none; border-top: 1px solid var(--border); background: var(--surface); padding: var(--space-3) 0 var(--space-4); }
+.shell-composer { position: static; flex: none; padding: var(--space-3) 0 var(--space-4); }
 .shell-composer-box { border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-2); background: var(--surface); }
 .shell-composer-box:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
 .shell-composer textarea { width: 100%; border: 0; resize: none; background: transparent; color: var(--text); font: inherit; min-height: 24px; outline: none; }
