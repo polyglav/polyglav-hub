@@ -19,6 +19,7 @@ Newest first. Each version groups code and behavior changes.
 - Added floating assistant scope controls.
 - Added Polyglav app package and chat screens.
 - Added Polyglav session sidebar and actions.
+- Added Polyglav settings and connection testing.
 
 ## v0.11.0 - 2026-12-20
 

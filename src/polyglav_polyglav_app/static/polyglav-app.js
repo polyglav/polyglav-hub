@@ -268,6 +268,10 @@ if (agentSettings) {
   const testButton = agentSettings.querySelector("[data-agent-test]");
   const status = agentSettings.querySelector("[data-agent-status]");
   const form = agentSettings.querySelector("form");
+  const modelsButton = agentSettings.querySelector("[data-agent-models]");
+  modelsButton?.addEventListener("click", () => {
+    if (status) status.textContent = t("polyglav.models_hint");
+  });
   testButton?.addEventListener("click", async () => {
     const response = await fetch(`/api/v1/apps/${appId}/chat/profile/test`, {
       method: "POST",

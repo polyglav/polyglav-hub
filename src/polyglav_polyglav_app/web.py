@@ -212,3 +212,71 @@ def chat_export(slug: str, session_id: str):
         f'attachment; filename="chat-{session_id[:8]}.json"'
     )
     return response
+
+
+@polyglav_app_web.post("/a/<slug>/agent-settings")
+@web_login_required
+def agent_settings_save(slug: str):
+    from flask import current_app
+
+    from polyglav_chat import services as chat_services
+
+    user = current_user()
+    assert user is not None
+    connection, app_data, _membership = _page_context(slug, "app.settings.manage")
+    form = request.form
+    updates = {
+        "provider": form.get("provider"),
+        "base_url": form.get("base_url"),
+        "model": form.get("model"),
+        "mode": form.get("mode"),
+        "system_prompt": form.get("system_prompt"),
+        "temperature": form.get("temperature"),
+        "max_tokens": form.get("max_tokens"),
+        "reasoning": form.get("reasoning"),
+        "web_search": form.get("web_search") == "1",
+        "handoffs_enabled": form.get("handoffs_enabled") == "1",
+        "team_creation_enabled": form.get("team_creation_enabled") == "1",
+        "handoff_permission": form.get("handoff_permission"),
+        "catalog_permission": form.get("catalog_permission"),
+    }
+    try:
+        updates["temperature"] = float(updates["temperature"])
+    except (TypeError, ValueError):
+        flash("temperature must be a number", "error")
+        return redirect(f"/a/{slug}/settings")
+    try:
+        updates["max_tokens"] = int(updates["max_tokens"])
+    except (TypeError, ValueError):
+        flash("max_tokens must be a positive integer", "error")
+        return redirect(f"/a/{slug}/settings")
+    api_key = str(form.get("api_key") or "").strip()
+    try:
+        with transaction(connection):
+            chat_services.update_profile(connection, str(app_data["id"]), updates)
+            if api_key:
+                chat_services.set_secret(
+                    current_app.config.get("DATA_DIR"),
+                    str(app_data["id"]),
+                    str(updates.get("provider") or ""),
+                    api_key,
+                )
+            write_audit(
+                connection,
+                user["id"],
+                "chat.profile_updated",
+                "chat_profile",
+                str(app_data["id"]),
+                app_id=str(app_data["id"]),
+                details={
+                    "fields": sorted(updates),
+                    "api_key_updated": bool(api_key),
+                },
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}/settings")
+    flash("Polyglav settings saved.", "success")
+    return redirect(f"/a/{slug}/settings")

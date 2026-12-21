@@ -82,3 +82,60 @@ def test_polyglav_app_chat_page_sidebar_and_session_flow(app: Flask, client, db,
         f"/a/polyglav/chat/{session_id}/restore", data={"_csrf": csrf}, follow_redirects=True
     )
     assert restored.status_code == 200
+
+
+def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, db, monkeypatch) -> None:
+    owner, app_row, csrf = _setup(app, client, db, monkeypatch)
+    page = client.get("/a/polyglav/settings")
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "Polyglav settings" in html
+    assert 'name="provider"' in html and 'name="model"' in html
+    assert 'type="password"' in html
+    saved = client.post(
+        "/a/polyglav/agent-settings",
+        data={
+            "_csrf": csrf,
+            "provider": "openai",
+            "base_url": "https://api.example.com",
+            "api_key": "top-secret-key",
+            "model": "gpt-test",
+            "mode": "write",
+            "system_prompt": "Be brief.",
+            "temperature": "0.3",
+            "max_tokens": "1024",
+            "reasoning": "medium",
+            "web_search": "1",
+            "handoffs_enabled": "1",
+            "handoff_permission": "ask",
+            "catalog_permission": "ask",
+        },
+        follow_redirects=True,
+    )
+    assert "Polyglav settings saved." in saved.get_data(as_text=True)
+    profile = client.get(f"/api/v1/apps/{app_row['id']}/chat/profile").get_json()["data"]["profile"]
+    assert profile["provider"] == "openai" and profile["model"] == "gpt-test"
+    assert profile["mode"] == "write" and profile["web_search"] is True
+    assert profile["api_key_configured"] is True
+    assert "top-secret-key" not in saved.get_data(as_text=True)
+    assert "top-secret-key" not in str(profile)
+    secret_file = (
+        Path(app.config["DATA_DIR"])
+        / "secrets"
+        / "apps"
+        / app_row["id"]
+        / ".config"
+        / "polyglav"
+        / "providers.json"
+    )
+    assert secret_file.is_file()
+    assert secret_file.stat().st_mode & 0o777 == 0o600
+    page_after = client.get("/a/polyglav/settings").get_data(as_text=True)
+    assert "top-secret-key" not in page_after
+    assert "API key is set" in page_after
+    test = client.post(
+        f"/api/v1/apps/{app_row['id']}/chat/profile/test",
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert test.status_code == 200
+    assert test.get_json()["data"]["result"]["connected"] is True

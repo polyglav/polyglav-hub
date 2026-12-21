@@ -1,0 +1,81 @@
+{% from "components/icons.html" import icon %}
+<section class="card stack" id="polyglav-agent-settings" data-agent-settings data-app-id="{{ app['id'] }}">
+  <div class="spread">
+    <div>
+      <h2>{{ t('polyglav.settings_title') }}</h2>
+      <p class="muted">{{ t('polyglav.settings_description') }}</p>
+    </div>
+  </div>
+  <form class="form" method="post" action="/a/{{ app['slug'] }}/agent-settings">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="agent-provider">{{ t('polyglav.provider') }}</label>
+      <input class="input" id="agent-provider" name="provider" type="text" value="{{ profile['provider'] }}" required>
+    </div>
+    <div class="field">
+      <label for="agent-base-url">{{ t('polyglav.base_url') }}</label>
+      <input class="input" id="agent-base-url" name="base_url" type="url" value="{{ profile['base_url'] }}" placeholder="https://api.example.com">
+    </div>
+    <div class="field">
+      <label for="agent-api-key">{{ t('polyglav.api_key') }}</label>
+      <input class="input" id="agent-api-key" name="api_key" type="password" autocomplete="off" placeholder="{{ t('polyglav.api_key_set') if profile['api_key_configured'] else t('polyglav.api_key_unset') }}">
+      <p class="muted">{{ t('polyglav.api_key_hint') }}</p>
+    </div>
+    <div class="field">
+      <label for="agent-model">{{ t('polyglav.model') }}</label>
+      <input class="input" id="agent-model" name="model" type="text" value="{{ profile['model'] }}" required>
+    </div>
+    <div class="row">
+      <button type="button" class="button" data-agent-test>{{ t('polyglav.test_connection') }}</button>
+      <button type="button" class="button" data-agent-models>{{ t('polyglav.load_models') }}</button>
+    </div>
+    <div class="field">
+      <label for="agent-mode">{{ t('polyglav.mode') }}</label>
+      <select class="input" id="agent-mode" name="mode">
+        <option value="read" {% if profile['mode'] == 'read' %}selected{% endif %}>{{ t('polyglav.mode_read') }}</option>
+        <option value="write" {% if profile['mode'] == 'write' %}selected{% endif %}>{{ t('polyglav.mode_write') }}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="agent-system-prompt">{{ t('polyglav.system_prompt') }}</label>
+      <textarea class="input" id="agent-system-prompt" name="system_prompt" rows="4" maxlength="20000">{{ profile['system_prompt'] }}</textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="agent-temperature">{{ t('polyglav.temperature') }}</label>
+        <input class="input" id="agent-temperature" name="temperature" type="number" step="0.1" min="0" max="2" value="{{ profile['temperature'] }}">
+      </div>
+      <div class="field">
+        <label for="agent-max-tokens">{{ t('polyglav.max_tokens') }}</label>
+        <input class="input" id="agent-max-tokens" name="max_tokens" type="number" min="1" value="{{ profile['max_tokens'] }}">
+      </div>
+      <div class="field">
+        <label for="agent-reasoning">{{ t('polyglav.reasoning') }}</label>
+        <input class="input" id="agent-reasoning" name="reasoning" type="text" value="{{ profile['reasoning'] }}">
+      </div>
+    </div>
+    <div class="row">
+      <label class="row"><input type="checkbox" name="web_search" value="1" {% if profile['web_search'] %}checked{% endif %}> {{ t('polyglav.web_search') }}</label>
+      <label class="row"><input type="checkbox" name="handoffs_enabled" value="1" {% if profile['handoffs_enabled'] %}checked{% endif %}> {{ t('polyglav.handoffs') }}</label>
+      <label class="row"><input type="checkbox" name="team_creation_enabled" value="1" {% if profile['team_creation_enabled'] %}checked{% endif %}> {{ t('polyglav.team_creation') }}</label>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="agent-handoff-permission">{{ t('polyglav.handoff_permission') }}</label>
+        <select class="input" id="agent-handoff-permission" name="handoff_permission">
+          {% for value in ['ask', 'allow', 'deny'] %}<option value="{{ value }}" {% if profile['handoff_permission'] == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="agent-catalog-permission">{{ t('polyglav.catalog_permission') }}</label>
+        <select class="input" id="agent-catalog-permission" name="catalog_permission">
+          {% for value in ['ask', 'allow', 'deny'] %}<option value="{{ value }}" {% if profile['catalog_permission'] == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <button type="submit" class="button button-primary">{{ t('polyglav.save_settings') }}</button>
+    </div>
+    <p class="muted" data-agent-status role="status" aria-live="polite"></p>
+  </form>
+</section>
