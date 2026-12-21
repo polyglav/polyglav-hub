@@ -46,7 +46,7 @@ Token groups planned for `tokens.css`:
 - The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.
 - Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list. The active app sidebar stays rendered on app-scoped full-page screens such as settings, access, packages, trash, search, and notifications; only the main content area changes. The app navigation element is only rendered when it has content so empty navigation does not shift the sidebar section rule line.
 - Apps with sidebar content place a compact section header with title, neutral icon-only add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.
-- Footer: user summary with avatar, name, and email opens a popover with Profile, Hub settings when the user is an administrator, and after a separator Sign out.
+- Footer: user summary with avatar, name, and email opens a popover with Profile, Settings when the user has hub settings or user management access, and after a separator Sign out.
 - On narrow screens the sidebar collapses behind a toggle and a backdrop.
 
 ### Topbar
@@ -57,7 +57,7 @@ Token groups planned for `tokens.css`:
 
 ### Hub-Level Pages
 
-On hub-level routes such as Home, Apps, Notifications, Search outside an app, Profile, and Hub settings:
+On hub-level routes such as Home, Apps, Notifications, Search outside an app, Profile, and Settings:
 
 - App context is empty.
 - The app switcher is hidden.

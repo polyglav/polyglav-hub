@@ -8,6 +8,7 @@ Newest first. Each version groups code and behavior changes.
 - Added hub role and user management API.
 - Added hub role and user management screens.
 - Added app install permission checks.
+- Changed Hub settings to Settings.
 
 ## v0.11.0 - 2026-12-20
 
