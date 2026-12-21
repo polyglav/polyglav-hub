@@ -10,11 +10,16 @@
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <div class="field">
       <label for="agent-provider">{{ t('polyglav.provider') }}</label>
-      <input class="input" id="agent-provider" name="provider" type="text" value="{{ profile['provider'] }}" required>
+      <select class="input" id="agent-provider" name="provider" data-agent-provider required>
+        {% if not profile['provider'] %}<option value="" selected disabled>{{ t('polyglav.select_provider') }}</option>{% endif %}
+        {% for option in providers %}
+          <option value="{{ option['key'] }}" data-requires-base-url="{{ '1' if option['requires_base_url'] else '0' }}" data-base-url="{{ option['base_url'] }}" data-default-model="{{ option['default_model'] }}" {% if profile['provider'] == option['key'] %}selected{% endif %}>{{ option['label'] }}</option>
+        {% endfor %}
+      </select>
     </div>
-    <div class="field">
+    <div class="field" data-agent-base-url-field {% if profile['provider'] != 'openai-compatible' %}hidden{% endif %}>
       <label for="agent-base-url">{{ t('polyglav.base_url') }}</label>
-      <input class="input" id="agent-base-url" name="base_url" type="url" value="{{ profile['base_url'] }}" placeholder="https://api.example.com">
+      <input class="input" id="agent-base-url" name="base_url" type="url" value="{{ profile['base_url'] if profile['provider'] == 'openai-compatible' else '' }}" placeholder="https://api.example.com" {% if profile['provider'] == 'openai-compatible' %}required{% endif %}>
     </div>
     <div class="field">
       <label for="agent-api-key">{{ t('polyglav.api_key') }}</label>
@@ -23,7 +28,13 @@
     </div>
     <div class="field">
       <label for="agent-model">{{ t('polyglav.model') }}</label>
-      <input class="input" id="agent-model" name="model" type="text" value="{{ profile['model'] }}" required>
+      <select class="input" id="agent-model" name="model" data-agent-model required>
+        {% if profile['model'] %}
+          <option value="{{ profile['model'] }}" selected>{{ profile['model'] }}</option>
+        {% else %}
+          <option value="" selected disabled>{{ t('polyglav.select_model') }}</option>
+        {% endif %}
+      </select>
     </div>
     <div class="row">
       <button type="button" class="button" data-agent-test>{{ t('polyglav.test_connection') }}</button>
@@ -51,7 +62,11 @@
       </div>
       <div class="field">
         <label for="agent-reasoning">{{ t('polyglav.reasoning') }}</label>
-        <input class="input" id="agent-reasoning" name="reasoning" type="text" value="{{ profile['reasoning'] }}">
+        <select class="input" id="agent-reasoning" name="reasoning">
+          {% for value in ['off', 'auto', 'low', 'medium', 'high'] %}
+            <option value="{{ value }}" {% if profile['reasoning'] == value %}selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
       </div>
     </div>
     <div class="row">

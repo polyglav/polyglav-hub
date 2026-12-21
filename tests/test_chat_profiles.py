@@ -20,6 +20,9 @@ def test_profile_secret_storage_and_validation(app: Flask, db, tmp_path: Path) -
     with transaction(db):
         profile = services.get_profile(db, app_row["id"], data_dir=tmp_path)
         assert profile["mode"] == "read"
+        assert profile["temperature"] == 0.7
+        assert profile["max_tokens"] == 8192
+        assert profile["reasoning"] == "auto"
         assert profile["api_key_configured"] is False
         updated = services.update_profile(
             db,

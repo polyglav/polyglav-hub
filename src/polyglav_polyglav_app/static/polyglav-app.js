@@ -269,18 +269,77 @@ if (agentSettings) {
   const status = agentSettings.querySelector("[data-agent-status]");
   const form = agentSettings.querySelector("form");
   const modelsButton = agentSettings.querySelector("[data-agent-models]");
-  modelsButton?.addEventListener("click", () => {
-    if (status) status.textContent = t("polyglav.models_hint");
-  });
-  testButton?.addEventListener("click", async () => {
-    const response = await fetch(`/api/v1/apps/${appId}/chat/profile/test`, {
+  const providerSelect = agentSettings.querySelector("[data-agent-provider]");
+  const baseUrlField = agentSettings.querySelector("[data-agent-base-url-field]");
+  const baseUrlInput = agentSettings.querySelector("#agent-base-url");
+  const modelSelect = agentSettings.querySelector("[data-agent-model]");
+
+  function syncProviderFields() {
+    if (!providerSelect || !baseUrlField || !baseUrlInput) return;
+    const option = providerSelect.selectedOptions[0];
+    const requiresBase = option?.dataset.requiresBaseUrl === "1";
+    baseUrlField.hidden = !requiresBase;
+    baseUrlInput.required = requiresBase;
+    if (!requiresBase) baseUrlInput.value = "";
+    if (baseUrlInput.value === "" && requiresBase === false) {
+      baseUrlInput.placeholder = option?.dataset.baseUrl || "";
+    }
+  }
+
+  function fillModels(models) {
+    if (!modelSelect || !Array.isArray(models)) return;
+    const current = modelSelect.value;
+    const unique = Array.from(new Set(models.map((item) => String(item)).filter(Boolean)));
+    if (unique.length === 0) return;
+    modelSelect.replaceChildren(
+      ...unique.map((model) => {
+        const option = document.createElement("option");
+        option.value = model;
+        option.textContent = model;
+        return option;
+      }),
+    );
+    modelSelect.value = unique.includes(current) ? current : unique[0];
+  }
+
+  async function connectAgent() {
+    const csrf = form?.querySelector('input[name="_csrf"]')?.value || "";
+    const body = {
+      provider: providerSelect?.value || "",
+      base_url: baseUrlField?.hidden ? "" : (baseUrlInput?.value || ""),
+      api_key: form?.querySelector("#agent-api-key")?.value || "",
+    };
+    if (status) status.textContent = t("polyglav.connecting");
+    const response = await fetch(`/api/v1/apps/${appId}/chat/profile/connect`, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "X-CSRF-Token": form?.querySelector('input[name="_csrf"]')?.value || "" },
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+      body: JSON.stringify(body),
     });
     const payload = await response.json().catch(() => ({}));
+    const result = payload?.data?.result || {};
     if (status) {
-      status.textContent = payload?.data?.result?.message || payload?.error?.message || t("polyglav.test_result");
+      status.textContent = result.message || payload?.error?.message || t("polyglav.connect_failed");
     }
+    if (result.connected) {
+      fillModels(result.models);
+    }
+  }
+
+  providerSelect?.addEventListener("change", syncProviderFields);
+  syncProviderFields();
+  testButton?.addEventListener("click", connectAgent);
+  modelsButton?.addEventListener("click", async () => {
+    const csrf = form?.querySelector('input[name="_csrf"]')?.value || "";
+    const response = await fetch(`/api/v1/apps/${appId}/chat/profile/models`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+      body: JSON.stringify({ provider: providerSelect?.value || "" }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    const result = payload?.data?.result || {};
+    if (result.models?.length) fillModels(result.models);
+    if (status) status.textContent = result.error || (result.models?.length ? t("polyglav.models_loaded") : t("polyglav.connect_failed"));
   });
 }

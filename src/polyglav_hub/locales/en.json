@@ -700,5 +700,10 @@
   "polyglav.team_creation": "Team creation",
   "polyglav.handoff_permission": "Handoff permission",
   "polyglav.catalog_permission": "Catalog permission",
-  "polyglav.models_hint": "Models are discovered from the configured provider when available."
+  "polyglav.models_hint": "Models are discovered from the configured provider when available.",
+  "polyglav.select_provider": "Select provider",
+  "polyglav.select_model": "Select model",
+  "polyglav.connecting": "Connecting...",
+  "polyglav.connect_failed": "Connection failed.",
+  "polyglav.models_loaded": "Models loaded."
 }

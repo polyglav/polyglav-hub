@@ -225,9 +225,11 @@ def agent_settings_save(slug: str):
     assert user is not None
     connection, app_data, _membership = _page_context(slug, "app.settings.manage")
     form = request.form
+    provider = str(form.get("provider") or "").strip()
+    base_url = str(form.get("base_url") or "").strip() if provider == "openai-compatible" else ""
     updates = {
-        "provider": form.get("provider"),
-        "base_url": form.get("base_url"),
+        "provider": provider,
+        "base_url": base_url,
         "model": form.get("model"),
         "mode": form.get("mode"),
         "system_prompt": form.get("system_prompt"),

@@ -485,7 +485,9 @@ Chat turns stream over SSE with JSON event payloads and sequence ids. Event type
 | PATCH | `/api/v1/apps/<app_id>/chat/profile` | Update agent profile with `app.settings.manage` |
 | PUT | `/api/v1/apps/<app_id>/chat/profile/secret` | Store a provider API key outside the database with mode 0600 |
 | DELETE | `/api/v1/apps/<app_id>/chat/profile/secret` | Remove stored provider credentials |
-| POST | `/api/v1/apps/<app_id>/chat/profile/test` | Validate profile readiness and connection settings |
+| POST | `/api/v1/apps/<app_id>/chat/profile/connect` | Probe a provider, save credentials only on success, and return discovered models |
+| POST | `/api/v1/apps/<app_id>/chat/profile/models` | Refresh provider models using stored credentials |
+| POST | `/api/v1/apps/<app_id>/chat/profile/test` | Probe the stored profile provider connection |
 
 Assistant app scope requires app access and can use only tools from the current app's package closure. Global scope can address only apps the user can access and rechecks permissions per tool call. Web-only scope exposes no hub or app tools. Secrets are never returned by APIs or included in exports.
 

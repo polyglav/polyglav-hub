@@ -440,7 +440,11 @@ def session_turn_decision(app_id: str, turn_id: str, request_id: str) -> tuple[R
 @app_module_required("chat", "content.read")
 def profile_show(app_id: str) -> tuple[Response, int]:
     return success(
-        {"profile": services.get_profile(get_db(), app_id, data_dir=current_app.config.get("DATA_DIR"))}
+        {
+            "profile": services.get_profile(get_db(), app_id, data_dir=current_app.config.get("DATA_DIR")),
+            "providers": services.provider_options(),
+            "defaults": services.profile_defaults(),
+        }
     )
 
 
@@ -522,10 +526,100 @@ def profile_secret_delete(app_id: str) -> tuple[Response, int]:
     return success({"configured": False})
 
 
+@chat_api.post("/api/v1/apps/<app_id>/chat/profile/connect")
+@app_required("app.settings.manage")
+def profile_connect(app_id: str) -> tuple[Response, int]:
+    user = current_user()
+    assert user is not None
+    payload = _json_payload()
+    connection = get_db()
+    profile = services.get_profile(
+        connection, app_id, data_dir=current_app.config.get("DATA_DIR")
+    )
+    provider = str(payload.get("provider") or profile.get("provider") or "").strip()
+    provider_options = {item["key"]: item for item in services.provider_options()}
+    if provider not in provider_options:
+        raise ApiError(
+            "validation_error",
+            f"Unknown provider: {provider or 'missing'}",
+            422,
+            {"field": "provider"},
+        )
+    base_url = (
+        str(payload.get("base_url") or "").strip()
+        if provider == "openai-compatible"
+        else ""
+    )
+    api_key = payload.get("api_key")
+    result = services.connect_provider(
+        current_app.config.get("DATA_DIR"),
+        app_id,
+        provider,
+        base_url,
+        str(api_key) if api_key else None,
+    )
+    if result.get("connected"):
+        with transaction(connection):
+            services.update_profile(
+                connection,
+                app_id,
+                {"provider": provider, "base_url": base_url},
+            )
+            write_audit(
+                connection,
+                user["id"],
+                "chat.provider_connected",
+                "chat_profile",
+                profile["id"],
+                app_id=app_id,
+                details={
+                    "provider": provider,
+                    "base_url_configured": bool(base_url),
+                    "models": len(result.get("models") or []),
+                },
+                ip_address=client_ip(),
+                user_agent=user_agent(),
+            )
+    return success({"result": result})
+
+
+@chat_api.post("/api/v1/apps/<app_id>/chat/profile/models")
+@app_required("app.settings.manage")
+def profile_models(app_id: str) -> tuple[Response, int]:
+    payload = _json_payload()
+    profile = services.get_profile(get_db(), app_id, data_dir=current_app.config.get("DATA_DIR"))
+    provider = str(payload.get("provider") or profile.get("provider") or "").strip()
+    result = services.provider_models(
+        current_app.config.get("DATA_DIR"), app_id, provider
+    )
+    return success({"result": result})
+
+
 @chat_api.post("/api/v1/apps/<app_id>/chat/profile/test")
 @app_required("app.settings.manage")
 def profile_test(app_id: str) -> tuple[Response, int]:
+    user = current_user()
+    assert user is not None
     profile = services.get_profile(get_db(), app_id, data_dir=current_app.config.get("DATA_DIR"))
-    return success(
-        {"result": services.check_profile_connection(profile, api_key_configured=bool(profile.get("api_key_configured")))}
+    result = services.connect_provider(
+        current_app.config.get("DATA_DIR"),
+        app_id,
+        str(profile.get("provider") or ""),
+        str(profile.get("base_url") or ""),
+        None,
     )
+    if not result.get("connected"):
+        return success({"result": result})
+    with transaction(get_db()):
+        write_audit(
+            get_db(),
+            user["id"],
+            "chat.provider_tested",
+            "chat_profile",
+            profile["id"],
+            app_id=app_id,
+            details={"provider": result.get("provider"), "connected": True},
+            ip_address=client_ip(),
+            user_agent=user_agent(),
+        )
+    return success({"result": result})

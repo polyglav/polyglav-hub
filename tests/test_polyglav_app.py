@@ -91,7 +91,11 @@ def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, d
     html = page.get_data(as_text=True)
     assert "Polyglav settings" in html
     assert 'name="provider"' in html and 'name="model"' in html
+    assert "openai-compatible" in html and "anthropic" in html
     assert 'type="password"' in html
+    assert 'data-agent-base-url-field' in html
+    assert '<select class="input" id="agent-reasoning"' in html
+    assert 'value="0.7"' in html and 'value="8192"' in html
     saved = client.post(
         "/a/polyglav/agent-settings",
         data={
@@ -133,12 +137,25 @@ def test_polyglav_settings_screen_saves_profile_and_secret(app: Flask, client, d
     page_after = client.get("/a/polyglav/settings").get_data(as_text=True)
     assert "top-secret-key" not in page_after
     assert "API key is set" in page_after
+    from polyglav_chat import services as chat_services
+
+    monkeypatch.setattr(
+        chat_services,
+        "connect_provider",
+        lambda *args, **kwargs: {
+            "provider": "openai",
+            "connected": True,
+            "message": "connected",
+            "models": ["gpt-test"],
+        },
+    )
     test = client.post(
         f"/api/v1/apps/{app_row['id']}/chat/profile/test",
         headers={"X-CSRF-Token": csrf},
     )
     assert test.status_code == 200
     assert test.get_json()["data"]["result"]["connected"] is True
+    assert test.get_json()["data"]["result"]["models"] == ["gpt-test"]
 
 
 def test_polyglav_archive_excludes_sessions_and_secrets_and_uninstall_cleans(

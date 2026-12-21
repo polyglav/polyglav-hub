@@ -83,9 +83,6 @@ def _agent_settings(context):
         return Markup("")
     if not has_app_permission("app.settings.manage"):
         return Markup("")
-    profile = chat_services.get_profile(
-        get_db(), str(app_data["id"]), data_dir=None
-    )
     from flask import current_app
 
     profile = chat_services.get_profile(
@@ -93,7 +90,11 @@ def _agent_settings(context):
     )
     return Markup(
         render_template(
-            "polyglav_app/agent_settings.html", app=app_data, profile=profile
+            "polyglav_app/agent_settings.html",
+            app=app_data,
+            profile=profile,
+            providers=chat_services.provider_options(),
+            defaults=chat_services.profile_defaults(),
         )
     )
 

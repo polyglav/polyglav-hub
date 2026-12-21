@@ -26,6 +26,7 @@ Newest first. Each version groups code and behavior changes.
 - Changed install app card actions to icons.
 - Changed temporary messages to top right toasts.
 - Fixed chat composer bottom layout.
+- Added Polyglav provider and model selection.
 
 ## v0.11.0 - 2026-12-20
 

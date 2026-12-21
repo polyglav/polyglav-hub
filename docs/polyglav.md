@@ -32,7 +32,7 @@ Remaining boundary:
 
 ## Runtime Configuration
 
-Agent profiles are stored per app without secrets. Fields cover provider, base URL, model, mode, system prompt, temperature, max tokens, reasoning, web search, handoffs, team creation, and handoff/catalog permission policy. Provider API keys are written to a private provider registry under `<DATA_DIR>/secrets/apps/<app_id>/.config/polyglav/providers.json` with mode 0600 and an app-scoped 0700 directory. The API exposes only whether a key is configured. Exports omit secrets and sessions.
+Agent profiles are stored per app without secrets. Fields cover provider, base URL, model, mode, system prompt, temperature, max tokens, reasoning, web search, handoffs, team creation, and handoff/catalog permission policy. The settings form selects a provider from Polyglav provider plugins, shows Base URL only for `openai-compatible`, probes the provider through Polyglav before saving credentials, prefills the model selector from successful model discovery, and reads profile defaults from Polyglav defaults. Provider API keys are written to a private provider registry under `<DATA_DIR>/secrets/apps/<app_id>/.config/polyglav/providers.json` with mode 0600 and an app-scoped 0700 directory. The API exposes only whether a key is configured. Exports omit secrets and sessions.
 
 Embedded turns run in an app-scoped workspace under `<DATA_DIR>/agents/<app_id>` with isolated sessions, plugin roots, roles, teams, and skills. Default tool policy disables host filesystem, shell, git, edit, and development tools; read mode is the default. Write-class tool calls require explicit confirmation.
 

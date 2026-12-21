@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from pathlib import Path
 from typing import Any
 
 from polyglav_hub.domain.clock import new_id, now_iso
@@ -326,6 +327,192 @@ PROFILE_FIELDS = (
 PERMISSION_VALUES = ("allow", "ask", "deny")
 
 
+def profile_defaults() -> dict[str, Any]:
+    try:
+        from polyglav.config import DEFAULT_CONFIG
+
+        return {
+            "temperature": float(DEFAULT_CONFIG.get("temperature", 0.7)),
+            "max_tokens": int(DEFAULT_CONFIG.get("max_tokens", 8192)),
+            "reasoning": str(DEFAULT_CONFIG.get("reasoning", "auto")),
+        }
+    except Exception:
+        return {"temperature": 0.7, "max_tokens": 8192, "reasoning": "auto"}
+
+
+_PROVIDER_OPTIONS_CACHE: list[dict[str, Any]] | None = None
+
+
+def provider_options() -> list[dict[str, Any]]:
+    global _PROVIDER_OPTIONS_CACHE
+    if _PROVIDER_OPTIONS_CACHE is not None:
+        return [dict(item) for item in _PROVIDER_OPTIONS_CACHE]
+    classes: dict[str, Any] = {}
+    try:
+        from polyglav.config import Config
+        from polyglav.plugins.manager import PluginManager
+        from polyglav.providers import PROVIDERS
+
+        classes.update(PROVIDERS)
+        manager = PluginManager(Config())
+        manager.load()
+        classes.update(manager.provider_classes())
+    except Exception:
+        classes = {}
+    if not classes:
+        classes = {
+            "openai-compatible": None,
+            "openai": None,
+            "anthropic": None,
+            "groq": None,
+            "ollama": None,
+            "opencode": None,
+            "opencode-go": None,
+        }
+    order = [
+        "openai-compatible",
+        "openai",
+        "anthropic",
+        "groq",
+        "ollama",
+        "opencode",
+        "opencode-go",
+    ]
+    keys = [key for key in order if key in classes] + sorted(
+        key for key in classes if key not in order
+    )
+    options = []
+    for key in keys:
+        cls = classes.get(key)
+        options.append(
+            {
+                "key": key,
+                "label": key,
+                "base_url": str(getattr(cls, "DEFAULT_BASE_URL", "") or ""),
+                "default_model": str(getattr(cls, "DEFAULT_MODEL", "") or ""),
+                "requires_base_url": key == "openai-compatible",
+            }
+        )
+    _PROVIDER_OPTIONS_CACHE = options
+    return [dict(item) for item in options]
+
+
+def _workspace_runtime(data_dir: Any, app_id: str):
+    from polyglav.config import Config
+    from polyglav.embed import Runtime
+    from polyglav.ui import NullUI
+    from polyglav.workspace import Workspace
+
+    root = Path(str(data_dir)).resolve() / "agents" / str(app_id)
+    root.mkdir(parents=True, exist_ok=True)
+    global_dir = secret_global_dir(data_dir, app_id)
+    config = Config(path=str(root), global_dir=str(global_dir))
+    workspace = Workspace(id=str(app_id), root=root, global_dir=global_dir)
+    return Runtime.open(
+        path=str(root),
+        config=config,
+        workspace=workspace,
+        ui=NullUI(),
+        approve_models=True,
+    )
+
+
+def connect_provider(
+    data_dir: Any,
+    app_id: str,
+    provider: str,
+    base_url: str = "",
+    api_key: str | None = None,
+) -> dict[str, Any]:
+    name = str(provider or "").strip()
+    options = {item["key"]: item for item in provider_options()}
+    if not name or name not in options:
+        raise ApiError(
+            "validation_error",
+            f"Unknown provider: {name or 'missing'}",
+            422,
+            {"field": "provider"},
+        )
+    base = str(base_url or "").strip() if name == "openai-compatible" else ""
+    if name == "openai-compatible" and not base:
+        raise ApiError(
+            "validation_error",
+            "Base URL is required for openai-compatible",
+            422,
+            {"field": "base_url"},
+        )
+    key = str(api_key).strip() if api_key is not None else None
+    runtime = None
+    try:
+        runtime = _workspace_runtime(data_dir, app_id)
+        result = runtime.connect_provider(
+            name,
+            base_url=base,
+            api_key=key if key else None,
+        )
+    except ValueError as error:
+        raise ApiError("validation_error", str(error), 422, {"field": "provider"}) from error
+    except Exception as error:  # noqa: BLE001
+        return {
+            "provider": name,
+            "connected": False,
+            "message": f"Connection failed: {error}",
+            "models": [],
+        }
+    finally:
+        if runtime is not None:
+            try:
+                runtime.close()
+            except Exception:
+                pass
+    registry_path = secret_global_dir(data_dir, app_id) / ".config" / "polyglav" / "providers.json"
+    if registry_path.exists():
+        try:
+            registry_path.chmod(0o600)
+        except OSError:
+            pass
+    models = [str(item) for item in (result.get("models") or [])]
+    return {
+        "provider": name,
+        "connected": bool(result.get("connected")),
+        "message": str(result.get("message") or ""),
+        "models": models,
+    }
+
+
+def provider_models(
+    data_dir: Any,
+    app_id: str,
+    provider: str,
+) -> dict[str, Any]:
+    name = str(provider or "").strip()
+    options = {item["key"]: item for item in provider_options()}
+    if not name or name not in options:
+        raise ApiError(
+            "validation_error",
+            f"Unknown provider: {name or 'missing'}",
+            422,
+            {"field": "provider"},
+        )
+    runtime = None
+    try:
+        runtime = _workspace_runtime(data_dir, app_id)
+        result = runtime.provider_models(name, refresh=True)
+    except Exception as error:  # noqa: BLE001
+        return {"provider": name, "models": [], "error": str(error)}
+    finally:
+        if runtime is not None:
+            try:
+                runtime.close()
+            except Exception:
+                pass
+    return {
+        "provider": name,
+        "models": [str(item) for item in (result.get("models") or [])],
+        "error": str(result.get("error") or ""),
+    }
+
+
 def secret_global_dir(data_dir: Any, app_id: str) -> Any:
     from pathlib import Path
 
@@ -393,12 +580,22 @@ def _profile_row(connection: sqlite3.Connection, app_id: str) -> sqlite3.Row:
         return row
     profile_id = new_id()
     now = now_iso()
+    defaults = profile_defaults()
     connection.execute(
         """
-        INSERT INTO chat_agent_profiles (id, app_id, app_key, created_at, updated_at)
-        VALUES (?, ?, 'chat', ?, ?)
+        INSERT INTO chat_agent_profiles
+            (id, app_id, app_key, provider, temperature, max_tokens, reasoning, created_at, updated_at)
+        VALUES (?, ?, 'chat', 'openai-compatible', ?, ?, ?, ?, ?)
         """,
-        (profile_id, app_id, now, now),
+        (
+            profile_id,
+            app_id,
+            defaults["temperature"],
+            defaults["max_tokens"],
+            defaults["reasoning"],
+            now,
+            now,
+        ),
     )
     return connection.execute(
         "SELECT * FROM chat_agent_profiles WHERE id = ?", (profile_id,)
@@ -478,6 +675,16 @@ def update_profile(
             if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 2000000:
                 raise ApiError("validation_error", "max_tokens must be a positive integer", 422, {"field": key})
             changes[key] = value
+        elif key == "reasoning":
+            clean = str(value or "").strip().lower()
+            if clean not in {"off", "auto", "low", "medium", "high"}:
+                raise ApiError(
+                    "validation_error",
+                    "reasoning must be off, auto, low, medium, or high",
+                    422,
+                    {"field": key},
+                )
+            changes[key] = clean
         else:
             text = str(value or "").strip()
             if key == "provider" and len(text) > 120:
