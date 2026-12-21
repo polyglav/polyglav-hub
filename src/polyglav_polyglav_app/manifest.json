@@ -1,0 +1,30 @@
+{
+  "key": "polyglav-app",
+  "name": "Polyglav App",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.12.0,<1.0",
+  "description": "Installable Polyglav product app with full-page chat sessions, streaming output, permissions, settings, and history.",
+  "icon": "message-circle",
+  "entry": "entry.py:register",
+  "apps": [
+    {
+      "key": "polyglav",
+      "slug": "polyglav",
+      "name": "Polyglav",
+      "version": "0.1.0",
+      "description": "Full-page chat with streaming output, thinking, tool calls, permissions, and session history.",
+      "icon": "message-circle",
+      "join_policy": "invite_only",
+      "depends_on": {
+        "chat": ">=0.1.0"
+      },
+      "permissions": [
+        "content.read",
+        "content.write"
+      ],
+      "settings": {},
+      "nav": []
+    }
+  ]
+}

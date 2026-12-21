@@ -17,6 +17,7 @@ Newest first. Each version groups code and behavior changes.
 - Added app scoped agent profiles and secret storage.
 - Added app aware assistant turn API.
 - Added floating assistant scope controls.
+- Added Polyglav app package and chat screens.
 
 ## v0.11.0 - 2026-12-20
 

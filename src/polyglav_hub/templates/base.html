@@ -183,6 +183,7 @@
   </dialog>
   <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
   {{ extension_component('chat_assistant') }}
+  {{ extension_slot('app_foot', {'slug': app['slug']}) if app else '' }}
   <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
   {{ extension_slot('shell_foot') }}
   {% block scripts %}{% endblock %}

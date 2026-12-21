@@ -1,0 +1,9 @@
+{% from "components/icons.html" import icon %}
+<section class="stack" aria-label="{{ t('polyglav.title') }}">
+  <div class="empty-state">
+    <span class="app-card-icon">{{ icon('message-circle', 20) }}</span>
+    <h2>{{ t('polyglav.empty_title') }}</h2>
+    <p class="muted">{{ t('polyglav.empty_body') }}</p>
+    <a class="button button-primary" href="/a/{{ slug }}/chat">{{ icon('message-circle', 14) }}<span>{{ t('polyglav.open_chat') }}</span></a>
+  </div>
+</section>

@@ -28,6 +28,7 @@ pages-app = "polyglav_pages_app:MANIFEST"
 databases = "polyglav_databases:MANIFEST"
 databases-app = "polyglav_databases_app:MANIFEST"
 chat = "polyglav_chat:MANIFEST"
+polyglav-app = "polyglav_polyglav_app:MANIFEST"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -73,6 +74,11 @@ polyglav_databases_app = [
 polyglav_chat = [
     "manifest.json",
     "migrations/*.sql",
+    "static/**/*",
+    "templates/**/*.html",
+]
+polyglav_polyglav_app = [
+    "manifest.json",
     "static/**/*",
     "templates/**/*.html",
 ]

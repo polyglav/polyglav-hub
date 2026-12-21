@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ (session['title'] if session else t('polyglav.chat')) }} - {{ app['name'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ session['title'] if session else t('polyglav.chat') }}</span>{% endblock %}
+{% block content %}
+  <div class="shell-chat" data-shell-chat data-app-id="{{ app['id'] }}" data-app-slug="{{ app['slug'] }}" data-session-id="{{ session['id'] if session else '' }}" data-csrf="{{ csrf_token() }}">
+    <header class="shell-chat-header">
+      <div class="chat-heading">
+        <h1 data-chat-title>{{ session['title'] if session else t('polyglav.chat') }}</h1>
+        {% if session %}<button type="button" class="session-id-button" data-copy-session title="{{ t('polyglav.copy_session_id') }}">#{{ session['id'][:8] }}</button>{% endif %}
+      </div>
+      <div class="chat-header-actions">
+        {% if session %}
+        <div class="row">
+          <a class="button button-sm" href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=md">{{ icon('download', 14) }}<span>{{ t('polyglav.export_markdown') }}</span></a>
+          <details class="popover" data-popover>
+            <summary class="icon-button" aria-label="{{ t('polyglav.session_actions') }}" title="{{ t('polyglav.session_actions') }}">{{ icon('ellipsis', 18) }}</summary>
+            <div class="menu popover-menu popover-menu-end">
+              <form method="post" action="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/rename">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <label class="sr-only" for="chat-rename-title">{{ t('polyglav.rename_session') }}</label>
+                <input class="input" id="chat-rename-title" name="title" value="{{ session['title'] }}" maxlength="200" required>
+                <button class="button button-sm" type="submit">{{ icon('note', 14) }}<span>{{ t('polyglav.rename_session') }}</span></button>
+              </form>
+              <div class="menu-sep" role="separator"></div>
+              <a href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=md">{{ icon('download', 14) }}<span>{{ t('polyglav.export_markdown') }}</span></a>
+              <a href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=json">{{ icon('download', 14) }}<span>{{ t('polyglav.export_json') }}</span></a>
+              <div class="menu-sep" role="separator"></div>
+              <form method="post" action="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/delete" data-confirm="{{ t('polyglav.delete_session_confirm') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <button type="submit">{{ icon('trash', 14) }}<span>{{ t('polyglav.delete_session') }}</span></button>
+              </form>
+            </div>
+          </details>
+        </div>
+        {% endif %}
+      </div>
+    </header>
+    <div class="shell-messages" data-messages aria-live="polite">
+      {% if not session %}
+        <div class="empty-state">
+          <span class="app-card-icon">{{ icon('message-circle', 20) }}</span>
+          <h2>{{ t('polyglav.empty_title') }}</h2>
+          <p class="muted">{{ t('polyglav.empty_body') }}</p>
+          <form method="post" action="/a/{{ app['slug'] }}/chat/new">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('polyglav.new_chat') }}</span></button>
+          </form>
+        </div>
+      {% else %}
+        {% for turn in turns %}
+          <article class="shell-turn" data-turn-id="{{ turn['id'] }}">
+            <div class="shell-user-message">{{ turn['prompt'] }}</div>
+            <div class="shell-assistant">
+              {% if turn['thinking'] %}<details data-thinking><summary>{{ t('chat.thinking') }}</summary><pre>{{ turn['thinking'] }}</pre></details>{% endif %}
+              {% if turn['tools'] %}<details data-tools><summary>{{ t('polyglav.tools') }}</summary><pre>{{ turn['tools']|tojson(indent=2) }}</pre></details>{% endif %}
+              <div class="shell-message-body" data-turn-content>{% if turn['content'] %}{{ render_markdown(turn['content']) }}{% endif %}</div>
+              {% if turn['status'] == 'error' %}<div class="alert alert-error" role="alert">{{ turn['error'] or t('chat.failed') }}</div>{% endif %}
+              <div class="shell-turn-actions">
+                {% if turn['usage'] %}<span class="muted">{{ turn['cost'] }} USD</span>{% endif %}
+                <button type="button" class="button button-sm button-ghost" data-copy-turn>{{ t('polyglav.copy') }}</button>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      {% endif %}
+    </div>
+    {% if session and can_write %}
+    <form class="shell-composer" data-chat-composer>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="shell-composer-box">
+        <label class="sr-only" for="chat-prompt">{{ t('chat.message') }}</label>
+        <textarea id="chat-prompt" name="prompt" rows="1" placeholder="{{ t('polyglav.placeholder') }}" data-chat-input></textarea>
+        <div class="comment-attachments composer-attachments" data-chat-attachments></div>
+        <div class="shell-composer-actions">
+          <span class="muted" data-chat-status role="status" aria-live="polite"></span>
+          <button type="button" class="icon-button" data-chat-attach aria-label="{{ t('chat.attach') }}" title="{{ t('chat.attach') }}">{{ icon('paperclip', 16) }}</button>
+          <button type="button" class="icon-button" data-chat-stop aria-label="{{ t('chat.stop') }}" title="{{ t('chat.stop') }}" hidden>{{ icon('x', 16) }}</button>
+          <button type="submit" class="icon-button icon-button-primary" data-chat-send aria-label="{{ t('chat.send') }}" title="{{ t('chat.send') }}" disabled>{{ icon('arrow-up', 16) }}</button>
+        </div>
+      </div>
+      <input type="file" data-chat-file hidden multiple>
+    </form>
+    {% endif %}
+    <dialog class="dialog" data-chat-permission aria-labelledby="chat-permission-title">
+      <h2 id="chat-permission-title">{{ t('chat.permission_title') }}</h2>
+      <p data-chat-permission-label></p>
+      <p class="muted" data-chat-permission-question></p>
+      <div class="row">
+        <button type="button" class="button" data-chat-deny>{{ t('chat.deny') }}</button>
+        <button type="button" class="button button-primary" data-chat-allow>{{ t('chat.allow') }}</button>
+      </div>
+    </dialog>
+  </div>
+{% endblock %}

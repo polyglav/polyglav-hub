@@ -1,0 +1,269 @@
+import { loadMessages, t } from "/static/js/i18n.js";
+
+await loadMessages("en");
+
+const EVENT_TYPES = [
+  "turn.started", "token", "thinking", "tool.started", "tool.updated",
+  "tool.finished", "permission.requested", "permission.resolved", "status",
+  "usage", "footer", "error", "turn.cancelled", "turn.finished",
+];
+
+const search = document.querySelector("[data-session-search]");
+if (search) {
+  const rows = Array.from(document.querySelectorAll("[data-session-item]"));
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    for (const row of rows) {
+      row.hidden = query !== "" && !(row.dataset.title || "").includes(query);
+    }
+  });
+}
+
+const shell = document.querySelector("[data-shell-chat]");
+if (shell) {
+  const appId = shell.dataset.appId;
+  const sessionId = shell.dataset.sessionId;
+  const csrf = shell.dataset.csrf;
+  const messages = shell.querySelector("[data-messages]");
+  const composer = shell.querySelector("[data-chat-composer]");
+  const input = shell?.querySelector("[data-chat-input]");
+  const send = shell?.querySelector("[data-chat-send]");
+  const stop = shell?.querySelector("[data-chat-stop]");
+  const status = shell?.querySelector("[data-chat-status]");
+  const attachments = shell?.querySelector("[data-chat-attachments]");
+  const fileInput = shell?.querySelector("[data-chat-file]");
+  const permissionDialog = shell.querySelector("[data-chat-permission]");
+  const state = { running: false, turnId: null, source: null, files: [], pendingDecision: null };
+
+  const copySession = shell.querySelector("[data-copy-session]");
+  if (copySession) {
+    copySession.addEventListener("click", () => {
+      const text = copySession.textContent || "";
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          copySession.title = t("polyglav.copied");
+        }).catch(() => {});
+      }
+    });
+  }
+  messages.addEventListener("click", (event) => {
+    const copy = event.target.closest("[data-copy-turn]");
+    if (!copy) return;
+    const article = copy.closest("[data-turn-id]");
+    const body = article?.querySelector("[data-turn-content]")?.textContent || "";
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(body).catch(() => {});
+    }
+  });
+
+  function syncComposer() {
+    if (!input || !send) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+    send.disabled = state.running || (input.value.trim().length === 0 && state.files.length === 0);
+    if (stop) stop.hidden = !state.running;
+    if (attachments) {
+      attachments.replaceChildren(
+        ...state.files.map((file, index) => {
+          const chip = document.createElement("span");
+          chip.className = "comment-chip";
+          const name = document.createElement("span");
+          name.textContent = file.name;
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", `${t("chat.remove_attachment")} ${file.name}`);
+          remove.addEventListener("click", () => {
+            state.files.splice(index, 1);
+            syncComposer();
+          });
+          chip.append(name, remove);
+          return chip;
+        }),
+      );
+    }
+  }
+
+  function appendUserMessage(prompt, files) {
+    const article = document.createElement("article");
+    article.className = "shell-turn";
+    const bubble = document.createElement("div");
+    bubble.className = "shell-user-message";
+    bubble.textContent = prompt + (files.length ? `\n${files.map((file) => file.name).join(", ")}` : "");
+    const assistant = document.createElement("div");
+    assistant.className = "shell-assistant";
+    const body = document.createElement("div");
+    body.className = "shell-message-body";
+    const paragraph = document.createElement("p");
+    body.append(paragraph);
+    const actions = document.createElement("div");
+    actions.className = "shell-turn-actions";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "button button-sm button-ghost";
+    copy.dataset.copyTurn = "";
+    copy.textContent = t("polyglav.copy");
+    actions.append(copy);
+    assistant.append(body, actions);
+    article.append(bubble, assistant);
+    messages.append(article);
+    messages.scrollTop = messages.scrollHeight;
+    return { body: paragraph, assistant };
+  }
+
+  function postDecision(decision) {
+    if (!state.turnId || !state.pendingDecision) return;
+    const requestId = state.pendingDecision;
+    state.pendingDecision = null;
+    fetch(`/api/v1/apps/${appId}/chat/turns/${state.turnId}/decisions/${requestId}`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+      body: JSON.stringify({ decision }),
+    }).catch(() => {});
+  }
+
+  function handleEvent(event, ui) {
+    if (event.type === "token") {
+      ui.body.textContent += event.text || "";
+      messages.scrollTop = messages.scrollHeight;
+    } else if (event.type === "thinking") {
+      let details = ui.assistant.querySelector("details[data-thinking]");
+      if (!details) {
+        details = document.createElement("details");
+        details.dataset.thinking = "";
+        const summary = document.createElement("summary");
+        summary.textContent = t("chat.thinking");
+        const pre = document.createElement("pre");
+        details.append(summary, pre);
+        ui.assistant.prepend(details);
+      }
+      details.querySelector("pre").textContent += event.text || "";
+    } else if (event.type === "tool.started") {
+      const line = document.createElement("p");
+      line.className = "chat-activity";
+      line.textContent = event.name || t("chat.tool");
+      ui.assistant.querySelector("details[data-tools]")?.remove();
+      const details = document.createElement("details");
+      details.dataset.tools = "";
+      const summary = document.createElement("summary");
+      summary.textContent = t("polyglav.tools");
+      details.append(summary, line);
+      ui.assistant.prepend(details);
+    } else if (event.type === "permission.requested") {
+      state.pendingDecision = event.request_id;
+      permissionDialog.querySelector("[data-chat-permission-label]").textContent = event.name || "";
+      permissionDialog.querySelector("[data-chat-permission-question]").textContent = event.question || event.label || "";
+      permissionDialog.showModal();
+    } else if (event.type === "error") {
+      const alert = document.createElement("p");
+      alert.className = "alert alert-error";
+      alert.setAttribute("role", "alert");
+      alert.textContent = event.message || t("chat.failed");
+      ui.assistant.append(alert);
+    } else if (event.type === "turn.finished" || event.type === "turn.cancelled") {
+      state.running = false;
+      state.turnId = null;
+      if (state.source) state.source.close();
+      state.source = null;
+      if (status) status.textContent = "";
+      syncComposer();
+    }
+  }
+
+  if (composer && input) {
+    input.addEventListener("input", syncComposer);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        composer.requestSubmit();
+      }
+    });
+    shell.querySelector("[data-chat-attach]")?.addEventListener("click", () => fileInput.click());
+    fileInput?.addEventListener("change", () => {
+      state.files.push(...Array.from(fileInput.files || []));
+      fileInput.value = "";
+      syncComposer();
+      input.focus();
+    });
+    composer.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const prompt = input.value.trim() || (state.files.length ? t("chat.review_attachments") : "");
+      if (!prompt || state.running) return;
+      const files = state.files.slice();
+      input.value = "";
+      state.files = [];
+      state.running = true;
+      syncComposer();
+      if (status) status.textContent = t("chat.thinking");
+      const ui = appendUserMessage(prompt, files);
+      const response = await fetch(`/api/v1/apps/${appId}/chat/sessions/${sessionId}/turns`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify({ prompt, attachments: files.map((file) => file.name) }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        state.running = false;
+        ui.body.textContent = payload?.error?.message || t("chat.failed");
+        if (status) status.textContent = ui.body.textContent;
+        syncComposer();
+        return;
+      }
+      state.turnId = payload.data.turn.id;
+      const source = new EventSource(`/api/v1/apps/${appId}/chat/turns/${state.turnId}/events`);
+      state.source = source;
+      for (const type of EVENT_TYPES) {
+        source.addEventListener(type, (message) => {
+          try {
+            handleEvent(JSON.parse(message.data), ui);
+          } catch (error) {
+            /* ignore malformed event */
+          }
+        });
+      }
+    });
+    stop?.addEventListener("click", () => {
+      if (!state.turnId) return;
+      fetch(`/api/v1/apps/${appId}/chat/turns/${state.turnId}/cancel`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrf },
+      }).catch(() => {});
+    });
+  }
+  if (permissionDialog) {
+    permissionDialog.querySelector("[data-chat-allow]")?.addEventListener("click", () => {
+      postDecision("allow");
+      permissionDialog.close("allow");
+    });
+    permissionDialog.querySelector("[data-chat-deny]")?.addEventListener("click", () => {
+      postDecision("deny");
+      permissionDialog.close("deny");
+    });
+    permissionDialog.addEventListener("close", () => {
+      if (state.pendingDecision) postDecision(permissionDialog.returnValue === "allow" ? "allow" : "deny");
+    });
+  }
+  syncComposer();
+}
+
+const agentSettings = document.querySelector("[data-agent-settings]");
+if (agentSettings) {
+  const appId = agentSettings.dataset.appId;
+  const testButton = agentSettings.querySelector("[data-agent-test]");
+  const status = agentSettings.querySelector("[data-agent-status]");
+  const form = agentSettings.querySelector("form");
+  testButton?.addEventListener("click", async () => {
+    const response = await fetch(`/api/v1/apps/${appId}/chat/profile/test`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-CSRF-Token": form?.querySelector('input[name="_csrf"]')?.value || "" },
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (status) {
+      status.textContent = payload?.data?.result?.message || payload?.error?.message || t("polyglav.test_result");
+    }
+  });
+}
