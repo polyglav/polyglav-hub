@@ -11,7 +11,6 @@ loadMessages("en").catch(() => {});
 const root = document.querySelector("[data-chat-assistant]");
 if (root) {
   const panel = root.querySelector("#assistant-panel");
-  const fab = root.querySelector("[data-assistant-toggle]");
   const form = root.querySelector("[data-assistant-form]");
   const input = root.querySelector("[data-assistant-input]");
   const send = root.querySelector("[data-assistant-send]");
@@ -98,14 +97,6 @@ if (root) {
     emptyEl.hidden = false;
     updateContextCopy();
     syncComposer();
-  }
-
-  function setOpen(open) {
-    panel.hidden = !open;
-    const shell = root.closest(".app-shell") || document.getElementById("app-shell");
-    shell?.classList.toggle("assistant-open", open);
-    fab.setAttribute("aria-expanded", String(open));
-    if (open) input.focus();
   }
 
   function appendUserTurn(prompt, files) {
@@ -229,11 +220,6 @@ if (root) {
     startEventStream(state.turnId, ui);
   }
 
-  fab.addEventListener("click", () => setOpen(panel.hidden));
-  root.querySelector("[data-assistant-close]").addEventListener("click", () => {
-    setOpen(false);
-    fab.focus();
-  });
   input.addEventListener("input", syncComposer);
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -295,12 +281,6 @@ if (root) {
   });
   permissionDialog.addEventListener("close", () => {
     if (state.pendingDecision) postDecision(permissionDialog.returnValue === "allow" ? "allow" : "deny");
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden && !permissionDialog.open) {
-      setOpen(false);
-      fab.focus();
-    }
   });
   updateContextCopy();
   syncComposer();

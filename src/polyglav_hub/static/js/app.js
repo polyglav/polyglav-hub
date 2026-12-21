@@ -115,6 +115,19 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const assistantToggle = event.target.closest("[data-assistant-toggle]");
+  if (assistantToggle) {
+    const panel = document.getElementById("assistant-panel");
+    setAssistantOpen(Boolean(panel?.hidden));
+    return;
+  }
+  const assistantClose = event.target.closest("[data-assistant-close]");
+  if (assistantClose) {
+    setAssistantOpen(false, "close");
+  }
+});
+
+document.addEventListener("click", (event) => {
   if (!event.target.closest(".sidebar a")) return;
   const shell = document.getElementById("app-shell");
   if (shell?.classList.contains("sidebar-open")) setSidebar(false);
@@ -128,8 +141,29 @@ document.addEventListener("keydown", (event) => {
   if (open) {
     open.open = false;
     open.querySelector("summary")?.focus();
+    return;
+  }
+  const panel = document.getElementById("assistant-panel");
+  if (panel && !panel.hidden && !document.querySelector("dialog[open]")) {
+    setAssistantOpen(false, "close");
   }
 });
+
+function setAssistantOpen(open, trigger) {
+  const panel = document.getElementById("assistant-panel");
+  const root = panel?.closest("[data-chat-assistant]");
+  if (!panel || !root) return;
+  panel.hidden = !open;
+  const shell = root.closest(".app-shell") || document.getElementById("app-shell");
+  shell?.classList.toggle("assistant-open", open);
+  const fab = root.querySelector("[data-assistant-toggle]");
+  fab?.setAttribute("aria-expanded", String(open));
+  if (open) {
+    panel.querySelector("[data-assistant-input]")?.focus();
+  } else if (trigger === "close") {
+    fab?.focus();
+  }
+}
 
 function setSidebar(open) {
   const shell = document.getElementById("app-shell");

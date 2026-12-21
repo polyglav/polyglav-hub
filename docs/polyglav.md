@@ -38,7 +38,7 @@ Embedded turns run in an app-scoped workspace under `<DATA_DIR>/agents/<app_id>`
 
 ## Assistant Scopes
 
-The floating assistant is available from hub and app pages and hidden on auth and full-page chat routes. Its composer contains compact radio controls for scope:
+The floating assistant is available from hub pages and non-Polyglav app pages. Its shell assets are global hub slots so they load regardless of the active app dependency closure. It is hidden inside the Polyglav app, where full-page chat is already available, and on auth routes. Its composer contains compact radio controls for scope:
 
 - **This app** requires app access and pins the trusted app id. Tools are restricted to the active app's package dependency closure. Cross-app access is denied.
 - **All apps** starts on hub pages and can use apps the current user can access. Each tool call validates target app membership, visibility, and permissions.

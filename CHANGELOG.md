@@ -38,6 +38,8 @@ Newest first. Each version groups code and behavior changes.
 - Removed duplicate export button from chat header.
 - Moved new chat action beside app sidebar menu.
 - Fixed role and user table action alignment.
+- Fixed assistant script loading on app pages.
+- Fixed assistant placement to hide inside the Polyglav app.
 
 ## v0.11.0 - 2026-12-20
 

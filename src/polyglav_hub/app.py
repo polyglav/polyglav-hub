@@ -190,6 +190,17 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
             context.update(extra)
         return app.extensions["extensions"].render_component(name, context)
 
+    def extension_global_slot(name: str, extra: dict[str, Any] | None = None):
+        context = {
+            "app": current_app_instance(),
+            "membership": current_membership(),
+            "user": current_user(),
+            "route": {},
+        }
+        if extra:
+            context.update(extra)
+        return app.extensions["extensions"].render_slot(name, context, package_keys=None)
+
     from .domain.time_format import format_datetime
 
     def can_hub(permission: str) -> bool:
@@ -206,6 +217,7 @@ def create_app(config: Mapping[str, Any] | None = None) -> Flask:
     app.jinja_env.globals.update(
         format_time=format_datetime,
         extension_slot=extension_slot,
+        extension_global_slot=extension_global_slot,
         extension_component=extension_component,
         current_user=current_user,
         current_app_instance=current_app_instance,

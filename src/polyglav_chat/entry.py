@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from flask import has_request_context, render_template, request
@@ -25,33 +24,29 @@ def _assistant(context):
     user = current_user()
     if user is None:
         return Markup("")
-    path = request.path
-    if re.match(r"^/a/[^/]+/chat(?:/|$)", path):
-        return Markup("")
     app_data = context.get("app") or {}
     slug = str(app_data.get("slug") or "")
     app_id = str(app_data.get("id") or "")
     initial_scope = "app" if app_id else "all"
     context_label = str(app_data.get("name") or "Hub")
     open_chat_url = ""
+    definition = None
     try:
         connection = get_db()
+        if app_id:
+            row = connection.execute(
+                "SELECT definition_key FROM apps WHERE id = ?", (app_id,)
+            ).fetchone()
+            if row is not None:
+                definition = get_app_definition(connection, str(row["definition_key"]))
         for item in list_apps_for_user(connection, user["id"]):
             if item.get("definition_key") == "polyglav":
                 open_chat_url = f"/a/{item['slug']}/chat"
                 break
     except Exception:
         open_chat_url = ""
-    definition = None
-    if app_id:
-        try:
-            row = get_db().execute(
-                "SELECT definition_key FROM apps WHERE id = ?", (app_id,)
-            ).fetchone()
-            if row is not None:
-                definition = get_app_definition(get_db(), str(row["definition_key"]))
-        except Exception:
-            definition = None
+    if app_id and str((definition or {}).get("key") or app_data.get("definition_key") or "") == "polyglav":
+        return Markup("")
     return Markup(
         render_template(
             "polyglav_chat/assistant.html",
