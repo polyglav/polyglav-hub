@@ -11,6 +11,7 @@ Newest first. Each version groups code and behavior changes.
 - Changed Hub settings to Settings.
 - Added hide and manage actions to install app cards.
 - Added chat module package and event schema.
+- Added embedded Polyglav runtime adapter.
 
 ## v0.11.0 - 2026-12-20
 
