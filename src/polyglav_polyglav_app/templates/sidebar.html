@@ -1,9 +1,5 @@
 {% from "components/icons.html" import icon %}
 <nav class="chat-sessions" aria-label="{{ t('polyglav.sessions') }}">
-  <form method="post" action="/a/{{ slug }}/chat/new" class="chat-new-form">
-    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-    <button class="button button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('polyglav.new_chat') }}</span></button>
-  </form>
   <div class="field chat-session-search">
     <label class="sr-only" for="session-search">{{ t('polyglav.search_sessions') }}</label>
     <input class="input" id="session-search" type="search" placeholder="{{ t('polyglav.search_sessions') }}" data-session-search>
@@ -15,13 +11,6 @@
         <details class="popover" data-popover>
           <summary class="icon-button" aria-label="{{ t('polyglav.session_actions') }}" title="{{ t('polyglav.session_actions') }}">{{ icon('ellipsis', 14) }}</summary>
           <div class="menu popover-menu popover-menu-end">
-            <form method="post" action="/a/{{ slug }}/chat/{{ session['id'] }}/rename">
-              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-              <label class="sr-only" for="rename-{{ session['id'] }}">{{ t('polyglav.rename_session') }}</label>
-              <input class="input" id="rename-{{ session['id'] }}" name="title" value="{{ session['title'] }}" maxlength="200" required>
-              <button class="button button-sm" type="submit">{{ icon('note', 14) }}<span>{{ t('polyglav.rename_session') }}</span></button>
-            </form>
-            <div class="menu-sep" role="separator"></div>
             <a href="/a/{{ slug }}/chat/{{ session['id'] }}/export?format=md">{{ icon('download', 14) }}<span>{{ t('polyglav.export_markdown') }}</span></a>
             <a href="/a/{{ slug }}/chat/{{ session['id'] }}/export?format=json">{{ icon('download', 14) }}<span>{{ t('polyglav.export_json') }}</span></a>
             <div class="menu-sep" role="separator"></div>

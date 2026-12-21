@@ -61,17 +61,23 @@ def test_polyglav_app_chat_page_sidebar_and_session_flow(app: Flask, client, db,
     assert "data-chat-composer" in page.get_data(as_text=True)
     page_html = page.get_data(as_text=True)
     assert "Search chats" in page_html
-    assert "Rename session" in page_html
+    assert "Rename session" not in page_html
+    assert 'data-chat-session-title' in page_html
+    assert 'data-inline-title-input' in page_html
+    assert 'aria-label="New chat"' in page_html
     assert "Export Markdown" in page_html
     assert "Delete session" in page_html
     assert 'data-session-search' in page_html
+    assert 'class="button button-sm" href="/a/polyglav/chat/' not in page_html
     session_id = location.rsplit("/", 1)[-1]
-    renamed = client.post(
-        f"/a/polyglav/chat/{session_id}/rename",
-        data={"_csrf": csrf, "title": "Release planning"},
-        follow_redirects=True,
+    renamed = client.patch(
+        f"/api/v1/apps/{app_row['id']}/chat/sessions/{session_id}",
+        json={"title": "Release planning"},
+        headers={"X-CSRF-Token": csrf},
     )
-    assert "Release planning" in renamed.get_data(as_text=True)
+    assert renamed.status_code == 200
+    renamed_page = client.get(f"/a/polyglav/chat/{session_id}").get_data(as_text=True)
+    assert "Release planning" in renamed_page
     export = client.get(f"/a/polyglav/chat/{session_id}/export?format=md")
     assert export.status_code == 200 and "# Release planning" in export.get_data(as_text=True)
     deleted = client.post(

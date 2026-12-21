@@ -34,6 +34,9 @@ Newest first. Each version groups code and behavior changes.
 - Removed chat composer border and background.
 - Changed Polyglav provider settings to reveal models after connection.
 - Fixed OpenCode provider session headers.
+- Changed chat session titles to inline editing and removed duplicate rename actions.
+- Removed duplicate export button from chat header.
+- Moved new chat action beside app sidebar menu.
 
 ## v0.11.0 - 2026-12-20
 

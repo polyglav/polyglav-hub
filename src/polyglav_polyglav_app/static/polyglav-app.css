@@ -34,6 +34,9 @@
 .shell-chat-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .chat-heading { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .chat-heading h1 { margin: 0; font-size: var(--text-xl); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-heading .inline-title { min-width: 0; }
+.chat-heading .inline-title-heading,
+.chat-heading .inline-title-input { font-size: var(--text-xl); }
 .session-id-button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: var(--radius-sm); padding: 2px var(--space-2); font: var(--text-xs) var(--font-mono); cursor: pointer; }
 .shell-messages { display: flex; flex-direction: column; gap: var(--space-4); min-height: 160px; }
 .page-chat .shell-messages { min-height: 0; }

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/icons.html" import icon %}
+{% from "components/inline_title.html" import inline_title %}
 {% block page_class %} page-chat{% endblock %}
 {% block title %}{{ (session['title'] if session else t('polyglav.chat')) }} - {{ app['name'] }}{% endblock %}
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ session['title'] if session else t('polyglav.chat') }}</span>{% endblock %}
@@ -7,23 +8,21 @@
   <div class="shell-chat" data-shell-chat data-app-id="{{ app['id'] }}" data-app-slug="{{ app['slug'] }}" data-session-id="{{ session['id'] if session else '' }}" data-csrf="{{ csrf_token() }}">
     <header class="shell-chat-header">
       <div class="chat-heading">
-        <h1 data-chat-title>{{ session['title'] if session else t('polyglav.chat') }}</h1>
+        {% if session %}
+          <div class="inline-title-chat" data-chat-session-title>
+            {{ inline_title('chat-session-title', session['title'], t('polyglav.session_title'), t('polyglav.edit_session_title'), 200, can_write, false, '', '', 'autocomplete="off"') }}
+          </div>
+        {% else %}
+          <h1 data-chat-title>{{ t('polyglav.chat') }}</h1>
+        {% endif %}
         {% if session %}<button type="button" class="session-id-button" data-copy-session title="{{ t('polyglav.copy_session_id') }}">#{{ session['id'][:8] }}</button>{% endif %}
       </div>
       <div class="chat-header-actions">
         {% if session %}
         <div class="row">
-          <a class="button button-sm" href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=md">{{ icon('download', 14) }}<span>{{ t('polyglav.export_markdown') }}</span></a>
           <details class="popover" data-popover>
             <summary class="icon-button" aria-label="{{ t('polyglav.session_actions') }}" title="{{ t('polyglav.session_actions') }}">{{ icon('ellipsis', 18) }}</summary>
             <div class="menu popover-menu popover-menu-end">
-              <form method="post" action="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/rename">
-                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <label class="sr-only" for="chat-rename-title">{{ t('polyglav.rename_session') }}</label>
-                <input class="input" id="chat-rename-title" name="title" value="{{ session['title'] }}" maxlength="200" required>
-                <button class="button button-sm" type="submit">{{ icon('note', 14) }}<span>{{ t('polyglav.rename_session') }}</span></button>
-              </form>
-              <div class="menu-sep" role="separator"></div>
               <a href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=md">{{ icon('download', 14) }}<span>{{ t('polyglav.export_markdown') }}</span></a>
               <a href="/a/{{ app['slug'] }}/chat/{{ session['id'] }}/export?format=json">{{ icon('download', 14) }}<span>{{ t('polyglav.export_json') }}</span></a>
               <div class="menu-sep" role="separator"></div>

@@ -60,7 +60,6 @@ def chat_index(slug: str):
         turns=[],
         can_write=can(str(membership["role"]), "content.write"),
         render_markdown=render_markdown_safe,
-        action_url="",
     )
 
 
@@ -87,7 +86,6 @@ def chat_session(slug: str, session_id: str):
         turns=turns,
         can_write=can(str(membership["role"]), "content.write"),
         render_markdown=render_markdown_safe,
-        action_url=f"/a/{slug}/chat/{session_id}/rename",
     )
 
 
@@ -103,38 +101,6 @@ def chat_new(slug: str):
             connection, str(app_data["id"]), user["id"], title=title, scope="app", context_app_id=None
         )
     return redirect(f"/a/{slug}/chat/{session['id']}")
-
-
-@polyglav_app_web.post("/a/<slug>/chat/<session_id>/rename")
-@web_login_required
-def chat_rename(slug: str, session_id: str):
-    user = current_user()
-    assert user is not None
-    connection, app_data, _membership = _page_context(slug, "content.write")
-    try:
-        with transaction(connection):
-            chat_services.rename_session(
-                connection,
-                str(app_data["id"]),
-                user["id"],
-                session_id,
-                request.form.get("title"),
-            )
-            write_audit(
-                connection,
-                user["id"],
-                "chat.session_renamed",
-                "chat_session",
-                session_id,
-                app_id=str(app_data["id"]),
-                details={"title": str(request.form.get("title") or "").strip()},
-                ip_address=client_ip(),
-                user_agent=user_agent(),
-            )
-    except ApiError as error:
-        flash(error.message, "error")
-        return redirect(f"/a/{slug}/chat/{session_id}")
-    return redirect(f"/a/{slug}/chat/{session_id}")
 
 
 @polyglav_app_web.post("/a/<slug>/chat/<session_id>/delete")

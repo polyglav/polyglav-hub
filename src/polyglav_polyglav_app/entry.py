@@ -6,7 +6,7 @@ from flask import render_template, request
 from markupsafe import Markup
 
 from polyglav_chat import services as chat_services
-from polyglav_hub.auth import current_user, has_app_permission
+from polyglav_hub.auth import current_user, has_app_permission, has_app_permission
 from polyglav_hub.db import get_db
 from polyglav_hub.web.apps import load_web_app
 from polyglav_polyglav_app.web import polyglav_app_web
@@ -59,6 +59,15 @@ def _sidebar(context):
     )
 
 
+def _sidebar_actions(context):
+    slug = str(context.get("slug") or "")
+    if not slug or not has_app_permission("content.write"):
+        return ""
+    return Markup(
+        render_template("polyglav_app/sidebar_actions.html", slug=slug)
+    )
+
+
 def _head(context):
     slug = str(context.get("slug") or "")
     if not slug:
@@ -105,5 +114,6 @@ def register(context) -> None:
     context.add_template_namespace("polyglav_app", Path(__file__).parent / "templates")
     context.add_slot("app_landing", _landing, key="polyglav-app.landing")
     context.add_slot("app_sidebar", _sidebar, key="polyglav-app.sidebar")
+    context.add_slot("app_sidebar_actions", _sidebar_actions, key="polyglav-app.sidebar_actions")
     context.add_slot("app_head", _head, key="polyglav-app.head")
     context.add_slot("app_foot", _foot, key="polyglav-app.foot")

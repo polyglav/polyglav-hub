@@ -1,0 +1,5 @@
+{% from "components/icons.html" import icon %}
+<form class="inline-form" method="post" action="/a/{{ slug }}/chat/new">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <button class="icon-button" type="submit" aria-label="{{ t('polyglav.new_chat') }}" title="{{ t('polyglav.new_chat') }}">{{ icon('plus', 14) }}</button>
+</form>

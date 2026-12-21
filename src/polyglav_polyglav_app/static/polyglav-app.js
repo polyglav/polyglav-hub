@@ -1,4 +1,5 @@
 import { loadMessages, t } from "/static/js/i18n.js";
+import { initInlineTitle } from "/static/js/inline-title.js";
 
 loadMessages("en").catch(() => {});
 
@@ -34,6 +35,31 @@ if (shell) {
   const fileInput = shell?.querySelector("[data-chat-file]");
   const permissionDialog = shell.querySelector("[data-chat-permission]");
   const state = { running: false, turnId: null, source: null, files: [], pendingDecision: null };
+
+  const titleWrapper = shell.querySelector("[data-chat-session-title] .inline-title");
+  if (titleWrapper && sessionId) {
+    initInlineTitle(titleWrapper, {
+      requiredMessage: t("polyglav.title_required"),
+      onSave: async (value) => {
+        const response = await fetch(`/api/v1/apps/${appId}/chat/sessions/${sessionId}`, {
+          method: "PATCH",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+          body: JSON.stringify({ title: value }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload?.error?.message || t("polyglav.title_required"));
+        return payload?.data?.session?.title || value;
+      },
+      onSaved: (value) => {
+        document.title = `${value} - ${document.title.split(" - ").slice(-1)[0]}`;
+        const breadcrumb = document.querySelector("#breadcrumbs span:last-child");
+        if (breadcrumb) breadcrumb.textContent = value;
+        const link = document.querySelector(`.chat-session-row a[href$="/chat/${sessionId}"]`);
+        if (link) link.textContent = value;
+      },
+    });
+  }
 
   const copySession = shell.querySelector("[data-copy-session]");
   if (copySession) {

@@ -168,7 +168,7 @@ These surfaces are provided by the Chat module.
 - Turns show user prompt and safe assistant answer in a live region.
 - Composer has an auto-growing textarea, attachment picker, attachment chips with remove actions, scope radio group, stop button while running, and send button disabled when empty or running.
 - Context follows the current hub, app, page, record, or module route. Changing context resets transient turns and files.
-- The Polyglav app provides full-page chat with a session sidebar, search, new chat, rename, export Markdown or JSON, delete and restore, streaming output, thinking and tool activity, permission prompts, error retry, and copy actions. Its settings panel is composed into app settings and never shows stored secrets.
+- The Polyglav app provides full-page chat with a session sidebar, search, a plus-button new chat action beside the app sidebar menu, inline session title editing through the shared inline title component, export Markdown or JSON under the session actions menu, delete and restore, streaming output, thinking and tool activity, permission prompts, error retry, and copy actions. Its settings panel is composed into app settings and never shows stored secrets.
 
 ## Shared Components
 
