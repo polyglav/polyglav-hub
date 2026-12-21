@@ -306,3 +306,211 @@ def export_session(
         lines.append(turn["content"] or "")
         lines.append("")
     return "\n".join(lines).strip() + "\n"
+
+
+PROFILE_FIELDS = (
+    "provider",
+    "base_url",
+    "model",
+    "mode",
+    "system_prompt",
+    "temperature",
+    "max_tokens",
+    "reasoning",
+    "web_search",
+    "handoffs_enabled",
+    "team_creation_enabled",
+    "handoff_permission",
+    "catalog_permission",
+)
+PERMISSION_VALUES = ("allow", "ask", "deny")
+
+
+def secret_global_dir(data_dir: Any, app_id: str) -> Any:
+    from pathlib import Path
+
+    path = Path(str(data_dir)).resolve() / "secrets" / "apps" / str(app_id)
+    path.mkdir(parents=True, exist_ok=True)
+    try:
+        path.chmod(0o700)
+    except OSError:
+        pass
+    return path
+
+
+def _secret_registry(data_dir: Any, app_id: str):
+    from polyglav.providers.registry import ProviderRegistry
+
+    directory = secret_global_dir(data_dir, app_id)
+    registry = ProviderRegistry(global_dir=directory)
+    return registry
+
+
+def secret_configured(data_dir: Any, app_id: str, provider: str) -> bool:
+    if not provider:
+        return False
+    try:
+        registry = _secret_registry(data_dir, app_id)
+        return bool(registry.api_key_for(provider))
+    except Exception:
+        return False
+
+
+def set_secret(data_dir: Any, app_id: str, provider: str, api_key: str) -> None:
+    provider = str(provider or "").strip()
+    if not provider:
+        raise ApiError("validation_error", "Provider is required", 422, {"field": "provider"})
+    key = str(api_key or "").strip()
+    try:
+        registry = _secret_registry(data_dir, app_id)
+        if key:
+            registry.put(provider, api_key=key)
+        else:
+            registry.remove(provider)
+        if registry.path.exists():
+            try:
+                registry.path.chmod(0o600)
+            except OSError:
+                pass
+    except Exception as error:  # noqa: BLE001
+        raise ApiError("upstream_error", f"Secret storage failed: {error}", 502) from error
+
+
+def delete_secret(data_dir: Any, app_id: str, provider: str) -> None:
+    try:
+        registry = _secret_registry(data_dir, app_id)
+        registry.remove(str(provider or ""))
+    except Exception:
+        pass
+
+
+def _profile_row(connection: sqlite3.Connection, app_id: str) -> sqlite3.Row:
+    row = connection.execute(
+        "SELECT * FROM chat_agent_profiles WHERE app_id = ? AND app_key = 'chat'",
+        (app_id,),
+    ).fetchone()
+    if row is not None:
+        return row
+    profile_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO chat_agent_profiles (id, app_id, app_key, created_at, updated_at)
+        VALUES (?, ?, 'chat', ?, ?)
+        """,
+        (profile_id, app_id, now, now),
+    )
+    return connection.execute(
+        "SELECT * FROM chat_agent_profiles WHERE id = ?", (profile_id,)
+    ).fetchone()
+
+
+def get_profile(
+    connection: sqlite3.Connection,
+    app_id: str,
+    *,
+    data_dir: Any = None,
+) -> dict[str, Any]:
+    row = _profile_row(connection, app_id)
+    configured = (
+        secret_configured(data_dir, app_id, str(row["provider"]))
+        if data_dir is not None
+        else False
+    )
+    return {
+        "id": row["id"],
+        "app_id": row["app_id"],
+        "provider": row["provider"],
+        "base_url": row["base_url"],
+        "model": row["model"],
+        "mode": row["mode"],
+        "system_prompt": row["system_prompt"],
+        "temperature": float(row["temperature"]),
+        "max_tokens": int(row["max_tokens"]),
+        "reasoning": row["reasoning"],
+        "web_search": bool(row["web_search"]),
+        "handoffs_enabled": bool(row["handoffs_enabled"]),
+        "team_creation_enabled": bool(row["team_creation_enabled"]),
+        "handoff_permission": row["handoff_permission"],
+        "catalog_permission": row["catalog_permission"],
+        "api_key_configured": configured,
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def update_profile(
+    connection: sqlite3.Connection,
+    app_id: str,
+    updates: dict[str, Any],
+) -> dict[str, Any]:
+    if not isinstance(updates, dict):
+        raise ApiError("validation_error", "Profile body must be an object", 422)
+    row = _profile_row(connection, app_id)
+    current = {key: row[key] for key in PROFILE_FIELDS}
+    changes: dict[str, Any] = {}
+    for key, value in updates.items():
+        if key not in PROFILE_FIELDS:
+            raise ApiError("validation_error", f"Unknown profile field: {key}", 422, {"field": key})
+        if key in {"web_search", "handoffs_enabled", "team_creation_enabled"}:
+            if not isinstance(value, bool):
+                raise ApiError("validation_error", f"{key} must be a boolean", 422, {"field": key})
+            changes[key] = 1 if value else 0
+        elif key == "mode":
+            clean = str(value or "").strip()
+            if clean not in {"read", "write"}:
+                raise ApiError("validation_error", "mode must be read or write", 422, {"field": key})
+            changes[key] = clean
+        elif key in {"handoff_permission", "catalog_permission"}:
+            clean = str(value or "").strip()
+            if clean not in PERMISSION_VALUES:
+                raise ApiError("validation_error", f"{key} must be allow, ask, or deny", 422, {"field": key})
+            changes[key] = clean
+        elif key == "temperature":
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise ApiError("validation_error", "temperature must be a number", 422, {"field": key}) from None
+            if number < 0 or number > 2:
+                raise ApiError("validation_error", "temperature must be between 0 and 2", 422, {"field": key})
+            changes[key] = number
+        elif key == "max_tokens":
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1 or value > 2000000:
+                raise ApiError("validation_error", "max_tokens must be a positive integer", 422, {"field": key})
+            changes[key] = value
+        else:
+            text = str(value or "").strip()
+            if key == "provider" and len(text) > 120:
+                raise ApiError("validation_error", "provider is too long", 422, {"field": key})
+            if key == "model" and len(text) > 200:
+                raise ApiError("validation_error", "model is too long", 422, {"field": key})
+            if key == "base_url" and len(text) > 500:
+                raise ApiError("validation_error", "base_url is too long", 422, {"field": key})
+            if key == "system_prompt" and len(text) > 20000:
+                raise ApiError("validation_error", "system_prompt is too long", 422, {"field": key})
+            changes[key] = text
+    if changes:
+        assignments = ", ".join(f"{key} = ?" for key in changes)
+        values = list(changes.values())
+        connection.execute(
+            f"UPDATE chat_agent_profiles SET {assignments}, updated_at = ? WHERE id = ?",
+            (*values, now_iso(), row["id"]),
+        )
+        row = connection.execute(
+            "SELECT * FROM chat_agent_profiles WHERE id = ?", (row["id"],)
+        ).fetchone()
+    return get_profile(connection, app_id)
+
+
+def check_profile_connection(
+    profile: dict[str, Any],
+    *,
+    api_key_configured: bool = False,
+) -> dict[str, Any]:
+    provider = str(profile.get("provider") or "").strip()
+    model = str(profile.get("model") or "").strip()
+    if not provider or not model:
+        return {"connected": False, "message": "Provider and model are required."}
+    if not api_key_configured and provider not in {"ollama", "openai-compatible"}:
+        return {"connected": False, "message": "API key is not configured."}
+    return {"connected": True, "message": "Provider settings are complete."}
