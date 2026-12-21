@@ -1,0 +1,21 @@
+{
+  "key": "chat",
+  "name": "Chat",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.12.0,<1.0",
+  "description": "Reusable Polyglav runtime adapter, streaming events, permission prompts, agent profiles, sessions, and floating assistant surfaces.",
+  "icon": "message-circle",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "modules": [
+    {
+      "key": "chat",
+      "name": "Chat",
+      "version": "0.1.0",
+      "description": "Shared chat and assistant module backed by Polyglav.",
+      "capabilities": ["chat", "assistant", "agent-runtime"],
+      "depends_on": {}
+    }
+  ]
+}

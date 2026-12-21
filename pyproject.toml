@@ -14,7 +14,7 @@ authors = [{name = "Evgenij Myasnikov"}]
 dependencies = ["Flask>=3.0,<4"]
 
 [project.optional-dependencies]
-agent = ["polyglav>=0.57,<1"]
+agent = ["polyglav>=0.60,<1"]
 dev = ["pytest>=8", "ruff>=0.6"]
 server = ["gunicorn>=22"]
 
@@ -27,6 +27,7 @@ pages = "polyglav_pages:MANIFEST"
 pages-app = "polyglav_pages_app:MANIFEST"
 databases = "polyglav_databases:MANIFEST"
 databases-app = "polyglav_databases_app:MANIFEST"
+chat = "polyglav_chat:MANIFEST"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -66,6 +67,12 @@ polyglav_databases = [
 ]
 polyglav_databases_app = [
     "manifest.json",
+    "static/**/*",
+    "templates/**/*.html",
+]
+polyglav_chat = [
+    "manifest.json",
+    "migrations/*.sql",
     "static/**/*",
     "templates/**/*.html",
 ]
