@@ -6,6 +6,7 @@ Newest first. Each version groups code and behavior changes.
 
 - Added hub roles and permission checks.
 - Added hub role and user management API.
+- Added hub role and user management screens.
 
 ## v0.11.0 - 2026-12-20
 

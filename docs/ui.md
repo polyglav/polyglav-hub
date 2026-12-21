@@ -149,8 +149,10 @@ Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, 
 - Change password form with current, new, and confirmation fields and password hint.
 - Action feedback uses inline alerts and toasts.
 
-### Hub Settings
+### Settings
 
+- Users section lists accounts with hub roles, disable and enable actions, and account states.
+- Roles section creates, edits, and deletes custom hub roles with permission checkboxes. System roles are read-only.
 - Instance settings form with allow registration, invitation lifetime, minimum password length, session lifetime, maximum upload size, and base URL fields.
 - Deployment configuration table shows non-secret configuration keys and resolved values. Secrets are never displayed.
 - Administrators table lists users, administrator role, and actions to grant or remove administrator access. Users cannot remove their own last administrator access.
