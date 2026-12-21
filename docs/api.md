@@ -68,7 +68,7 @@ Application code raises `ApiError(code, message, status, details)` or returns ex
 
 ## Authentication
 
-Two credential types are planned for the identity work package:
+Two credential types are supported:
 
 - Browser cookie sessions. Cookies are HttpOnly, SameSite Lax, and Secure in production. Session lifetime is configurable. Mutating requests require a CSRF token sent as the `X-CSRF-Token` header for JSON requests or `_csrf` form field for HTML forms.
 - Bearer API tokens for automation, with explicit scopes and revocation.
@@ -109,7 +109,7 @@ Health and API responses set `Cache-Control: no-store`.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/v1/auth/csrf` | Issue a signed CSRF token and cookie |
-| POST | `/api/v1/auth/register` | Register an account when registration is allowed. The first account becomes instance administrator and a session cookie is set |
+| POST | `/api/v1/auth/register` | Register an account when registration is allowed. The first account receives the built-in administrator hub role and a session cookie is set |
 | POST | `/api/v1/auth/login` | Authenticate with email and password, apply rate limits, set a session cookie, and audit the login |
 | POST | `/api/v1/auth/logout` | Revoke the current session, audit logout, and clear the session cookie |
 | GET | `/api/v1/auth/session` | Return the current user, authentication method, and cookie session metadata |
@@ -180,7 +180,7 @@ App members with `app.read` can inspect read-only package health for an installe
 |---|---|---|
 | GET | `/api/v1/apps/<app_id>/packages` | Return read-only package dependency and health diagnostics for an installed app |
 
-Reverse dependents are limited to catalog modules and app definitions plus the current app instance. Package and module lifecycle changes remain hub-level administrator operations.
+Reverse dependents are limited to catalog modules and app definitions plus the current app instance. Package and module lifecycle changes remain hub-level operations gated by hub permissions.
 
 ## Files
 
@@ -238,7 +238,7 @@ Session responses include `api_token` when authenticated by bearer token and `se
 
 ## Instance Settings
 
-Instance administrators can read and update editable runtime settings. Deployment configuration values are shown without secrets; `SECRET_KEY` and `WEB_SEARCH_TOKEN` report only `set` or `unset`.
+Hub users with settings read or manage permission can read or update editable runtime settings. Deployment configuration values are shown without secrets; `SECRET_KEY` and `WEB_SEARCH_TOKEN` report only `set` or `unset`.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -289,16 +289,6 @@ App memberships use the `owner`, `admin`, `member`, and `guest` roles. Only owne
 
 Member listing requires `app.members.read`. Role changes and removals require `app.members.manage`.
 
-## Instance Administrators
-
-Instance administrators are global user flags managed only by existing administrators. The last administrator cannot be removed, and users cannot remove their own administrator access.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/v1/instance/admins` | List users and administrator status |
-| POST | `/api/v1/instance/admins` | Grant administrator access to a user by email |
-| DELETE | `/api/v1/instance/admins/<user_id>` | Revoke another administrator with last-administrator protection |
-
 ## Hub Roles And Users
 
 Hub-wide permissions are separate from app roles. Built-in `administrator` has every hub permission and `member` has none. Custom roles may grant any subset of `hub.settings.read`, `hub.settings.manage`, `hub.users.read`, `hub.users.manage`, `hub.roles.read`, `hub.roles.manage`, `hub.packages.read`, `hub.packages.manage`, and `hub.apps.install`.
@@ -322,7 +312,7 @@ System roles cannot be changed or deleted. Assigned roles cannot be deleted. The
 
 ## Extension Packages And Modules
 
-Package, module, and app-definition catalog entries are managed by instance administrators. Package and module lifecycle changes are hub-level operations and never happen per app. The catalog response omits executable entry paths and filesystem manifest paths.
+Package, module, and app-definition catalog entries are managed by hub permissions `hub.packages.read` and `hub.packages.manage`. Package and module lifecycle changes are hub-level operations and never happen per app. The catalog response omits executable entry paths and filesystem manifest paths.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -448,7 +438,7 @@ The shell work package establishes the resource families below. Exact fields liv
 - Apps: list installed accessible and locked app summaries, show app, update declared description and join policy, join an open installed app, request access to a locked app, memberships, roles, invitations. There are no blank app creation, rename, slug change, or per-app module configuration endpoints.
 - Catalog: list package app definitions, dependency versions and constraints, installed state, diagnostics, and install an app definition with at most one instance per definition. Package and module lifecycle operations are hub-level.
 - Archive: export an app archive and import an archive to restore an app when its definition is not installed. Import rejects an already installed definition without overwriting data.
-- Instance: editable instance settings, package and module dependency diagnostics, deployment configuration summary without secrets, administrators.
+- Instance: editable instance settings, hub roles and permissions, users with soft deletion, package and module lifecycle, and deployment configuration summary without secrets.
 - Dashboard: effective widgets, available widgets, save layout, reset layout.
 - Notifications: list with unread filter and app context, unread count, mark read, mark all read, recent header items.
 - Search: app scope, global scope, configured web scope, reindex operations under admin control.

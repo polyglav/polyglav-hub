@@ -16,7 +16,7 @@ The interface is monochrome, calm, and content-first.
 - Reduced motion preference disables transitions and animations.
 - A small no-flash theme bootstrap reads the stored theme from local storage before first paint.
 
-Token groups planned for `tokens.css`:
+Token groups defined in `tokens.css`:
 
 - Colors: background, surface, surface variants, text, muted, faint, border, border strong, accent, accent foreground, danger, success, warning, and paired backgrounds.
 - Typography: system sans and monospace stacks plus extra small, small, base, large, extra large, and display sizes.

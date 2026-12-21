@@ -44,7 +44,7 @@ Every dependency declaration includes a module or package key and a semantic ver
 - Module API availability resolves the app’s declared module dependencies transitively, so a module depended on by one of the app’s modules is available without changing the app’s captured direct dependency constraints.
 - Reverse dependents are derived from stored edges before a module or package update.
 - An update or disable operation that would violate an enabled module or installed app is blocked until the dependent is updated or disabled. Installed apps use their captured dependency snapshot. Diagnostics name the dependent, required constraint, and available version.
-- Package and module lifecycle changes are instance-administrator operations with audit records. Disabling hides routes and contributions but never deletes module tables or app data.
+- Package and module lifecycle changes are hub-level operations requiring the relevant hub permission with audit records. Disabling hides routes and contributions but never deletes module tables or app data.
 - Migrations belong to the owning package and version. They are forward-only, checksummed, and namespaced as `package:<key>`, `module:<key>`, or `app:<key>` in `package_migrations`. A failing statement rolls back the entire migration.
 - An update never changes an app's explicit module list. If an updated app definition requires a new module, it is a new versioned app definition and installation or update validates it explicitly.
 

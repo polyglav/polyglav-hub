@@ -79,23 +79,12 @@ def test_hub_settings_screen_updates_and_validation(app: Flask, client: FlaskCli
     assert 'value="https://hub.example.com"' in updated_html
 
 
-def test_hub_settings_administrators_and_permissions(app: Flask, client: FlaskClient, csrf: str, db) -> None:
-    admin = _register_api(client, csrf, "admin@example.com")
-    with transaction(db):
-        other = create_user(db, "other@example.com", "Other", "a long password")
-    page = client.get("/settings?tab=users")
-    token = _csrf(page.get_data(as_text=True))
-    granted = client.post("/settings/admins", data={"_csrf": token, "email": "other@example.com"}, follow_redirects=True)
-    assert granted.status_code == 200
-    assert "is now an administrator." in granted.get_data(as_text=True)
-    assert db.execute("SELECT is_admin FROM users WHERE id = ?", (other["id"],)).fetchone()[0] == 1
-    revoked = client.post(f"/settings/admins/{other['id']}/revoke", data={"_csrf": token}, follow_redirects=True)
-    assert "is no longer an administrator." in revoked.get_data(as_text=True)
-    assert db.execute("SELECT is_admin FROM users WHERE id = ?", (other["id"],)).fetchone()[0] == 0
-    self_revoke = client.post(f"/settings/admins/{admin['id']}/revoke", data={"_csrf": token}, follow_redirects=True)
-    assert "cannot remove your own" in self_revoke.get_data(as_text=True)
-    missing = client.post("/settings/admins", data={"_csrf": token, "email": "missing@example.com"}, follow_redirects=True)
-    assert "User not found." in missing.get_data(as_text=True)
+def test_hub_settings_permissions_and_legacy_admin_routes_removed(
+    app: Flask, client: FlaskClient, csrf: str, db
+) -> None:
+    _register_api(client, csrf, "admin@example.com")
+    for path in ("/settings/admins", "/settings/admins/missing/revoke"):
+        assert client.post(path, data={"_csrf": csrf}).status_code == 404
     member = app.test_client()
     member_csrf = member.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
     _register_api(member, member_csrf, "member@example.com")

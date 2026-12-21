@@ -453,17 +453,18 @@ def run_smoke() -> int:
             if code != 201:
                 raise RuntimeError(f"Second registration failed: {code} {payload}")
             second_user_id = payload["data"]["user"]["id"]
-            code, payload = client.post(
-                "/api/v1/instance/admins",
-                {"email": "second@example.com"},
+            code, payload = client.request(
+                "PUT",
+                f"/api/v1/instance/users/{second_user_id}/roles",
+                {"roles": ["member", "administrator"]},
                 csrf=csrf,
             )
-            if code != 200 or not payload.get("data", {}).get("administrator", {}).get("is_admin"):
-                raise RuntimeError(f"Administrator grant failed: {code} {payload}")
-            code, payload = client.get("/api/v1/instance/admins")
-            if code != 200 or len(payload.get("data", {}).get("administrators", [])) != 2:
-                raise RuntimeError(f"Administrator list failed: {code} {payload}")
-            print("PASS instance administrators")
+            if code != 200 or not payload.get("data", {}).get("user", {}).get("is_admin"):
+                raise RuntimeError(f"Administrator role grant failed: {code} {payload}")
+            code, payload = client.get("/api/v1/instance/users")
+            if code != 200 or len(payload.get("data", {}).get("users", [])) != 2:
+                raise RuntimeError(f"User list failed: {code} {payload}")
+            print("PASS hub roles and users")
 
             code, payload = client.get("/api/v1/app-definitions")
             definitions = payload.get("data", {}).get("app_definitions", [])

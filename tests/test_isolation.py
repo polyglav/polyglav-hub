@@ -148,13 +148,13 @@ def test_instance_controls_isolated_from_non_admin(app: Flask, db) -> None:
         json={"ALLOW_REGISTRATION": False},
         headers={"X-CSRF-Token": user_csrf},
     ).status_code == 403
-    assert user.get("/api/v1/instance/admins").status_code == 403
+    assert user.get("/api/v1/instance/roles").status_code == 403
     assert user.post(
-        "/api/v1/instance/admins",
-        json={"email": "user@example.com"},
+        "/api/v1/instance/roles",
+        json={"key": "custom", "name": "Custom", "permissions": []},
         headers={"X-CSRF-Token": user_csrf},
     ).status_code == 403
-    assert admin.get("/api/v1/instance/admins").status_code == 200
+    assert admin.get("/api/v1/instance/roles").status_code == 200
 
 
 def test_access_requests_isolated_between_apps(app: Flask, db) -> None:

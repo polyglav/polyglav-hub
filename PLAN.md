@@ -55,7 +55,7 @@ Security review, schema and tenant invariants including cross-app references, ac
 
 - A fresh checkout installs, migrates, starts, and serves the hub.
 - A user can register or accept an invite, sign in, install an app when permitted, join an open installed app or request access, and switch installed apps.
-- Hub administrators manage hub roles, permissions, users, and disabled accounts. Install app access is controlled by a hub permission.
+- Hub roles control permissions, roles, user editing, disable and soft delete, and install app access.
 - An app admin can manage declared settings, access, invitations, and request approvals and can inspect read-only package and dependency diagnostics. Module dependencies are explicit and never per-app configured.
 - The package catalog shows installed versions, dependency constraints, reverse dependents, and safe update diagnostics for built-in and external packages.
 - A user can edit pages with the shared drag-and-drop block editor and use Pages and Databases product apps.

@@ -30,6 +30,7 @@ Newest first. Each version groups code and behavior changes.
 - Fixed assistant button and app link.
 - Added hub settings tabs and role editor pages.
 - Added hub user editor and soft delete.
+- Removed legacy administrator settings.
 
 ## v0.11.0 - 2026-12-20
 

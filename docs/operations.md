@@ -201,7 +201,7 @@ For SQLite development or single-node use:
 3. Copy the data directory containing uploads and future app secret directories according to backup policy. Secrets are backed up separately and excluded from app exports.
 4. Verify restoration into a temporary directory and run `polyglav-hub db status` before returning to service.
 
-App-level export and import arrive with portability work packages and exclude secrets, sessions, tokens, and notifications.
+App-level export and import exclude secrets, sessions, tokens, and notifications.
 
 ## PostgreSQL Path
 

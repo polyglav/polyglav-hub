@@ -20,7 +20,7 @@ Install the optional agent extra and server extra where needed:
 pip install -e ".[server,agent]"
 ```
 
-The `dev` extra installs pytest and ruff. The `server` extra installs gunicorn. The optional `agent` extra installs Polyglav for embedded agent runtime support in later work packages.
+The `dev` extra installs pytest and ruff. The `server` extra installs gunicorn. The optional `agent` extra installs Polyglav 0.60 for the embedded agent runtime.
 
 ## Configure
 
@@ -69,11 +69,11 @@ curl http://127.0.0.1:8080/healthz
 curl http://127.0.0.1:8080/readyz
 ```
 
-The v0.10.0 work line builds on v0.9.0, which includes the v0.7.0 Pages app plus the bundled Databases module with typed attributes, relations, cross-app page references, table/board/calendar/gallery/list views, filters, sorting, CSV, comments, history, trash, search, tools, and portability, and the installable Databases product app with its designer, record modes, comments, history, CSV, and archive support. v0.10.0 updates shell navigation, app landings, dashboard widgets, database archive actions, and client localization. Chat and the Polyglav app arrive in later work packages. The first registered account becomes the instance administrator, so disable open registration once initial accounts exist.
+The v0.12.0 line adds hub RBAC roles and user management, install permission and visibility controls, the Chat module with embedded Polyglav runtime and scoped assistant, and the installable Polyglav app. The first registered account receives the administrator hub role, so disable open registration once initial accounts exist.
 
 ## Optional Polyglav Setup
 
-Agent integration arrives with the chat and assistant module and Polyglav app work packages. Keep provider credentials in app-scoped 0600 files outside the database and exports. The default agent profile uses read mode and disables host filesystem, shell, git, edit, and development tools. See `docs/polyglav.md` for integration modes, configuration, and known upstream gaps kept locally in `.polyglav/gaps.md`.
+Install the agent extra with `pip install -e ".[agent]"` and refresh package discovery with `polyglav-hub packages sync`. Install the Polyglav app from the catalog with an account that has the hub app install permission. Provider credentials are stored in app-scoped 0600 files outside the database and exports. The default agent profile uses read mode and disables host filesystem, shell, git, edit, and development tools. See `docs/polyglav.md` for runtime configuration, assistant scopes, and upstream boundaries.
 
 ## Docker
 
@@ -114,7 +114,3 @@ python scripts/smoke.py
 
 The smoke script starts a real server on a free loopback port with a temporary database, checks health, readiness, and API metadata, and stops the server.
 
-
-## Polyglav Agent Runtime
-
-Install the agent extra with `pip install -e ".[agent]"`. The embedded runtime requires `polyglav>=0.60,<1`. Provider credentials are stored in private files under the data directory and are never included in exports. Configure provider, model, and permissions in the Polyglav app settings after installing the Chat module and Polyglav app packages.
