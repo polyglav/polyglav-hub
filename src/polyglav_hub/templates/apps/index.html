@@ -11,7 +11,9 @@
     </div>
     <div class="page-actions">
       <a class="button" href="/apps/import">{{ icon('upload') }}<span>{{ t('apps.import') }}</span></a>
+      {% if can_hub('hub.apps.install') %}
       <a class="button button-primary" href="/apps/catalog">{{ icon('plus') }}<span>{{ t('apps.install') }}</span></a>
+      {% endif %}
     </div>
   </div>
 
@@ -32,7 +34,7 @@
     {% else %}
       <div class="empty-state">
         <p>{{ t('apps.empty') }}</p>
-        <a class="button button-primary" href="/apps/catalog">{{ t('apps.install') }}</a>
+        {% if can_hub('hub.apps.install') %}<a class="button button-primary" href="/apps/catalog">{{ t('apps.install') }}</a>{% endif %}
       </div>
     {% endif %}
   </section>

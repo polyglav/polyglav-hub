@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from flask import Blueprint, Response
 
-from ..auth import client_ip, current_user, login_required, user_agent
+from ..auth import client_ip, current_user, hub_required, login_required, user_agent
 from ..db import get_db, transaction
 from ..domain.apps import install_from_catalog
 from ..domain.audit import write_audit
@@ -49,7 +49,7 @@ def index() -> tuple[Response, int]:
 
 
 @app_definitions_api.post("/<definition_key>/install")
-@login_required
+@hub_required("hub.apps.install")
 def install(definition_key: str) -> tuple[Response, int]:
     user = current_user()
     assert user is not None

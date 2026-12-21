@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from flask import Blueprint, current_app, flash, g, redirect, render_template, request
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request
 
 from ..auth import client_ip, current_user, user_agent
 from ..db import get_db, transaction
@@ -17,6 +17,7 @@ from ..domain.apps import (
     list_unavailable_apps,
 )
 from ..domain.audit import write_audit
+from ..domain.hub_permissions import hub_can
 from ..domain.permissions import app_access, require_permission
 from ..errors import ApiError
 from ..extensions.catalog import get_app_definition, get_package
@@ -111,6 +112,8 @@ def install(definition_key: str):
     user = current_user()
     assert user is not None
     connection = get_db()
+    if not hub_can(connection, user["id"], "hub.apps.install"):
+        abort(403)
     try:
         with transaction(connection):
             app_data = install_from_catalog(connection, user["id"], definition_key)
