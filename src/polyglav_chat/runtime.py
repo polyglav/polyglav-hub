@@ -230,6 +230,7 @@ def set_runner_factory(factory: Callable[..., Callable[..., Iterator[dict[str, A
 
 def start_turn(
     *,
+    turn_id: str | None = None,
     prompt: str,
     scope: str,
     context_app_id: str | None,
@@ -242,7 +243,7 @@ def start_turn(
     on_event: Callable[[dict[str, Any]], None] | None = None,
     on_finished: Callable[[dict[str, Any]], None] | None = None,
 ) -> TurnRecord:
-    turn_id = new_id()
+    turn_id = str(turn_id or new_id())
     record = TurnRecord(
         turn_id,
         scope=scope,

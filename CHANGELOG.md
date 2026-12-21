@@ -15,6 +15,7 @@ Newest first. Each version groups code and behavior changes.
 - Added Polyglav permission broker and tool bridge.
 - Added chat session services and portability hooks.
 - Added app scoped agent profiles and secret storage.
+- Added app aware assistant turn API.
 
 ## v0.11.0 - 2026-12-20
 
