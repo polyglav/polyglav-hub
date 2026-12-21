@@ -147,6 +147,9 @@ def create_user(
             now,
         ),
     )
+    from .hub_permissions import assign_default_hub_roles
+
+    assign_default_hub_roles(connection, user_id, is_admin=is_admin)
     return user_dict(get_user(connection, user_id)) or {}
 
 
@@ -252,8 +255,7 @@ def set_administrator(
         )
         if count <= 1:
             raise ApiError("conflict", "At least one administrator is required", 409)
-    connection.execute(
-        "UPDATE users SET is_admin = ?, updated_at = ? WHERE id = ?",
-        (1 if is_admin else 0, now_iso(), user_id),
-    )
+    from .hub_permissions import set_builtin_administrator
+
+    set_builtin_administrator(connection, actor_id, user_id, is_admin)
     return user_dict(get_user(connection, user_id)) or {}
