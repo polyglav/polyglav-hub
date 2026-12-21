@@ -23,6 +23,7 @@ Newest first. Each version groups code and behavior changes.
 - Added Polyglav archive and uninstall cleanup.
 - Fixed assistant scope button contrast and test kernel constraints.
 - Fixed package sync migration output.
+- Changed install app card actions to icons.
 
 ## v0.11.0 - 2026-12-20
 

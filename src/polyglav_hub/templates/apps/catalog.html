@@ -20,32 +20,32 @@
             {% if item['installed'] %}
               <div class="row">
                 {% if item['installed_hidden'] %}
-                  <span class="badge">{{ t('apps.hidden') }}</span>
+                  <span class="badge" title="{{ t('apps.hidden') }}">{{ icon('eye-off', 12) }}</span>
                   <form method="post" action="/apps/{{ item['installed_app_id'] }}/show">
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                    <button class="button" type="submit">{{ icon('eye') }}<span>{{ t('apps.show') }}</span></button>
+                    <button class="button button-icon" type="submit" aria-label="{{ t('apps.show') }}" title="{{ t('apps.show') }}">{{ icon('eye') }}</button>
                   </form>
                 {% else %}
                   {% if item['installed_member'] and not item['installed_disabled'] %}
-                    <a class="button" href="/a/{{ item['installed_slug'] }}">{{ t('apps.open_app') }}</a>
+                    <a class="button button-icon" href="/a/{{ item['installed_slug'] }}" aria-label="{{ t('apps.open_app') }}" title="{{ t('apps.open_app') }}">{{ icon('box-arrow-in-up') }}</a>
                   {% endif %}
                   <form method="post" action="/apps/{{ item['installed_app_id'] }}/hide">
                     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                    <button class="button" type="submit">{{ icon('eye-off') }}<span>{{ t('apps.hide') }}</span></button>
+                    <button class="button button-icon" type="submit" aria-label="{{ t('apps.hide') }}" title="{{ t('apps.hide') }}">{{ icon('eye-off') }}</button>
                   </form>
                 {% endif %}
                 {% if item['can_manage'] and item['installed_slug'] %}
-                  <a class="button" href="/a/{{ item['installed_slug'] }}/settings">{{ icon('settings') }}<span>{{ t('apps.manage') }}</span></a>
+                  <a class="button button-icon" href="/a/{{ item['installed_slug'] }}/settings" aria-label="{{ t('apps.manage') }}" title="{{ t('apps.manage') }}">{{ icon('settings') }}</a>
                 {% endif %}
               </div>
             {% elif item['installable'] %}
               {% if can_hub('hub.apps.install') %}
               <form method="post" action="/apps/catalog/{{ item['key'] }}/install">
                 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <button class="button button-primary" type="submit">{{ icon('plus') }}<span>{{ t('apps.install') }}</span></button>
+                <button class="button button-primary button-icon" type="submit" aria-label="{{ t('apps.install') }}" title="{{ t('apps.install') }}">{{ icon('plus') }}</button>
               </form>
               {% else %}
-              <span class="badge">{{ t('apps.install') }}</span>
+              <span class="badge" title="{{ t('apps.install') }}" aria-label="{{ t('apps.install') }}">{{ icon('lock') }}</span>
               {% endif %}
             {% else %}
               <div class="alert alert-error" role="status">

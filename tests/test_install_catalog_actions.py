@@ -33,8 +33,9 @@ def test_install_catalog_hide_show_and_manage(
     token = _csrf(catalog)
     client.post("/apps/catalog/pages/install", data={"_csrf": token})
     catalog = client.get("/apps/catalog").get_data(as_text=True)
-    assert "Hide" in catalog
-    assert "Manage" in catalog
+    assert 'aria-label="Hide"' in catalog
+    assert 'aria-label="Manage"' in catalog
+    assert 'aria-label="Open app"' in catalog
     assert "/a/pages/settings" in catalog
     app_row = db.execute("SELECT id FROM apps WHERE definition_key = 'pages'").fetchone()
     hidden = client.post(
@@ -46,7 +47,7 @@ def test_install_catalog_hide_show_and_manage(
     ).fetchone()[0] == 0
     assert "Pages" not in client.get("/apps").get_data(as_text=True)
     hidden_catalog = client.get("/apps/catalog").get_data(as_text=True)
-    assert "Show" in hidden_catalog and "Hidden" in hidden_catalog
+    assert 'aria-label="Show"' in hidden_catalog and 'title="Hidden"' in hidden_catalog
     assert "/a/pages/settings" in hidden_catalog
     shown = client.post(
         f"/apps/{app_row['id']}/show", data={"_csrf": token}, follow_redirects=True

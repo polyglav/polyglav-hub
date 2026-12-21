@@ -82,6 +82,8 @@
   border-color: var(--danger);
 }
 
+.button-icon { width: 36px; padding: 0; }
+.button-icon.button-sm { width: 30px; }
 .button-sm {
   min-height: 30px;
   padding: 0 var(--space-2);
