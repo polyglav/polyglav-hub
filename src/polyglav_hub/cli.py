@@ -146,9 +146,11 @@ def _packages(args: argparse.Namespace) -> int:
         print(f"Synced {len(result['packages'])} package(s)")
         for key in result["packages"]:
             print(f"  {key}")
-        for owner, versions in result["migrations"].items():
-            for version in versions:
-                print(f"  {owner}: {version}")
+        if result["migrations"]:
+            print("Applied package migrations:")
+            for owner, versions in result["migrations"].items():
+                for version in versions:
+                    print(f"  {owner}: {version}")
         for error in result["errors"]:
             print(f"  error: {error['code']}: {error['message']}")
         return 1 if result["errors"] else 0

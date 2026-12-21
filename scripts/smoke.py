@@ -327,6 +327,8 @@ def run_smoke() -> int:
         for bundle in ("blocks", "pages", "pages-app", "databases", "databases-app", "chat", "polyglav-app"):
             if f"  {bundle}\n" not in sync.stdout:
                 raise RuntimeError(f"Bundled module package was not discovered: {bundle}")
+        if "Applied package migrations:" not in sync.stdout or "smoke-module: 0001_smoke" not in sync.stdout:
+            raise RuntimeError("Package sync did not report applied migrations separately")
         print("PASS package catalog sync")
 
         port = free_port()
