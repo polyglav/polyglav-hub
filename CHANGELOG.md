@@ -12,6 +12,7 @@ Newest first. Each version groups code and behavior changes.
 - Added hide and manage actions to install app cards.
 - Added chat module package and event schema.
 - Added embedded Polyglav runtime adapter.
+- Added Polyglav permission broker and tool bridge.
 
 ## v0.11.0 - 2026-12-20
 
