@@ -1,0 +1,19 @@
+{% from "components/icons.html" import icon %}
+<section class="card stack">
+  <h2>{{ t('settings.hub_info') }}</h2>
+  <dl class="detail-list">
+    <div><dt>{{ t('settings.version') }}</dt><dd class="mono">{{ version }}</dd></div>
+    <div><dt>{{ t('settings.signed_in_as') }}</dt><dd>{{ current_user()['display_name'] }} <span class="muted">{{ current_user()['email'] }}</span></dd></div>
+  </dl>
+</section>
+
+<section class="section stack">
+  <h2>{{ t('settings.deployment') }}</h2>
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">{{ t('settings.setting') }}</th><th scope="col">{{ t('settings.value') }}</th></tr></thead>
+      <tbody>{% for key, value in deployment.items() %}<tr><td class="mono">{{ key }}</td><td class="muted">{{ value }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="muted">{{ t('settings.deployment_hint') }}</p>
+  </div>
+</section>

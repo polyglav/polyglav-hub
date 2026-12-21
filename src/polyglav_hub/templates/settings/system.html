@@ -1,0 +1,20 @@
+{% if can_hub('hub.settings.manage') %}
+<form class="form card" method="post" action="/settings">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>{{ t('settings.instance') }}</h2>
+  <div class="field"><label class="row" for="ALLOW_REGISTRATION"><input id="ALLOW_REGISTRATION" name="ALLOW_REGISTRATION" type="checkbox" value="1" {% if settings['ALLOW_REGISTRATION'] %}checked{% endif %}><span>{{ t('settings.allow_registration') }}</span></label><p class="muted">{{ t('settings.allow_registration_hint') }}</p></div>
+  <div class="field"><label for="INVITATION_LIFETIME_DAYS">{{ t('settings.invitation_lifetime') }}</label><input class="input" id="INVITATION_LIFETIME_DAYS" name="INVITATION_LIFETIME_DAYS" type="number" min="1" max="365" value="{{ settings['INVITATION_LIFETIME_DAYS'] }}" required><p class="muted">{{ t('settings.invitation_hint') }}</p></div>
+  <div class="field"><label for="PASSWORD_MIN_LENGTH">{{ t('settings.password_min') }}</label><input class="input" id="PASSWORD_MIN_LENGTH" name="PASSWORD_MIN_LENGTH" type="number" min="8" max="128" value="{{ settings['PASSWORD_MIN_LENGTH'] }}" required><p class="muted">{{ t('settings.password_hint') }}</p></div>
+  <div class="field"><label for="SESSION_LIFETIME_DAYS">{{ t('settings.session_lifetime') }}</label><input class="input" id="SESSION_LIFETIME_DAYS" name="SESSION_LIFETIME_DAYS" type="number" min="1" max="365" value="{{ settings['SESSION_LIFETIME_DAYS'] }}" required><p class="muted">{{ t('settings.session_hint') }}</p></div>
+  <div class="field"><label for="MAX_UPLOAD_BYTES">{{ t('settings.max_upload') }}</label><input class="input" id="MAX_UPLOAD_BYTES" name="MAX_UPLOAD_BYTES" type="number" min="1048576" value="{{ settings['MAX_UPLOAD_BYTES'] }}" required><p class="muted">{{ t('settings.max_upload_hint') }}</p></div>
+  <div class="field"><label for="BASE_URL">{{ t('settings.base_url') }}</label><input class="input" id="BASE_URL" name="BASE_URL" type="url" value="{{ settings['BASE_URL'] }}" required><p class="muted">{{ t('settings.base_url_hint') }}</p></div>
+  <div><button class="button button-primary" type="submit">{{ t('settings.save') }}</button></div>
+</form>
+{% else %}
+<section class="card table-wrap">
+  <h2>{{ t('settings.instance') }}</h2>
+  <table class="table"><thead><tr><th scope="col">{{ t('settings.setting') }}</th><th scope="col">{{ t('settings.value') }}</th></tr></thead>
+    <tbody>{% for key, value in settings.items() %}<tr><td class="mono">{{ key }}</td><td class="muted">{{ value }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}

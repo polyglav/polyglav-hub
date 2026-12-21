@@ -174,7 +174,7 @@
   "profile.new_password": "New password",
   "profile.update_password": "Update password",
   "settings.title": "Settings",
-  "settings.description": "Description",
+  "settings.description": "Instance settings, hub roles, and user management.",
   "settings.instance": "Instance settings",
   "settings.save": "Save",
   "settings.deployment": "Deployment configuration",
@@ -705,5 +705,14 @@
   "polyglav.select_model": "Select model",
   "polyglav.connecting": "Connecting...",
   "polyglav.connect_failed": "Connection failed.",
-  "polyglav.models_loaded": "Models loaded."
+  "polyglav.models_loaded": "Models loaded.",
+  "settings.tab_info": "Info",
+  "settings.tab_system": "System",
+  "settings.tab_roles": "Roles",
+  "settings.tab_users": "Users",
+  "settings.hub_info": "Hub information",
+  "settings.version": "Version",
+  "settings.signed_in_as": "Signed in as",
+  "settings.edit_role": "Edit role",
+  "settings.create_role_hint": "Create a custom hub role and choose its permissions."
 }

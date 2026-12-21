@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ t('settings.edit_role') if role else t('settings.create_role') }} - {{ t('app.name') }}{% endblock %}
+{% block breadcrumbs %}<a href="/home">{{ t('nav.home') }}</a><span class="breadcrumb-sep">/</span><a href="/settings?tab=roles">{{ t('nav.settings') }}</a><span class="breadcrumb-sep">/</span><span>{{ t('settings.edit_role') if role else t('settings.create_role') }}</span>{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div class="page-header-copy">
+      <h1>{{ t('settings.edit_role') if role else t('settings.create_role') }}</h1>
+      <p>{% if role %}{{ role['key'] }}{% else %}{{ t('settings.create_role_hint') }}{% endif %}</p>
+    </div>
+    <div class="page-actions"><a class="button" href="/settings?tab=roles">{{ t('common.cancel') }}</a></div>
+  </div>
+  <section class="card stack">
+    {% if role and role['is_system'] %}
+      <h2>{{ role['name'] }} <span class="badge">{{ t('settings.system_role') }}</span></h2>
+      <dl class="detail-list"><div><dt>{{ t('settings.key') }}</dt><dd class="mono">{{ role['key'] }}</dd></div><div><dt>{{ t('settings.description') }}</dt><dd>{{ role['description'] or '—' }}</dd></div></dl>
+      <div class="row">{% for permission in role['permissions'] %}<span class="badge mono">{{ permission }}</span>{% else %}<span class="muted">—</span>{% endfor %}</div>
+    {% else %}
+      <form class="form" method="post" action="{{ '/settings/roles/' ~ role['id'] if role else '/settings/roles' }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="role-key">{{ t('settings.key') }}</label>
+          <input class="input" id="role-key" name="key" type="text" value="{{ role['key'] if role else '' }}" {% if role %}readonly{% endif %} required>
+        </div>
+        <div class="field">
+          <label for="role-name">{{ t('settings.name') }}</label>
+          <input class="input" id="role-name" name="name" type="text" value="{{ role['name'] if role else '' }}" required>
+        </div>
+        <div class="field">
+          <label for="role-description">{{ t('settings.description') }}</label>
+          <input class="input" id="role-description" name="description" type="text" value="{{ role['description'] if role else '' }}">
+        </div>
+        <fieldset>
+          <legend>{{ t('settings.permissions') }}</legend>
+          {% for permission in hub_permissions %}
+            <label class="row"><input type="checkbox" name="permissions" value="{{ permission }}" {% if role and permission in role['permissions'] %}checked{% endif %}><span class="mono">{{ permission }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <div class="row"><button class="button button-primary" type="submit">{{ icon('check') }}<span>{{ t('common.save') }}</span></button></div>
+      </form>
+      {% if role and can_hub('hub.roles.manage') %}
+        <form method="post" action="/settings/roles/{{ role['id'] }}/delete" data-confirm="{{ t('settings.delete_role_confirm') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="button button-danger" type="submit">{{ icon('trash', 14) }}<span>{{ t('settings.delete_role') }}</span></button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endblock %}

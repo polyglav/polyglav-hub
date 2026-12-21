@@ -1,0 +1,34 @@
+{% from "components/icons.html" import icon %}
+<section class="card stack">
+  <div class="spread">
+    <h2>{{ t('settings.roles') }}</h2>
+    {% if can_hub('hub.roles.manage') %}
+      <a class="button button-primary" href="/settings/roles/new">{{ icon('plus') }}<span>{{ t('settings.create_role') }}</span></a>
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">{{ t('settings.name') }}</th><th scope="col">{{ t('settings.key') }}</th><th scope="col">{{ t('settings.permissions') }}</th><th scope="col">{{ t('settings.actions') }}</th></tr></thead>
+      <tbody>
+        {% for role in roles %}
+          <tr>
+            <td>{{ role['name'] }}{% if role['is_system'] %} <span class="badge">{{ t('settings.system_role') }}</span>{% endif %}{% if role['description'] %}<br><span class="muted">{{ role['description'] }}</span>{% endif %}</td>
+            <td class="mono">{{ role['key'] }}</td>
+            <td>{% for permission in role['permissions'] %}<span class="badge mono">{{ permission }}</span> {% else %}<span class="muted">—</span>{% endfor %}</td>
+            <td>
+              <div class="row">
+                <a class="button button-icon button-sm" href="/settings/roles/{{ role['id'] }}" aria-label="{{ t('settings.edit_role') }}" title="{{ t('settings.edit_role') }}">{{ icon('edit') }}</a>
+                {% if can_hub('hub.roles.manage') and not role['is_system'] %}
+                  <form method="post" action="/settings/roles/{{ role['id'] }}/delete" data-confirm="{{ t('settings.delete_role_confirm') }}">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <button class="button button-icon button-sm" type="submit" aria-label="{{ t('settings.delete_role') }}" title="{{ t('settings.delete_role') }}">{{ icon('trash') }}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

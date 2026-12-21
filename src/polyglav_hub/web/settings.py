@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request
+from flask import url_for
 
 from ..auth import current_user
 from ..db import get_db, transaction
@@ -11,6 +12,7 @@ from ..domain.hub_permissions import (
     delete_hub_role,
     hub_can,
     list_hub_roles,
+    require_hub_role,
     set_user_role_keys,
     update_hub_role,
 )
@@ -32,6 +34,52 @@ from . import web_hub_any, web_hub_required
 web_settings = Blueprint("web_settings", __name__)
 
 
+def _tab_items(connection, user_id: str):
+    items = []
+    if hub_can(connection, user_id, "hub.settings.read") or hub_can(connection, user_id, "hub.settings.manage"):
+        items.append(("info", "settings.tab_info"))
+        items.append(("system", "settings.tab_system"))
+    if hub_can(connection, user_id, "hub.roles.read") or hub_can(connection, user_id, "hub.roles.manage"):
+        items.append(("roles", "settings.tab_roles"))
+    if hub_can(connection, user_id, "hub.users.read") or hub_can(connection, user_id, "hub.users.manage"):
+        items.append(("users", "settings.tab_users"))
+    return items
+
+
+def _render_settings(connection, user_id: str, active_tab: str):
+    from polyglav_hub.i18n import t
+
+    available = _tab_items(connection, user_id)
+    keys = [item[0] for item in available]
+    if active_tab not in keys:
+        abort(403)
+    tab_items = [
+        {
+            "label": t(label_key),
+            "href": f"/settings?tab={key}",
+            "active": key == active_tab,
+        }
+        for key, label_key in available
+    ]
+    context = {
+        "active_tab": active_tab,
+        "tab_items": tab_items,
+        "version": current_app.config.get("VERSION", ""),
+        "deployment": deployment_summary(current_app.config),
+        "settings": effective_settings(connection),
+        "users": [],
+        "roles": [],
+        "administrators": [],
+        "hub_permissions": HUB_PERMISSIONS,
+    }
+    if active_tab in {"roles", "users"}:
+        context["roles"] = list_hub_roles(connection)
+        context["hub_permissions"] = HUB_PERMISSIONS
+    if active_tab == "users":
+        context["users"], _total = list_hub_users(connection, limit=100)
+    return render_template("settings/index.html", **context)
+
+
 @web_settings.get("/settings")
 @web_hub_any(
     (
@@ -45,17 +93,35 @@ web_settings = Blueprint("web_settings", __name__)
 )
 def index():
     connection = get_db()
-    users, _total = list_hub_users(connection, limit=100)
+    user = current_user()
+    assert user is not None
+    available = [item[0] for item in _tab_items(connection, user["id"])]
+    requested = str(request.args.get("tab") or "").strip()
+    active = requested or (available[0] if available else "")
+    return _render_settings(connection, user["id"], active)
+
+
+@web_settings.get("/settings/roles/new")
+@web_hub_required("hub.roles.manage")
+def role_new():
+    connection = get_db()
     return render_template(
-        "settings/index.html",
-        settings=effective_settings(connection),
-        deployment=deployment_summary(current_app.config),
-        administrators=list_administrators(connection),
-        users=users,
-        roles=list_hub_roles(connection),
+        "settings/role_editor.html",
+        role=None,
         hub_permissions=HUB_PERMISSIONS,
     )
 
+
+@web_settings.get("/settings/roles/<role_id>")
+@web_hub_any(("hub.roles.read", "hub.roles.manage"))
+def role_edit(role_id: str):
+    connection = get_db()
+    role = require_hub_role(connection, role_id)
+    return render_template(
+        "settings/role_editor.html",
+        role=role,
+        hub_permissions=HUB_PERMISSIONS,
+    )
 
 @web_settings.post("/settings")
 @web_hub_required("hub.settings.manage")
@@ -88,9 +154,9 @@ def save():
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=system")
     flash("Settings saved.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=system")
 
 
 @web_settings.post("/settings/admins")
@@ -103,7 +169,7 @@ def grant_admin():
     target = get_user_by_email(connection, email)
     if target is None:
         flash("User not found.", "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     try:
         with transaction(connection):
             updated = set_administrator(connection, actor["id"], target["id"], True)
@@ -117,9 +183,9 @@ def grant_admin():
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     flash(f"{updated['display_name']} is now an administrator.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/admins/<user_id>/revoke")
@@ -141,9 +207,9 @@ def revoke_admin(user_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     flash(f"{updated['display_name']} is no longer an administrator.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/users/<user_id>/roles")
@@ -166,9 +232,9 @@ def user_roles_submit(user_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     flash("User roles saved.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/users/<user_id>/disable")
@@ -190,9 +256,9 @@ def user_disable_submit(user_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     flash(f"Disabled {user['display_name']}.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/users/<user_id>/enable")
@@ -214,9 +280,9 @@ def user_enable_submit(user_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=users")
     flash(f"Enabled {user['display_name']}.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=users")
 
 
 @web_settings.post("/settings/roles")
@@ -245,9 +311,9 @@ def role_create_submit():
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings/roles/new")
     flash(f"Created role {role['name']}.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=roles")
 
 
 @web_settings.post("/settings/roles/<role_id>")
@@ -275,9 +341,9 @@ def role_update_submit(role_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect(f"/settings/roles/{role_id}")
     flash(f"Updated role {role['name']}.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=roles")
 
 
 @web_settings.post("/settings/roles/<role_id>/delete")
@@ -298,6 +364,6 @@ def role_delete_submit(role_id: str):
             )
     except ApiError as error:
         flash(error.message, "error")
-        return redirect("/settings")
+        return redirect("/settings?tab=roles")
     flash("Role deleted.", "success")
-    return redirect("/settings")
+    return redirect("/settings?tab=roles")

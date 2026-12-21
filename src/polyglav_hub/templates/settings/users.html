@@ -1,0 +1,66 @@
+{% from "components/icons.html" import icon %}
+{% if can_hub('hub.users.read') or can_hub('hub.users.manage') %}
+<section class="section stack">
+  <h2>{{ t('settings.users') }}</h2>
+  {% if can_hub('hub.users.manage') %}
+  <form class="form card" method="post" action="/settings/admins">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="row">
+      <div class="field grow-field"><label for="admin-email">{{ t('settings.admin_email') }}</label><input class="input" id="admin-email" name="email" type="email" required></div>
+      <button class="button button-primary" type="submit">{{ t('settings.make_admin') }}</button>
+    </div>
+  </form>
+  {% endif %}
+  <div class="card table-wrap">
+    <h3>{{ t('settings.administrators') }}</h3>
+    <table class="table">
+      <thead><tr><th scope="col">{{ t('access.name') }}</th><th scope="col">{{ t('access.email') }}</th><th scope="col">{{ t('settings.role') }}</th><th scope="col">{{ t('settings.actions') }}</th></tr></thead>
+      <tbody>
+        {% set me = current_user() %}
+        {% for admin in administrators %}
+          <tr>
+            <td>{{ admin['display_name'] }}</td><td class="muted">{{ admin['email'] }}</td><td><span class="badge">Administrator</span></td>
+            <td>{% if admin['id'] == me['id'] %}<span class="muted">{{ t('settings.you') }}</span>{% elif can_hub('hub.users.manage') %}<form method="post" action="/settings/admins/{{ admin['id'] }}/revoke" data-confirm="{{ t('settings.remove_admin_confirm') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('settings.remove_admin') }}</button></form>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card table-wrap">
+    <table class="table">
+      <thead><tr><th scope="col">{{ t('access.name') }}</th><th scope="col">{{ t('access.email') }}</th><th scope="col">{{ t('settings.user_roles') }}</th><th scope="col">{{ t('settings.actions') }}</th></tr></thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user['display_name'] }}{% if user['disabled_at'] %} <span class="badge">{{ t('settings.disabled') }}</span>{% endif %}</td>
+            <td class="muted">{{ user['email'] }}</td>
+            <td>
+              {% if can_hub('hub.users.manage') %}
+              <form class="row" method="post" action="/settings/users/{{ user['id'] }}/roles">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                {% set assigned_keys = user['roles']|map(attribute='key')|list %}
+                {% for role in roles %}
+                  <label class="row"><input type="checkbox" name="roles" value="{{ role['key'] }}" {% if role['key'] in assigned_keys %}checked{% endif %}><span>{{ role['name'] }}</span></label>
+                {% endfor %}
+                <button class="button button-sm" type="submit">{{ t('common.save') }}</button>
+              </form>
+              {% else %}
+                {% for role in user['roles'] %}<span class="badge">{{ role['name'] }}</span> {% endfor %}
+              {% endif %}
+            </td>
+            <td>
+              {% if can_hub('hub.users.manage') and user['id'] != current_user()['id'] %}
+                {% if user['disabled_at'] %}
+                  <form method="post" action="/settings/users/{{ user['id'] }}/enable"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('settings.enable_user') }}</button></form>
+                {% else %}
+                  <form method="post" action="/settings/users/{{ user['id'] }}/disable" data-confirm="{{ t('settings.disable_user') }}?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="button button-sm" type="submit">{{ t('settings.disable_user') }}</button></form>
+                {% endif %}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

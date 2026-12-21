@@ -620,7 +620,7 @@ def run_smoke() -> int:
             code, profile_html = raw_request(web, "GET", "/profile")
             if code != 200 or "Account details" not in profile_html:
                 raise RuntimeError(f"Web profile page failed: {code}")
-            code, hub_settings_html = raw_request(web, "GET", "/settings")
+            code, hub_settings_html = raw_request(web, "GET", "/settings?tab=system")
             if code != 200 or "Instance settings" not in hub_settings_html:
                 raise RuntimeError(f"Web hub settings page failed: {code}")
             logout_csrf = form_csrf(profile_html)
