@@ -1,5 +1,7 @@
 # Polyglav Hub
 
+<p align="center"><img src="https://raw.githubusercontent.com/polyglav/polyglav-hub/main/polyglav-hub.svg" alt="Polyglav Hub with the Polyglav app open" width="800"></p>
+
 **Your apps. Your agent. Your hub.**
 
 <p>

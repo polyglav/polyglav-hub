@@ -2,6 +2,8 @@
 
 **Your apps. Your agent. Your hub.**
 
+<img src="polyglav-hub.svg" alt="Polyglav Hub with the Polyglav app open" width="800">
+
 Current version: **v0.13.0** (Python >= 3.11, MIT, Flask)
 
 Polyglav Hub is a self-hosted, app-agnostic application platform with [Polyglav](https://polyglav.github.io/polyglav/) as its central agent runtime. It gives a small team identity, access control, shared services, a consistent monochrome interface, and a central agent runtime that works across installed apps.

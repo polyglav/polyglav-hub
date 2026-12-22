@@ -33,6 +33,7 @@ jobs:
           cp TODO.md site/build/backlog.md
           cp CHANGELOG.md site/build/changelog.md
           cp docs/*.md site/build/reference/
+          cp polyglav-hub.svg site/build/polyglav-hub.svg
       - name: Build site
         run: mkdocs build -f site/mkdocs.yml
       - name: Deploy to gh-pages branch
