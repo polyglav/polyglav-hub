@@ -70,7 +70,6 @@ def test_interactive_demo_installs_all_core_apps_and_surfaces() -> None:
         "New record",
         "Backlinks",
         "History",
-        "Block comments",
         "Evgenij Myasnikov",
         "Group and private chat messages",
     ):

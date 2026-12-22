@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.13.0
 
+- Fixed demo block comments, quote menu styling, and hover controls
 - Changed demo identity, header badge, block interactions, and database open modes
 - Updated product demo to current screens and overlays with all core apps installed
 - Added Python 3.14 to CI
