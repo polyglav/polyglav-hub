@@ -73,7 +73,7 @@ The v0.12.0 line adds hub RBAC roles and user management, install permission and
 
 ## Optional Polyglav Setup
 
-Install the agent extra with `pip install -e ".[agent]"` and refresh package discovery with `polyglav-hub packages sync`. Install the Polyglav app from the catalog with an account that has the hub app install permission. Provider credentials are stored in app-scoped 0600 files outside the database and exports. The default agent profile uses read mode and disables host filesystem, shell, git, edit, and development tools. See `docs/polyglav.md` for runtime configuration, assistant scopes, and upstream boundaries.
+Install the agent extra with `pip install -e ".[agent]"` and refresh package discovery with `polyglav-hub packages sync`. Profile settings and secret storage work without the agent extra; the embedded runtime requires it. Install the Polyglav app from the catalog with an account that has the hub app install permission. Provider credentials are stored in app-scoped 0600 files outside the database and exports. The default agent profile uses read mode and disables host filesystem, shell, git, edit, and development tools. See `docs/polyglav.md` for runtime configuration, assistant scopes, and upstream boundaries.
 
 ## Docker
 

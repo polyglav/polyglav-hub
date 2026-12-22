@@ -2,6 +2,10 @@
 
 Newest first. Each version groups code and behavior changes.
 
+## v0.13.0
+
+- Fixed chat secret storage without Polyglav.
+
 ## v0.12.0 - 2026-12-21
 
 - Added hub roles and permission checks.

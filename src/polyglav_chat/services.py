@@ -565,11 +565,10 @@ def secret_global_dir(data_dir: Any, app_id: str) -> Any:
 
 
 def _secret_registry(data_dir: Any, app_id: str):
-    from polyglav.providers.registry import ProviderRegistry
+    from .secrets import ProviderSecretStore
 
     directory = secret_global_dir(data_dir, app_id)
-    registry = ProviderRegistry(global_dir=directory)
-    return registry
+    return ProviderSecretStore(directory)
 
 
 def secret_configured(data_dir: Any, app_id: str, provider: str) -> bool:

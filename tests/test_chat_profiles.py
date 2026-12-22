@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 from pathlib import Path
 
 from flask import Flask
@@ -61,3 +62,34 @@ def test_profile_secret_storage_and_validation(app: Flask, db, tmp_path: Path) -
             assert False
         except ApiError as error:
             assert error.status == 422
+
+
+def test_profile_secret_storage_without_agent_extra(
+    app: Flask, db, tmp_path: Path, monkeypatch
+) -> None:
+    apply_package_migrations(db, "package:chat", Path(MANIFEST).parent / "migrations")
+    with transaction(db):
+        owner = create_user(db, "offline@example.com", "Offline", "a long password", is_admin=True)
+        app_row = install_app(
+            db, owner["id"], {"key": "chat", "name": "Chat", "slug": "offline-chat", "version": "1.0.0"}
+        )
+    real_import = builtins.__import__
+
+    def blocked(name, *args, **kwargs):
+        if name == "polyglav" or name.startswith("polyglav."):
+            raise ModuleNotFoundError("No module named 'polyglav'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked)
+    with transaction(db):
+        services.update_profile(db, app_row["id"], {"provider": "openai", "model": "gpt-offline"})
+    services.set_secret(tmp_path, app_row["id"], "openai", "offline-secret")
+    secret_file = (
+        tmp_path / "secrets" / "apps" / app_row["id"] / ".config" / "polyglav" / "providers.json"
+    )
+    assert secret_file.is_file()
+    assert secret_file.stat().st_mode & 0o777 == 0o600
+    assert "offline-secret" in secret_file.read_text(encoding="utf-8")
+    assert services.get_profile(db, app_row["id"], data_dir=tmp_path)["api_key_configured"] is True
+    services.delete_secret(tmp_path, app_row["id"], "openai")
+    assert services.get_profile(db, app_row["id"], data_dir=tmp_path)["api_key_configured"] is False
