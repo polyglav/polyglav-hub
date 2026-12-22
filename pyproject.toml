@@ -11,12 +11,20 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Evgenij Myasnikov"}]
+keywords = ["app-platform", "self-hosted", "flask", "agents", "polyglav", "wiki", "databases", "collaboration"]
 dependencies = ["Flask>=3.0,<4"]
 
 [project.optional-dependencies]
 agent = ["polyglav>=0.60,<1"]
 dev = ["coverage>=7", "mypy>=1.11", "pytest>=8", "ruff>=0.6"]
 server = ["gunicorn>=22"]
+
+[project.urls]
+Homepage = "https://polyglav.github.io/polyglav-hub/"
+Documentation = "https://polyglav.github.io/polyglav-hub/"
+Repository = "https://github.com/polyglav/polyglav-hub"
+Issues = "https://github.com/polyglav/polyglav-hub/issues"
+Changelog = "https://github.com/polyglav/polyglav-hub/blob/main/CHANGELOG.md"
 
 [project.scripts]
 polyglav-hub = "polyglav_hub.cli:main"
@@ -35,6 +43,7 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+namespaces = false
 
 [tool.setuptools.package-data]
 polyglav_hub = [
