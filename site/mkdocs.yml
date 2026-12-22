@@ -1,0 +1,46 @@
+site_name: Polyglav Hub
+site_description: A self-hosted app platform with Polyglav as the agent runtime
+site_url: https://polyglav.github.io/polyglav-hub/
+docs_dir: build
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.top
+    - toc.follow
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: black
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+nav:
+  - Overview: index.md
+  - Install: install.md
+  - Vision: vision.md
+  - Roadmap: roadmap.md
+  - Backlog: backlog.md
+  - Changelog: changelog.md
+  - Reference:
+      - Architecture: reference/architecture.md
+      - Modules: reference/modules.md
+      - Polyglav: reference/polyglav.md
+      - API: reference/api.md
+      - UI: reference/ui.md
+      - Operations: reference/operations.md

@@ -1,5 +1,9 @@
 .git
+.github
 .venv
+.agents
+.opencode
+.polyglav
 __pycache__
 *.pyc
 .pytest_cache
@@ -11,5 +15,5 @@ data
 artifacts
 tests
 docs
-.polyglav
+site
 config.toml

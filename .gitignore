@@ -10,6 +10,10 @@ data/
 .env
 *.sqlite3
 artifacts/
-.polyglav/
+.agents/
+.polyglav
 config.toml
-.opencode/
+.opencode
+site/build/
+site/site/
+.coverage
