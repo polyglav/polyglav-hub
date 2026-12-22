@@ -2,7 +2,7 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.13.0
+## v0.13.0 - 2026-12-22
 
 - Fixed demo block comments, quote menu styling, and hover controls
 - Changed demo identity, header badge, block interactions, and database open modes
