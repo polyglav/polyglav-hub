@@ -184,7 +184,7 @@ coverage report
 python scripts/smoke.py
 ```
 
-CI runs the test suite on Python 3.11 through 3.13, separate lint, type, coverage, package, smoke, and Docker checks. The `dev` extra includes pytest, ruff, mypy, and coverage. The build check builds the wheel and source distribution, validates metadata, and confirms package data is present in the wheel.
+CI runs the test suite on Python 3.11 through 3.14, separate lint, type, coverage, package, smoke, and Docker checks. The `dev` extra includes pytest, ruff, mypy, and coverage. The build check builds the wheel and source distribution, validates metadata, and confirms package data is present in the wheel.
 
 The smoke script uses a temporary data directory, applies migrations through the CLI, starts a real server on a free loopback port, and checks health, readiness, and the API envelope. It does not use a real provider network.
 

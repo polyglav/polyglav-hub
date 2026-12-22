@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.13.0
 
+- Added Python 3.14 to CI.
 - Added CI lint, type, coverage, package, and smoke checks and fixed HTTP error handler typing.
 - Fixed chat secret storage without Polyglav.
 
