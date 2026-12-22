@@ -263,6 +263,14 @@
     .slash-menu button { display: flex; align-items: center; gap: var(--space-2); width: 100%; border: 0; border-radius: var(--radius-sm); background: transparent; padding: 6px 8px; text-align: left; font-size: var(--text-sm); }
     .slash-menu button:hover { background: var(--surface-2); }
     .block-comment-card { min-width: 280px; max-width: 340px; }
+    .block-comment-menu { display: grid; gap: 8px; padding: 10px; }
+    .block-comment-thread { display: grid; gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .kb-block-handle { cursor: grab; }
+    .kb-block-handle:active { cursor: grabbing; }
+    .kb-block.is-dragging { opacity: .45; }
+    .kb-block.is-drop-before { box-shadow: 0 -3px 0 0 var(--accent); }
+    .kb-block.is-drop-after { box-shadow: 0 3px 0 0 var(--accent); }
+    .kb-block-aside .block-comment-button.is-commented { color: var(--text); }
 
     .comments-panel { display: grid; gap: var(--space-4); }
     .comments-list { display: grid; gap: var(--space-4); }
@@ -350,9 +358,17 @@
     .db-full { max-width: 64rem; margin: 0 auto; }
     .db-designer-add { background: var(--surface); }
     .db-config [hidden] { display: none !important; }
-    .db-submenu { position: relative; }
-    .submenu-menu { position: absolute; left: calc(100% + 4px); top: 0; min-width: 12rem; }
-    .menu-check { margin-left: auto; color: var(--muted); }
+    .menu details.submenu { position: relative; }
+    .menu details.submenu > summary { display: flex; align-items: center; gap: var(--space-2); width: 100%; border: 0; border-radius: var(--radius-sm); background: transparent; padding: var(--space-2); color: var(--text); list-style: none; font-size: var(--text-sm); cursor: pointer; white-space: nowrap; }
+    .menu details.submenu > summary::-webkit-details-marker { display: none; }
+    .menu details.submenu > summary:hover, .menu details.submenu[open] > summary { background: var(--surface-2); }
+    .submenu-chevron { margin-left: auto; color: var(--muted); display: inline-flex; }
+    .submenu-menu { display: grid; gap: 2px; position: absolute; right: calc(100% + 4px); left: auto; top: -4px; z-index: calc(var(--z-dropdown) + 1); min-width: 190px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-md); padding: var(--space-1); }
+    .submenu-menu button { display: flex; align-items: center; gap: var(--space-2); width: 100%; border: 0; border-radius: var(--radius-sm); background: transparent; padding: var(--space-2) var(--space-3); color: var(--text); text-align: left; font-size: var(--text-sm); cursor: pointer; }
+    .submenu-menu button:hover { background: var(--surface-2); }
+    .submenu-menu button.is-selected { background: var(--surface-2); font-weight: 600; }
+    .submenu-menu button .menu-check { margin-left: auto; width: 14px; height: 14px; display: inline-flex; opacity: 0; }
+    .submenu-menu button.is-selected .menu-check { opacity: 1; }
 
     .chat-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
     .chat-sessions { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); padding: var(--space-3); display: grid; gap: var(--space-2); }
@@ -441,11 +457,10 @@
       </div>
       <div id="sidebar-app"></div>
       <div class="sidebar-footer">
-        <span class="badge demo-tag">Demo data</span>
         <details class="popover" data-popover>
           <summary class="user-summary">
-            <span class="avatar" aria-hidden="true">A</span>
-            <span class="user-summary-text"><span class="user-summary-name">Alex Owner</span><span class="user-summary-email">alex@example.com</span></span>
+            <span class="avatar" aria-hidden="true">E</span>
+            <span class="user-summary-text"><span class="user-summary-name">Evgenij Myasnikov</span><span class="user-summary-email">evgenij@example.com</span></span>
             <span data-icon-slot="chevron-up" data-icon-size="14"></span>
           </summary>
           <div class="menu popover-menu popover-up">
@@ -463,6 +478,7 @@
         <button type="button" class="icon-button sidebar-toggle" data-sidebar-toggle data-icon-slot="menu" data-icon-size="18" aria-label="Toggle navigation" aria-expanded="false"></button>
         <nav class="breadcrumbs" id="breadcrumbs" aria-label="Breadcrumbs"></nav>
         <div class="topbar-actions">
+          <span class="badge demo-tag">Demo</span>
           <button type="button" class="icon-button" data-theme-toggle aria-label="Toggle theme" title="Toggle theme"></button>
           <details class="popover" id="search-popover">
             <summary class="icon-button" aria-label="Search" title="Search" data-icon-slot="search" data-icon-size="18"></summary>
@@ -596,7 +612,7 @@
         { id: "app_media", key: "media", name: "Media library", version: "0.1.0", icon: "file", description: "File-centric collections with previews and metadata", join_policy: "open", pending: false },
       ],
       disabled: [
-        { id: "app_samples", key: "samples", name: "Sample archive", version: "0.1.0", icon: "book", description: "Archived demo workspace app" },
+        { id: "app_chat", key: "chat-app", name: "Chat", version: "0.1.0", icon: "message-circle", description: "Group and private chat messages" },
       ],
       pages: [
         { id: "p1", title: "Welcome to Pages", icon: "note", parentId: null, updated: "2 hours ago", version: "1.5", kind: "document", metadata: { owner: "Product" }, blocks: [
@@ -612,8 +628,8 @@
           { id: "b10", type: "image", text: "", properties: { filename: "workspace-preview.png" } },
         ], comments: [
           { id: "c1", parentId: null, author: "Mira Solberg", body: "Can we add a short getting started section?", at: "1 hour ago", status: "open", blockId: "b2" },
-          { id: "c2", parentId: "c1", author: "Alex Owner", body: "Added a child page with the first steps.", at: "40 minutes ago", status: "open", blockId: "b2" },
-        ], history: [
+          { id: "c2", parentId: "c1", author: "Evgenij Myasnikov", body: "Added a child page with the first steps.", at: "40 minutes ago", status: "open", blockId: "b2" },
+        ], blockComments: { b3: [{ id: "bc1", author: "Mira Solberg", body: "Let's keep this callout concise.", at: "1 hour ago" }] }, history: [
           { id: "rev1", label: "1.5", major: false, at: "2 hours ago", summary: "Added task, link, file, and image blocks", snapshot: { title: "Welcome to Pages" } },
           { id: "rev2", label: "1.0", major: true, at: "Yesterday", summary: "Initial page", snapshot: { title: "Welcome to Pages" } },
         ] },
@@ -666,12 +682,12 @@
         { id: "n3", app: null, title: "Hub update available", body: "Version 0.13.0 includes new CI and docs updates.", at: "Yesterday", read: true, url: "#/settings?tab=info", scope: "global" },
       ],
       trash: [
-        { id: "tr1", app: "pages", entity: "Page", title: "Old roadmap draft", deleted: "Yesterday", deletedBy: "Alex Owner" },
+        { id: "tr1", app: "pages", entity: "Page", title: "Old roadmap draft", deleted: "Yesterday", deletedBy: "Evgenij Myasnikov" },
         { id: "tr2", app: "databases", entity: "Record", title: "Old ingredient note", deleted: "2 days ago", deletedBy: "Mira Solberg" },
-        { id: "tr3", app: "polyglav", entity: "Chat session", title: "Archived conversation", deleted: "3 days ago", deletedBy: "Alex Owner" },
+        { id: "tr3", app: "polyglav", entity: "Chat session", title: "Archived conversation", deleted: "3 days ago", deletedBy: "Evgenij Myasnikov" },
       ],
       users: [
-        { id: "u1", name: "Alex Owner", email: "alex@example.com", roles: ["administrator", "member"], status: "active", deleted: false },
+        { id: "u1", name: "Evgenij Myasnikov", email: "evgenij@example.com", roles: ["administrator", "member"], status: "active", deleted: false },
         { id: "u2", name: "Mira Solberg", email: "mira@example.com", roles: ["member"], status: "active", deleted: false },
         { id: "u3", name: "Sam Lee", email: "sam@example.com", roles: ["member", "content-editor"], status: "disabled", deleted: false },
         { id: "u4", name: "Former Member", email: "former@example.com", roles: [], status: "deleted", deleted: true },
@@ -683,7 +699,7 @@
       ],
       permissions: ["hub.settings.read", "hub.settings.manage", "hub.roles.read", "hub.roles.manage", "hub.users.read", "hub.users.manage", "hub.apps.install"],
       members: [
-        { userId: "u1", name: "Alex Owner", email: "alex@example.com", role: "owner" },
+        { userId: "u1", name: "Evgenij Myasnikov", email: "evgenij@example.com", role: "owner" },
         { userId: "u2", name: "Mira Solberg", email: "mira@example.com", role: "admin" },
         { userId: "u3", name: "Sam Lee", email: "sam@example.com", role: "member" },
       ],
@@ -707,7 +723,7 @@
       editingPageTitle: null, editingDbTitle: null, editingComment: null, replyTargets: {}, slashAt: null, slashQuery: "",
       searchScope: "global", notificationScope: "local", notificationUnreadOnly: false,
       lastSlug: null, loggedIn: true, authError: "",
-      profile: { displayName: "Alex Owner", email: "alex@example.com" },
+      profile: { displayName: "Evgenij Myasnikov", email: "evgenij@example.com" },
       assistant: { open: false, scope: "app", contextLabel: "", turns: [], draft: "", attachments: [], busy: false },
       chatDraft: "", chatAttachments: [],
       selectedView: {}, calendarMonth: "2026-12",
@@ -898,7 +914,7 @@
       if (options.locked) {
         const action = app.join_policy === "open"
           ? `<form data-join-app="${app.id}"><button class="button" type="submit">Join app</button></form>`
-          : app.pending ? '<span class="badge">Request pending</span>' : `<form class="form" data-request-app="${app.id}"><label for="msg-${app.id}">Message</label><textarea class="input" id="msg-${app.id}" name="message" rows="2"></textarea><button class="button" type="submit">Request access</button></form>`;
+          : app.pending ? '<span class="badge">Request pending</span>' : `<form data-request-app="${app.id}"><button class="button" type="submit">Request access</button></form>`;
         return `<article class="app-card is-locked"><div class="app-card-header"><span class="app-card-icon">${icon(app.icon, 20)}</span><h2>${esc(app.name)}</h2><span class="app-card-tag">${tag}</span></div><div class="app-card-body"><p>${esc(app.description)}</p><div class="app-card-footer"><span>${app.join_policy === "open" ? "Open to join" : "Invite only"}</span></div></div><div class="app-card-action">${action}</div></article>`;
       }
       const body = options.catalog ? '' : `<div class="app-card-footer"><span class="badge">${esc(app.role)}</span><span>${app.members} members</span></div>`;
@@ -1038,11 +1054,11 @@
         else if (b.type === "heading") body = `<div class="kb-block-content kb-heading-${b.level || 1}" contenteditable="true" data-block-text="${b.id}">${esc(b.text || "")}</div>`;
         else body = `<div class="kb-block-content" contenteditable="true" data-block-text="${b.id}">${esc(b.text || "")}</div>`;
         const blockMenu = `<details class="popover" data-popover><summary class="icon-button small" aria-label="Block actions" title="Block actions">${icon("ellipsis", 16)}</summary><div class="menu popover-menu popover-menu-end"><button type="button" data-action="duplicate-block" data-id="${b.id}">${icon("copy", 14)}<span>Duplicate</span></button><button type="button" data-action="move-block" data-id="${b.id}" data-dir="-1">${icon("chevron-up", 14)}<span>Move up</span></button><button type="button" data-action="move-block" data-id="${b.id}" data-dir="1">${icon("chevron-down", 14)}<span>Move down</span></button><div class="menu-sep"></div><button type="button" data-action="delete-block" data-id="${b.id}">${icon("trash", 14)}<span>Delete</span></button></div></details>`;
-        const blockComments = (page.comments || []).filter((comment) => comment.blockId === b.id);
-        const commentPopover = `<details class="popover" data-popover><summary class="icon-button small" aria-label="Block comments" title="Block comments">${icon("message-circle", 16)}${blockComments.length ? `<span class="trigger-badge" aria-hidden="true">${blockComments.length}</span>` : ""}</summary><div class="menu popover-menu popover-menu-end block-comment-card"><p class="menu-label">Block comments</p>${blockComments.length ? blockComments.map((comment) => `<p><strong>${esc(comment.author)}</strong> <span class="faint">${esc(comment.at)}</span><br>${esc(comment.body)}</p>`).join("") : '<p class="muted">No comments on this block yet.</p>'}</div></details>`;
+        const blockComments = (page.blockComments || {})[b.id] || [];
+        const commentPopover = `<details class="popover" data-popover><summary class="icon-button small block-comment-button${blockComments.length ? " is-commented" : ""}" aria-label="Comment on block" title="Block comments" aria-expanded="false">${icon("message-circle", 16)}${blockComments.length ? `<span class="trigger-badge" aria-hidden="true">${blockComments.length}</span>` : ""}</summary><div class="menu popover-menu popover-menu-end block-comment-card block-comment-menu"><div class="spread"><strong>Block comments</strong><span class="badge">${blockComments.length}</span></div>${blockComments.length ? blockComments.map((comment) => `<div class="block-comment-thread"><p><strong>${esc(comment.author)}</strong> <span class="faint">${esc(comment.at)}</span></p><p class="comment-body">${esc(comment.body)}</p></div>`).join("") : '<p class="muted">No comments on this block yet.</p>'}<form class="stack" data-block-comment-form="${page.id}" data-block-id="${b.id}" style="gap:6px"><label class="sr-only" for="block-comment-${b.id}">Add block comment</label><textarea class="input" id="block-comment-${b.id}" rows="2" placeholder="Add a block comment" required></textarea><button class="button button-primary button-sm" type="submit">Comment</button></form></div></details>`;
         const slashOpen = ui.slashAt === b.id;
         const slashMenu = slashOpen ? `<div class="menu slash-menu" role="menu" aria-label="Insert block"><label class="sr-only" for="slash-filter">Filter block types</label><input class="input" id="slash-filter" type="search" placeholder="Filter block types" value="${esc(ui.slashQuery || "")}" data-slash-input><div>${blockTypes().filter((t) => t.label.toLowerCase().includes((ui.slashQuery || "").toLowerCase())).map((t) => `<button type="button" role="menuitem" data-action="insert-block-type" data-id="${b.id}" data-type="${t.type}" ${t.level ? `data-level="${t.level}"` : ""}>${icon(t.icon, 14)}<span>${esc(t.label)}</span></button>`).join("")}</div></div>` : "";
-        return `<article class="kb-block" data-block-id="${b.id}"><div class="kb-block-gutter"><button type="button" class="icon-button small" data-action="open-slash" data-id="${b.id}" aria-label="Insert block below" title="Insert block below">${icon("plus", 16)}</button><button type="button" class="icon-button small" data-action="drag-block" data-id="${b.id}" aria-label="Drag block" title="Drag block">${icon("grip", 16)}</button></div><div class="kb-block-body">${body}${slashMenu}</div><div class="kb-block-aside">${blockMenu}${commentPopover}<button type="button" class="icon-button small" data-action="delete-block" data-id="${b.id}" aria-label="Delete block" title="Delete block">${icon("trash", 16)}</button></div></article>`;
+        return `<article class="kb-block kb-block-${b.type}" data-block-id="${b.id}" data-block-type="${b.type}" id="block-${b.id}"><div class="kb-block-gutter"><button type="button" class="icon-button small" data-action="open-slash" data-id="${b.id}" aria-label="Insert block below" title="Insert block below">${icon("plus", 16)}</button><button type="button" class="icon-button small kb-block-handle" data-block-handle="${b.id}" draggable="true" aria-label="Drag block to move" title="Drag to move">${icon("grip", 16)}</button></div><div class="kb-block-body">${body}${slashMenu}</div><div class="kb-block-aside">${blockMenu}${commentPopover}<button type="button" class="icon-button small" data-action="delete-block" data-id="${b.id}" aria-label="Delete block" title="Delete block">${icon("trash", 16)}</button></div></article>`;
       }).join("");
       return `<section class="kb-editor" aria-label="Block editor"><div class="kb-editor-status" data-editor-status role="status" aria-live="polite"></div><div class="kb-blocks">${blockHtml}</div><div class="kb-empty" ${blocks.length ? "hidden" : ""}><p class="muted">No blocks yet. Start with a heading or paragraph.</p><button type="button" class="button button-sm" data-action="add-block" data-page="${page.id}">${icon("plus", 14)}<span>Add block</span></button></div></section>`;
     }
@@ -1064,7 +1080,7 @@
       const roots = comments.filter((c) => !c.parentId);
       const targetId = ui.replyTargets[page.id] || "";
       const target = comments.find((c) => c.id === targetId);
-      return `<section class="comments-panel" data-comments-panel="${page.id}"><div class="spread"><h2>Comments</h2><span class="muted" data-comments-status role="status" aria-live="polite"></span></div>${roots.length ? `<div class="comments-list">${roots.map((c) => renderComment(c, page, comments)).join("")}</div>` : '<p class="muted">No comments yet.</p>'}<form class="comment-composer" data-comment-form="${page.id}"><input type="hidden" data-reply-id value="${esc(targetId)}"><span class="avatar" aria-hidden="true">A</span><div class="comment-composer-main"><div class="comment-input-row"><label class="sr-only" for="comment-input-${page.id}">Add comment</label><textarea id="comment-input-${page.id}" rows="1" placeholder="Add a comment"></textarea><div class="comment-composer-actions"><button type="button" class="icon-button small" data-action="comment-attach" aria-label="Attachment" title="Attachment">${icon("paperclip", 16)}</button><button type="button" class="icon-button small" data-action="comment-mention" aria-label="Mention" title="Mention">${icon("at", 16)}</button><button type="submit" class="icon-button small comment-send" aria-label="Send comment" title="Send comment">${icon("arrow-up", 16)}</button></div></div><div class="comment-reply-target" ${target ? "" : "hidden"}>${icon("reply", 12)}<span>Replying to ${esc(target?.author || "")}</span><button type="button" class="comment-chip-remove" data-action="comment-reply-cancel" data-page="${page.id}" aria-label="Cancel reply">×</button></div></div></form><div class="attachment-chips">${(page.attachments || []).map((a) => `<span class="attachment-chip">${esc(a)} <button type="button" class="comment-chip-remove" data-action="remove-attachment" data-page="${page.id}" data-name="${esc(a)}" aria-label="Remove ${esc(a)}">×</button></span>`).join("")}</div></section>`;
+      return `<section class="comments-panel" data-comments-panel="${page.id}"><div class="spread"><h2>Comments</h2><span class="muted" data-comments-status role="status" aria-live="polite"></span></div>${roots.length ? `<div class="comments-list">${roots.map((c) => renderComment(c, page, comments)).join("")}</div>` : '<p class="muted">No comments yet.</p>'}<form class="comment-composer" data-comment-form="${page.id}"><input type="hidden" data-reply-id value="${esc(targetId)}"><span class="avatar" aria-hidden="true">E</span><div class="comment-composer-main"><div class="comment-input-row"><label class="sr-only" for="comment-input-${page.id}">Add comment</label><textarea id="comment-input-${page.id}" rows="1" placeholder="Add a comment"></textarea><div class="comment-composer-actions"><button type="button" class="icon-button small" data-action="comment-attach" aria-label="Attachment" title="Attachment">${icon("paperclip", 16)}</button><button type="button" class="icon-button small" data-action="comment-mention" aria-label="Mention" title="Mention">${icon("at", 16)}</button><button type="submit" class="icon-button small comment-send" aria-label="Send comment" title="Send comment">${icon("arrow-up", 16)}</button></div></div><div class="comment-reply-target" ${target ? "" : "hidden"}>${icon("reply", 12)}<span>Replying to ${esc(target?.author || "")}</span><button type="button" class="comment-chip-remove" data-action="comment-reply-cancel" data-page="${page.id}" aria-label="Cancel reply">×</button></div></div></form><div class="attachment-chips">${(page.attachments || []).map((a) => `<span class="attachment-chip">${esc(a)} <button type="button" class="comment-chip-remove" data-action="remove-attachment" data-page="${page.id}" data-name="${esc(a)}" aria-label="Remove ${esc(a)}">×</button></span>`).join("")}</div></section>`;
     }
     function renderPageEditor(pageId, r) {
       const page = pageById(pageId);
@@ -1178,7 +1194,7 @@
       const groupOptions = db.attributes.filter((a) => a.type === "select").map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join("");
       const dateOptions = db.attributes.filter((a) => a.type === "date").map((a) => `<option value="${a.key}">${esc(a.name)}</option>`).join("");
       const tabs = `<div class="db-view-tabs" role="tablist" aria-label="Views">${db.views.map((v) => `<a class="db-view-tab${v.id === view.id ? " is-active" : ""}" role="tab" aria-selected="${v.id === view.id}" href="#/a/databases/databases/${db.id}?view=${v.id}">${icon(v.type === "board" ? "grid" : v.type === "calendar" ? "calendar" : v.type === "gallery" ? "grid" : v.type === "list" ? "list" : "database", 14)}<span>${esc(v.name)}</span></a>`).join("")}<details class="popover db-view-add" data-popover><summary class="icon-button small" aria-label="Add view" title="Add view">${icon("plus", 14)}</summary><div class="menu popover-menu popover-menu-end db-quick-form-menu"><form class="stack" data-view-quick-form="${db.id}" style="gap:8px"><label for="quick-view-name">View name</label><input id="quick-view-name" name="name" type="text" required><label for="quick-view-type">Type</label><select id="quick-view-type" name="type" data-view-quick-type><option value="table">Table</option><option value="board">Board</option><option value="calendar">Calendar</option><option value="gallery">Gallery</option><option value="list">List</option></select><div data-view-quick-config="board" hidden><label for="quick-view-group">Group by field</label><select id="quick-view-group" name="group_by"><option value="">Choose field</option>${groupOptions}</select></div><div data-view-quick-config="calendar" hidden><label for="quick-view-date">Date field</label><select id="quick-view-date" name="date_field"><option value="">Choose field</option>${dateOptions}</select></div><p class="db-quick-form-error" data-quick-error role="alert" hidden></p><button class="button button-primary button-sm" type="submit">Add view</button></form></div></details></div>`;
-      const header = `<header class="db-header"><div class="db-heading">${iconPicker("db", db.id, db.icon, "Database icon")}${inlineTitle("db", db.id, db.title)}</div><div class="db-header-actions"><button type="button" class="icon-button" data-action="new-record" data-db="${db.id}" aria-label="New record" title="New record">${icon("plus", 18)}</button><details class="popover" data-popover><summary class="icon-button" aria-label="Database actions" title="Database actions">${icon("ellipsis", 18)}</summary><div class="menu popover-menu popover-menu-end"><a href="#/a/databases/databases/${db.id}/design">${icon("settings", 14)}<span>Fields and views</span></a><div class="menu-sep"></div><div class="db-submenu"><button type="button" data-action="db-open-mode" data-db="${db.id}" data-view="${view.id}" data-mode="side">Side panel ${view.openMode === "side" ? icon("check", 14) : ""}</button><button type="button" data-action="db-open-mode" data-db="${db.id}" data-view="${view.id}" data-mode="center">Centered dialog ${view.openMode === "center" ? icon("check", 14) : ""}</button><button type="button" data-action="db-open-mode" data-db="${db.id}" data-view="${view.id}" data-mode="full">Full page ${view.openMode === "full" ? icon("check", 14) : ""}</button></div><div class="menu-sep"></div><button type="button" data-action="db-export" data-db="${db.id}">${icon("download", 14)}<span>Export CSV</span></button><div class="menu-sep"></div><button type="button" data-action="db-archive" data-db="${db.id}" data-confirm="Archive this database?">${icon("trash", 14)}<span>Archive database</span></button></div></details></div></header>`;
+      const header = `<header class="db-header"><div class="db-heading">${iconPicker("db", db.id, db.icon, "Database icon")}${inlineTitle("db", db.id, db.title)}</div><div class="db-header-actions"><button type="button" class="icon-button" data-action="new-record" data-db="${db.id}" aria-label="New record" title="New record">${icon("plus", 18)}</button><details class="popover" data-popover><summary class="icon-button" aria-label="Database actions" title="Database actions">${icon("ellipsis", 18)}</summary><div class="menu popover-menu popover-menu-end"><a href="#/a/databases/databases/${db.id}/design">${icon("settings", 14)}<span>Fields and views</span></a><div class="menu-sep"></div><details class="submenu" data-submenu><summary>${icon("layers", 14)}<span>Open as</span><span class="submenu-chevron">${icon("chevron-right", 14)}</span></summary><div class="submenu-menu" role="menu" aria-label="Open record as">${[["side", "Side panel"], ["center", "Centered dialog"], ["full", "Full page"]].map(([mode, label]) => `<button type="button" role="menuitemradio" class="submenu-option${view.openMode === mode ? " is-selected" : ""}" data-action="db-open-mode" data-db="${db.id}" data-view="${view.id}" data-mode="${mode}" aria-checked="${view.openMode === mode}"><span>${label}</span><span class="menu-check">${icon("check", 14)}</span></button>`).join("")}</div></details><div class="menu-sep"></div><button type="button" data-action="db-export" data-db="${db.id}">${icon("download", 14)}<span>Export CSV</span></button><div class="menu-sep"></div><button type="button" data-action="db-archive" data-db="${db.id}" data-confirm="Archive this database?">${icon("trash", 14)}<span>Archive database</span></button></div></details></div></header>`;
       const overlay = isNew || record ? `<a class="db-peek-backdrop" href="#/a/databases/databases/${db.id}?view=${view.id}" aria-label="Close record"></a><aside class="db-peek${view.openMode === "center" ? " is-center" : ""}" aria-label="Record editor">${renderRecordEditor(db, record, { viewId: view.id })}</aside>` : "";
       return `<div class="db-app">${header}<div class="db-view-bar">${tabs}${renderDbToolbar(db, view)}</div><div class="db-record-layout">${renderDbView(db, view)}${overlay}</div></div>`;
     }
@@ -1250,7 +1266,7 @@
       const tabs = `<nav class="tabs" aria-label="Settings tabs">${[["info", "Info"], ["system", "System"], ["roles", "Roles"], ["users", "Users"]].map(([key, label]) => `<a class="tab${tab === key ? " is-active" : ""}" href="#/settings?tab=${key}">${label}</a>`).join("")}</nav>`;
       let content = "";
       if (tab === "info") {
-        content = `<div class="stack"><section class="card stack"><h2>Hub info</h2><p class="muted">Polyglav Hub v0.13.0 · Demo data</p></section><section class="card stack"><h2>Deployment</h2><div class="table-wrap"><table class="table"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${Object.entries({ "Base URL": data.settings.base_url, "Allow registration": data.settings.allow_registration ? "true" : "false", "Session lifetime": data.settings.session_lifetime_days + " days", "Database": "SQLite (demo)" }).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join("")}</tbody></table></div></section></div>`;
+        content = `<div class="stack"><section class="card stack"><h2>Hub info</h2><p class="muted">Polyglav Hub v0.13.0 · Demo</p></section><section class="card stack"><h2>Deployment</h2><div class="table-wrap"><table class="table"><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>${Object.entries({ "Base URL": data.settings.base_url, "Allow registration": data.settings.allow_registration ? "true" : "false", "Session lifetime": data.settings.session_lifetime_days + " days", "Database": "SQLite (demo)" }).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join("")}</tbody></table></div></section></div>`;
       } else if (tab === "system") {
         content = `<form class="form card" data-system-form style="max-width:44rem"><h2>Instance settings</h2><label class="row"><input type="checkbox" name="allow_registration" ${data.settings.allow_registration ? "checked" : ""}><span>Allow open registration</span></label><div class="field"><label for="invite-days">Invitation lifetime (days)</label><input class="input" id="invite-days" name="invitation_lifetime_days" type="number" value="${data.settings.invitation_lifetime_days}"></div><div class="field"><label for="password-min">Minimum password length</label><input class="input" id="password-min" name="password_min_length" type="number" value="${data.settings.password_min_length}"></div><div class="field"><label for="session-days">Session lifetime (days)</label><input class="input" id="session-days" name="session_lifetime_days" type="number" value="${data.settings.session_lifetime_days}"></div><div class="field"><label for="max-upload">Maximum upload bytes</label><input class="input" id="max-upload" name="max_upload_bytes" type="number" value="${data.settings.max_upload_bytes}"></div><div class="field"><label for="base-url">Base URL</label><input class="input" id="base-url" name="base_url" value="${esc(data.settings.base_url)}"></div><button class="button button-primary" type="submit">Save</button></form>`;
       } else if (tab === "roles") {
@@ -1269,10 +1285,13 @@
       const titles = { login: "Sign in", register: "Create account", invite: "Accept invitation" };
       const title = titles[r.name] || "Sign in";
       let form = "";
-      if (r.name === "login") form = `<form data-login-form><div class="field"><label for="login-email">Email</label><input class="input" id="login-email" type="email" value="alex@example.com" required autocomplete="email"></div><div class="field"><label for="login-password">Password</label><input class="input" id="login-password" type="password" value="a long password" required autocomplete="current-password"></div>${ui.authError ? `<div class="alert alert-error" role="alert">${esc(ui.authError)}</div>` : ""}<button class="button button-primary" type="submit">Sign in</button></form><p class="muted">Need an account? <a href="#/register">Create account</a></p>`;
+      if (r.name === "login") form = `<form data-login-form><div class="field"><label for="login-email">Email</label><input class="input" id="login-email" type="email" value="evgenij@example.com" required autocomplete="email"></div><div class="field"><label for="login-password">Password</label><input class="input" id="login-password" type="password" value="a long password" required autocomplete="current-password"></div>${ui.authError ? `<div class="alert alert-error" role="alert">${esc(ui.authError)}</div>` : ""}<button class="button button-primary" type="submit">Sign in</button></form><p class="muted">Need an account? <a href="#/register">Create account</a></p>`;
       else if (r.name === "register") form = `<form data-register-form><div class="field"><label for="register-name">Display name</label><input class="input" id="register-name" type="text" required></div><div class="field"><label for="register-email">Email</label><input class="input" id="register-email" type="email" required></div><div class="field"><label for="register-password">Password</label><input class="input" id="register-password" type="password" required></div><div class="field"><label for="register-confirm">Confirm password</label><input class="input" id="register-confirm" type="password" required></div><p class="muted">Use at least ${data.settings.password_min_length} characters.</p><button class="button button-primary" type="submit">Create account</button></form><p class="muted">Already have an account? <a href="#/login">Sign in</a></p>`;
       else form = `<p class="muted">You were invited to join Polyglav Hub as a member.</p><div class="alert alert-success">Invitation for invited@example.com</div><form data-invite-form><div class="field"><label for="invite-name">Display name</label><input class="input" id="invite-name" type="text" required></div><div class="field"><label for="invite-password">Password</label><input class="input" id="invite-password" type="password" required></div><button class="button button-primary" type="submit">Accept invitation</button></form>`;
-      return `<div class="auth-shell"><div class="auth-card"><div class="auth-brand">${LOGO}<span>Polyglav Hub</span></div><h1>${title}</h1>${form}<p class="muted" style="text-align:center">Demo data · No credentials are sent</p></div></div>`;
+      return `<div class="auth-shell"><div class="auth-card"><div class="auth-brand">${LOGO}<span>Polyglav Hub</span></div><h1>${title}</h1>${form}<p class="muted" style="text-align:center">Demo · No credentials are sent</p></div></div>`;
+    }
+    function renderGenericLanding(app) {
+      return `<div class="page-header"><div class="page-header-copy"><h1>${esc(app.name)}</h1><p>${esc(app.description || "")}</p></div><div class="page-actions"><span class="badge">v${esc(app.version)}</span></div></div><div class="empty-state"><span class="app-card-icon">${icon(app.icon || "grid", 20)}</span><h2>${esc(app.name)}</h2><p class="muted">${esc(app.description || "This app is available in the demo workspace.")}</p></div>`;
     }
     function renderMain(r) {
       const app = currentApp(r);
@@ -1285,7 +1304,7 @@
       if (r.name === "notifications") return renderNotices();
       if (r.name === "search") return renderSearch(r);
       if (r.name === "trash") return renderTrash(app);
-      if (r.name === "app") return app.slug === "pages" ? renderPageCards(app) : app.slug === "databases" ? renderDatabasesLanding(app) : renderPolyglavLanding(app);
+      if (r.name === "app") return app.slug === "pages" ? renderPageCards(app) : app.slug === "databases" ? renderDatabasesLanding(app) : app.slug === "polyglav" ? renderPolyglavLanding(app) : renderGenericLanding(app);
       if (r.name === "app-settings") return renderAppSettings(app, r);
       if (r.name === "access") return renderAccess(app, r);
       if (r.name === "packages") return renderPackages(app, r);
@@ -1468,7 +1487,7 @@
         case "drag-block": toast("Drag the block handle to reorder in the full app"); break;
         case "block-comments": { const p = pageById(dataset.page); const c = p.comments.find((x) => x.blockId === dataset.id); toast(c ? "Block comment: " + c.body : "No comments on this block yet"); break; }
         case "page-move": { const p = pageById(dataset.page); const arr = data.pages.filter((x) => x.parentId === p.parentId); const idx = arr.indexOf(p); const target = idx + Number(dataset.dir); if (target >= 0 && target < arr.length) { const other = arr[target]; const tmp = data.pages.indexOf(p); data.pages[data.pages.indexOf(other)] = p; data.pages[tmp] = other; } render(); break; }
-        case "page-delete": { const p = pageById(dataset.page); if (r.name === "page" || r.name.startsWith("page-")) location.hash = "#/a/pages/pages/" + (data.pages.find((x) => x.id !== p.id)?.id || ""); data.pages = data.pages.filter((x) => x.id !== p.id && x.parentId !== p.id); data.trash.push({ id: uid("tr"), app: "pages", entity: "Page", title: p.title, deleted: "just now", deletedBy: "Alex Owner" }); toast("Page moved to trash"); if (r.name === "page") render(); break; }
+        case "page-delete": { const p = pageById(dataset.page); if (r.name === "page" || r.name.startsWith("page-")) location.hash = "#/a/pages/pages/" + (data.pages.find((x) => x.id !== p.id)?.id || ""); data.pages = data.pages.filter((x) => x.id !== p.id && x.parentId !== p.id); data.trash.push({ id: uid("tr"), app: "pages", entity: "Page", title: p.title, deleted: "just now", deletedBy: "Evgenij Myasnikov" }); toast("Page moved to trash"); if (r.name === "page") render(); break; }
         case "page-restore": { const p = pageById(dataset.page); const rev = (p.history || []).find((x) => x.id === dataset.revision); if (rev) { p.title = rev.snapshot?.title || p.title; p.history = [{ ...rev, id: uid("rev"), at: "just now", summary: "Restored " + rev.label }, ...p.history.filter((x) => x.id !== rev.id)]; } location.hash = "#/a/pages/pages/" + p.id; toast("Version restored"); break; }
         case "comment-reply": { const page = pageById(dataset.page); ui.replyTargets[dataset.page] = dataset.comment; render(); const form = document.querySelector('[data-comment-form="' + dataset.page + '"]'); const input = form?.querySelector("textarea"); const mention = "@" + dataset.author + " "; if (input) { input.value = mention + input.value; input.focus(); } const status = document.querySelector('[data-comments-panel="' + dataset.page + '"] [data-comments-status]'); if (status) status.textContent = "Replying to " + dataset.author; break; }
         case "comment-reply-cancel": delete ui.replyTargets[dataset.page]; render(); break;
@@ -1486,11 +1505,11 @@
         case "view-tab": break;
         case "new-record": { const db = dbById(dataset.db); location.hash = "#/a/databases/databases/" + db.id + "?view=" + (r.query.view || db.views[0].id) + "&new=1"; break; }
         case "open-full-page": location.hash = "#/a/databases/databases/" + dataset.db + "/records/" + (dataset.record || "new"); break;
-        case "record-delete": { const db = dbById(dataset.db); const rec = recordById(db, dataset.record); db.records = db.records.filter((x) => x.id !== rec.id); data.trash.push({ id: uid("tr"), app: "databases", entity: "Record", title: rec.title, deleted: "just now", deletedBy: "Alex Owner" }); location.hash = "#/a/databases/databases/" + db.id; toast("Record moved to trash"); break; }
+        case "record-delete": { const db = dbById(dataset.db); const rec = recordById(db, dataset.record); db.records = db.records.filter((x) => x.id !== rec.id); data.trash.push({ id: uid("tr"), app: "databases", entity: "Record", title: rec.title, deleted: "just now", deletedBy: "Evgenij Myasnikov" }); location.hash = "#/a/databases/databases/" + db.id; toast("Record moved to trash"); break; }
         case "record-restore": { const db = dbById(dataset.db); const rec = recordById(db, dataset.record); const rev = (rec.history || []).find((x) => x.id === dataset.revision); if (rev) rec.history = [{ ...rev, id: uid("dr"), at: "just now", summary: "Restored " + rev.label }, ...rec.history.filter((x) => x.id !== rev.id)]; toast("Version restored"); location.hash = "#/a/databases/databases/" + db.id + "/records/" + rec.id; break; }
         case "db-open-mode": { const db = dbById(dataset.db); const view = viewOf(db, dataset.view); view.openMode = dataset.mode; render(); toast("Open mode set to " + dataset.mode); break; }
         case "db-export": toast("CSV export started (demo)"); break;
-        case "db-archive": { const db = dbById(dataset.db); data.databases = data.databases.filter((x) => x.id !== db.id); data.trash.push({ id: uid("tr"), app: "databases", entity: "Database", title: db.title, deleted: "just now", deletedBy: "Alex Owner" }); location.hash = "#/a/databases"; toast("Database archived"); break; }
+        case "db-archive": { const db = dbById(dataset.db); data.databases = data.databases.filter((x) => x.id !== db.id); data.trash.push({ id: uid("tr"), app: "databases", entity: "Database", title: db.title, deleted: "just now", deletedBy: "Evgenij Myasnikov" }); location.hash = "#/a/databases"; toast("Database archived"); break; }
         case "filter-remove": { const db = dbById(dataset.db); const view = viewOf(db, r.query.view); view.filters.splice(Number(dataset.index), 1); render(); break; }
         case "sort-remove": { const db = dbById(dataset.db); const view = viewOf(db, r.query.view); view.sorts.splice(Number(dataset.index), 1); render(); break; }
         case "field-delete": { const db = dbById(dataset.db); db.attributes = db.attributes.filter((a) => a.key !== dataset.field); render(); toast("Field deleted"); break; }
@@ -1502,7 +1521,7 @@
         case "chat-copy": toast("Message copied (demo)"); break;
         case "chat-copy-id": toast("Session ID copied (demo)"); break;
         case "chat-export": { const s = sessionById(dataset.session); toast("Exported " + (s?.title || "chat") + " as " + dataset.format.toUpperCase() + " (demo)"); break; }
-        case "chat-delete": { const s = sessionById(dataset.session); if (s) { data.trash.push({ id: uid("tr"), app: "polyglav", entity: "Chat session", title: s.title, deleted: "just now", deletedBy: "Alex Owner" }); data.polyglav.sessions = data.polyglav.sessions.filter((x) => x.id !== s.id); } location.hash = "#/a/polyglav/chat"; toast("Session deleted"); break; }
+        case "chat-delete": { const s = sessionById(dataset.session); if (s) { data.trash.push({ id: uid("tr"), app: "polyglav", entity: "Chat session", title: s.title, deleted: "just now", deletedBy: "Evgenij Myasnikov" }); data.polyglav.sessions = data.polyglav.sessions.filter((x) => x.id !== s.id); } location.hash = "#/a/polyglav/chat"; toast("Session deleted"); break; }
         case "chat-retry": { const s = sessionById(dataset.session); const turn = s?.turns.find((t) => t.id === dataset.turn); if (turn) { turn.status = "pending"; turn.error = ""; render(); setTimeout(() => { turn.status = "done"; turn.content = "Retry succeeded. The demo connection is available."; turn.usage = "96 tokens"; render(); }, 400); } break; }
         case "chat-permission-review": { openPermission("pages.create", "Allow Polyglav to create a new page in Pages for this demo?", (allowed) => { const s = sessionById(dataset.session); const t = s?.turns.find((x) => x.id === dataset.turn); if (t) { t.status = allowed ? "done" : "denied"; t.content = allowed ? "Permission granted. I created a draft page in Pages." : "Permission denied. No page was created."; } render(); toast(allowed ? "Permission granted" : "Permission denied"); }); break; }
         case "chat-attach": ui.chatAttachments = [...(ui.chatAttachments || []), "demo-attachment.png"]; render(); break;
@@ -1526,7 +1545,7 @@
         case "app-disable": { const app = appBySlug(dataset.slug); if (app) app.disabled = !app.disabled; render(); toast(app?.disabled ? "App disabled" : "App re-enabled"); break; }
         case "app-hide-toggle": { const app = appBySlug(dataset.slug); if (app) app.hidden = !app.hidden; toast(app?.hidden ? "App hidden from switcher" : "App shown in switcher"); render(); break; }
         case "catalog-install": toast("Install is simulated in this demo"); break;
-        case "enable-app": { data.disabled = data.disabled.filter((a) => a.id !== dataset.id); data.apps.push({ key: "samples", slug: "samples", name: "Sample archive", version: "0.1.0", icon: "book", description: "Restored demo workspace app", role: "Owner", members: 2, hidden: false, disabled: false, join_policy: "invite_only", package: "samples-app", declaration: "samples 0.1.0" }); toast("App re-enabled"); render(); break; }
+        case "enable-app": { const item = data.disabled.find((a) => a.id === dataset.id); data.disabled = data.disabled.filter((a) => a.id !== dataset.id); if (item) data.apps.push({ key: item.key, slug: item.key, name: item.name, version: item.version, icon: item.icon, description: item.description, role: "Owner", members: 2, hidden: false, disabled: false, join_policy: "invite_only", package: "chat-app 0.1.0", declaration: "chat-app 0.1.0" }); toast("App re-enabled"); render(); break; }
         case "trash-restore": data.trash = data.trash.filter((t) => t.id !== dataset.id); render(); toast("Item restored (demo)"); break;
         case "trash-purge": data.trash = data.trash.filter((t) => t.id !== dataset.id); render(); toast("Item permanently purged (demo)"); break;
         case "role-delete": data.roles = data.roles.filter((x) => x.id !== dataset.id); render(); toast("Role deleted"); break;
@@ -1629,6 +1648,50 @@
       }
     });
 
+    let dragBlockId = null;
+    function clearBlockDrag() {
+      for (const article of document.querySelectorAll(".kb-block")) article.classList.remove("is-dragging", "is-drop-before", "is-drop-after");
+    }
+    document.addEventListener("dragstart", (event) => {
+      const handle = event.target.closest ? event.target.closest("[data-block-handle]") : null;
+      if (!handle) { event.preventDefault(); return; }
+      dragBlockId = handle.dataset.blockHandle;
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", dragBlockId);
+      const article = handle.closest("[data-block-id]");
+      if (article) article.classList.add("is-dragging");
+    });
+    document.addEventListener("dragover", (event) => {
+      if (!dragBlockId) return;
+      const target = event.target.closest ? event.target.closest(".kb-block[data-block-id]") : null;
+      if (!target) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      for (const article of document.querySelectorAll(".kb-block")) article.classList.remove("is-drop-before", "is-drop-after");
+      const rect = target.getBoundingClientRect();
+      target.classList.add(event.clientY > rect.top + rect.height / 2 ? "is-drop-after" : "is-drop-before");
+    });
+    document.addEventListener("drop", (event) => {
+      if (!dragBlockId) return;
+      const target = event.target.closest ? event.target.closest(".kb-block[data-block-id]") : null;
+      if (!target) return;
+      event.preventDefault();
+      const page = pageById(route().pageId);
+      const from = page.blocks.findIndex((block) => block.id === dragBlockId);
+      if (from < 0) { dragBlockId = null; clearBlockDrag(); return; }
+      const rect = target.getBoundingClientRect();
+      const after = event.clientY > rect.top + rect.height / 2;
+      const targetId = target.dataset.blockId;
+      const [moved] = page.blocks.splice(from, 1);
+      const targetIndex = page.blocks.findIndex((block) => block.id === targetId);
+      if (targetIndex >= 0) page.blocks.splice(targetIndex + (after ? 1 : 0), 0, moved);
+      dragBlockId = null;
+      clearBlockDrag();
+      render();
+      toast("Block moved");
+    });
+    document.addEventListener("dragend", () => { dragBlockId = null; clearBlockDrag(); });
+
     document.addEventListener("submit", (event) => {
       const form = event.target;
       const r = route();
@@ -1717,9 +1780,10 @@
       if (form.matches("[data-widgets-reset]")) { event.preventDefault(); return; }
       if (form.matches("[data-mark-major-form]")) { event.preventDefault(); toast("Version marked major"); closePopovers(); render(); return; }
       if (form.matches("[data-page-settings-form]")) { event.preventDefault(); const p = pageById(form.dataset.pageSettingsForm); p.title = form.querySelector("#settings-title").value.trim() || p.title; p.parentId = form.querySelector("#settings-parent").value || null; p.kind = form.querySelector("#settings-kind").value; try { p.metadata = JSON.parse(form.querySelector("#settings-metadata").value || "{}"); } catch (error) {} location.hash = "#/a/pages/pages/" + p.id; toast("Page settings saved"); return; }
-      if (form.matches("[data-page-delete-form]")) { event.preventDefault(); openConfirm(form.dataset.confirm, () => { const p = pageById(form.dataset.pageDeleteForm); data.pages = data.pages.filter((x) => x.id !== p.id && x.parentId !== p.id); data.trash.push({ id: uid("tr"), app: "pages", entity: "Page", title: p.title, deleted: "just now", deletedBy: "Alex Owner" }); location.hash = "#/a/pages"; toast("Page moved to trash"); }); return; }
+      if (form.matches("[data-page-delete-form]")) { event.preventDefault(); openConfirm(form.dataset.confirm, () => { const p = pageById(form.dataset.pageDeleteForm); data.pages = data.pages.filter((x) => x.id !== p.id && x.parentId !== p.id); data.trash.push({ id: uid("tr"), app: "pages", entity: "Page", title: p.title, deleted: "just now", deletedBy: "Evgenij Myasnikov" }); location.hash = "#/a/pages"; toast("Page moved to trash"); }); return; }
       if (form.matches("[data-kind-form]")) { event.preventDefault(); const key = form.dataset.kindForm; if (key === "new") { const k = form.querySelector("#kind-key").value.trim() || "kind"; data.pageKinds.push({ key: k, name: form.querySelector("#kind-name").value.trim() || k, fields: [] }); toast("Page kind created"); } else { const kind = data.pageKinds.find((k) => k.key === key); if (kind) kind.name = form.querySelector("#kind-name").value.trim() || kind.name; toast("Page kind saved"); } render(); return; }
-      if (form.matches("[data-comment-form]")) { event.preventDefault(); const page = pageById(form.dataset.commentForm); const body = form.querySelector("textarea").value.trim(); if (!body) return; const parentId = form.querySelector("[data-reply-id]")?.value || null; page.comments.push({ id: uid("c"), parentId, author: "Alex Owner", body, at: "just now", status: "open" }); delete ui.replyTargets[page.id]; render(); const status = document.querySelector('[data-comments-panel="' + page.id + '"] [data-comments-status]'); if (status) status.textContent = parentId ? "Reply added" : "Comment added"; return; }
+      if (form.matches("[data-block-comment-form]")) { event.preventDefault(); const page = pageById(form.dataset.blockCommentForm); const body = form.querySelector("textarea").value.trim(); if (!body) return; page.blockComments = page.blockComments || {}; const blockId = form.dataset.blockId; page.blockComments[blockId] = page.blockComments[blockId] || []; page.blockComments[blockId].push({ id: uid("bc"), author: "Evgenij Myasnikov", body, at: "just now" }); render(); toast("Block comment added"); return; }
+      if (form.matches("[data-comment-form]")) { event.preventDefault(); const page = pageById(form.dataset.commentForm); const body = form.querySelector("textarea").value.trim(); if (!body) return; const parentId = form.querySelector("[data-reply-id]")?.value || null; page.comments.push({ id: uid("c"), parentId, author: "Evgenij Myasnikov", body, at: "just now", status: "open" }); delete ui.replyTargets[page.id]; render(); const status = document.querySelector('[data-comments-panel="' + page.id + '"] [data-comments-status]'); if (status) status.textContent = parentId ? "Reply added" : "Comment added"; return; }
       if (form.matches("[data-comment-edit-form]")) { event.preventDefault(); const page = pageById(r.pageId); const c = page.comments.find((x) => x.id === form.dataset.commentEditForm); if (c) c.body = form.querySelector("textarea").value.trim(); ui.editingComment = null; render(); toast("Comment updated"); return; }
       if (form.matches("[data-view-quick-form]")) { event.preventDefault(); const db = dbById(form.dataset.viewQuickForm); const name = form.querySelector('input[name="name"]').value.trim(); const type = form.querySelector("[data-view-quick-type]").value; const errorNode = form.querySelector("[data-quick-error]"); const error = (m) => { errorNode.textContent = m; errorNode.hidden = false; }; if (!name) { error("Enter a view name."); return; } const view = { id: uid("v"), name, type, openMode: "side", filters: [], sorts: [], hidden: [] }; if (type === "board") { const group = form.querySelector('select[name="group_by"]').value; if (!group) { error("Choose a group field for the board view."); return; } view.groupBy = group; } if (type === "calendar") { const date = form.querySelector('select[name="date_field"]').value; if (!date) { error("Choose a date field for the calendar view."); return; } view.dateField = date; } db.views.push(view); location.hash = "#/a/databases/databases/" + db.id + "?view=" + view.id; toast("View added"); return; }
       if (form.matches("[data-column-quick-form]")) { event.preventDefault(); const db = dbById(form.dataset.columnQuickForm); const name = form.querySelector('input[name="name"]').value.trim(); const type = form.querySelector('select[name="type"]').value; if (!name) return; const options = form.querySelector('[name="options"]')?.value.split("\n").map((x) => x.trim()).filter(Boolean) || []; db.attributes.push({ key: "field" + (db.attributes.length + 1), name, type, options }); render(); toast("Field added"); return; }

@@ -8,7 +8,8 @@ def test_interactive_demo_is_self_contained_and_covers_current_ui() -> None:
     path = Path("demo/index.html")
     html = path.read_text(encoding="utf-8")
     assert "<title>Polyglav Hub demo</title>" in html
-    assert "Demo data" in html
+    assert "Demo" in html
+    assert "Demo data" not in html
     assert not re.search(r"https?://", html)
     assert "<script src=" not in html
     assert not re.search(r"<link[^>]+rel=[\"']stylesheet", html)
@@ -39,7 +40,7 @@ def test_interactive_demo_is_self_contained_and_covers_current_ui() -> None:
         "data-kind-form",
         "data-action=\"agent-test\"",
         "data-action=\"chat-permission-review\"",
-        "Demo data",
+        "Demo",
     ):
         assert marker in html, marker
 
@@ -70,6 +71,8 @@ def test_interactive_demo_installs_all_core_apps_and_surfaces() -> None:
         "Backlinks",
         "History",
         "Block comments",
+        "Evgenij Myasnikov",
+        "Group and private chat messages",
     ):
         assert marker in html, marker
 
@@ -93,5 +96,10 @@ def test_interactive_demo_has_all_overlay_controls() -> None:
         "data-action=\"role-delete\"",
         "data-action=\"user-disable\"",
         "data-action=\"app-hide-toggle\"",
+        "data-submenu",
+        "Open as",
+        "data-block-handle",
+        "data-block-comment-form",
+        "is-drop-before",
     ):
         assert marker in html, marker
