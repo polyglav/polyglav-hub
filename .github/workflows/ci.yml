@@ -20,12 +20,120 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -e ".[dev]"
-      - name: Compile
-        run: python -m compileall -q src scripts
-      - name: Lint
-        run: ruff check src tests scripts
       - name: Test
         run: pytest -q
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Ruff
+        run: ruff check src tests scripts
+      - name: Compile
+        run: python -m compileall -q src scripts
+
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Mypy
+        run: >
+          mypy
+          src/polyglav_hub/auth.py
+          src/polyglav_hub/config.py
+          src/polyglav_hub/csrf.py
+          src/polyglav_hub/db.py
+          src/polyglav_hub/errors.py
+          src/polyglav_hub/i18n.py
+          src/polyglav_hub/middleware.py
+          src/polyglav_hub/migrations.py
+          src/polyglav_hub/security.py
+
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Measure coverage
+        run: coverage run -m pytest -q
+      - name: Report coverage
+        run: coverage report
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install build tooling
+        run: pip install build twine
+      - name: Build distributions
+        run: python -m build
+      - name: Check metadata
+        run: python -m twine check dist/*
+      - name: Check wheel package data
+        run: |
+          python - <<'PY'
+          import glob
+          import zipfile
+
+          wheel = glob.glob("dist/*.whl")[0]
+          with zipfile.ZipFile(wheel) as archive:
+              names = set(archive.namelist())
+          required = {
+              "polyglav_hub/locales/en.json",
+              "polyglav_hub/migrations/0001_system_metadata.sql",
+              "polyglav_hub/static/js/app.js",
+              "polyglav_hub/templates/base.html",
+              "polyglav_hub/templates/components/logo.html",
+              "polyglav_blocks/manifest.json",
+              "polyglav_blocks/migrations/0001_blocks.sql",
+              "polyglav_blocks/static/blocks-editor.js",
+              "polyglav_pages/manifest.json",
+              "polyglav_pages/migrations/0001_pages.sql",
+              "polyglav_pages_app/manifest.json",
+              "polyglav_databases/manifest.json",
+              "polyglav_databases/migrations/0001_databases.sql",
+              "polyglav_databases_app/manifest.json",
+              "polyglav_chat/manifest.json",
+              "polyglav_chat/migrations/0001_chat.sql",
+              "polyglav_chat/static/chat.js",
+              "polyglav_polyglav_app/manifest.json",
+          }
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit(f"Wheel is missing package data: {missing}")
+          PY
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
       - name: Smoke
         run: python scripts/smoke.py
 

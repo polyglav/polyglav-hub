@@ -15,7 +15,7 @@ dependencies = ["Flask>=3.0,<4"]
 
 [project.optional-dependencies]
 agent = ["polyglav>=0.60,<1"]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["coverage>=7", "mypy>=1.11", "pytest>=8", "ruff>=0.6"]
 server = ["gunicorn>=22"]
 
 [project.scripts]
@@ -93,3 +93,11 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E9", "F63", "F7", "F82"]
+
+[tool.mypy]
+ignore_missing_imports = true
+check_untyped_defs = true
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*"]

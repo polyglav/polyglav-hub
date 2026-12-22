@@ -106,7 +106,7 @@ def register_error_handlers(app: Flask) -> None:
     def handle_http_error(error: HTTPException) -> tuple[Response, int] | Response:
         status = error.code or 500
         if _is_api_request():
-            return json_error(_http_code(error), error.description, status)
+            return json_error(_http_code(error), error.description or "", status)
         return _web_error(status, f"{status} {error.name}")
 
     @app.errorhandler(Exception)

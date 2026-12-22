@@ -178,8 +178,13 @@ Local verification:
 pytest -q
 ruff check src tests scripts
 python -m compileall -q src scripts
+mypy src/polyglav_hub/auth.py src/polyglav_hub/config.py src/polyglav_hub/csrf.py src/polyglav_hub/db.py src/polyglav_hub/errors.py src/polyglav_hub/i18n.py src/polyglav_hub/middleware.py src/polyglav_hub/migrations.py src/polyglav_hub/security.py
+coverage run -m pytest -q
+coverage report
 python scripts/smoke.py
 ```
+
+CI runs the test suite on Python 3.11 through 3.13, separate lint, type, coverage, package, smoke, and Docker checks. The `dev` extra includes pytest, ruff, mypy, and coverage. The build check builds the wheel and source distribution, validates metadata, and confirms package data is present in the wheel.
 
 The smoke script uses a temporary data directory, applies migrations through the CLI, starts a real server on a free loopback port, and checks health, readiness, and the API envelope. It does not use a real provider network.
 
