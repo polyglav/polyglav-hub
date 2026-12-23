@@ -37,6 +37,7 @@ databases = "polyglav_databases:MANIFEST"
 databases-app = "polyglav_databases_app:MANIFEST"
 chat = "polyglav_chat:MANIFEST"
 polyglav-app = "polyglav_polyglav_app:MANIFEST"
+projects-app = "polyglav_projects_app:MANIFEST"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -88,6 +89,12 @@ polyglav_chat = [
 ]
 polyglav_polyglav_app = [
     "manifest.json",
+    "static/**/*",
+    "templates/**/*.html",
+]
+polyglav_projects_app = [
+    "manifest.json",
+    "migrations/*.sql",
     "static/**/*",
     "templates/**/*.html",
 ]

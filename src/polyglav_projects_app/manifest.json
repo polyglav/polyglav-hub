@@ -1,0 +1,45 @@
+{
+  "key": "projects-app",
+  "name": "Projects App",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kernel_version": ">=0.14.0,<1.0",
+  "description": "Installable project management app with projects, tasks, milestones, protocols, documents, and a contact directory.",
+  "icon": "briefcase",
+  "entry": "entry.py:register",
+  "migrations": "migrations",
+  "apps": [
+    {
+      "key": "projects",
+      "slug": "projects",
+      "name": "Projects",
+      "version": "0.1.0",
+      "description": "Private projects with tasks, milestones, protocols, documents, and shared people, companies, and locations.",
+      "icon": "briefcase",
+      "join_policy": "invite_only",
+      "depends_on": {
+        "blocks": ">=0.1.0",
+        "pages": ">=0.1.0"
+      },
+      "permissions": [
+        "content.read",
+        "content.write"
+      ],
+      "settings": {
+        "task_block_lookup": {
+          "type": "boolean",
+          "default": true,
+          "label": "Look up tasks from task blocks",
+          "description": "Suggest existing tasks while editing task blocks and offer to create one with the block."
+        },
+        "task_block_progress": {
+          "type": "boolean",
+          "default": true,
+          "label": "Use task blocks for progress",
+          "description": "Count finished checklist blocks when calculating leaf task progress."
+        }
+      },
+      "nav": []
+    }
+  ]
+}
