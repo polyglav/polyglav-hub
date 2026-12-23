@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project task progress calculations
 - Added Projects app tables and project access grants
 - Added block lifecycle events for app extensions
 - Fixed block comment popover to show only comments and the composer

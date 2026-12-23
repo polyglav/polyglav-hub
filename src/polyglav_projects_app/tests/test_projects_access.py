@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
+
+import pytest
 
 import polyglav_blocks
 import polyglav_pages
@@ -9,6 +12,7 @@ from polyglav_hub.db import transaction
 from polyglav_hub.domain.apps import install_from_catalog
 from polyglav_hub.domain.clock import new_id, now_iso
 from polyglav_hub.domain.users import create_user
+from polyglav_hub.errors import ApiError
 from polyglav_hub.extensions import discovery
 from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_projects_app import services
@@ -81,3 +85,64 @@ def test_project_access_grants_and_teams(app, client, db, monkeypatch) -> None:
         services.revoke_access(db, app_id, project["id"], owner["id"], "user", member["id"])
         assert services.effective_role(db, app_id, project["id"], member["id"]) is None
         assert services.effective_role(db, app_id, project["id"], outsider["id"], "admin") == "owner"
+
+
+def test_task_progress_uses_leaves_blocks_and_cancellation(app, client, db, monkeypatch) -> None:
+    app_row, owner, member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Progress")
+        root = services.create_task(db, app_id, project["id"], owner["id"], "Root")
+        child = services.create_task(
+            db, app_id, project["id"], owner["id"], "Checklist task", parent_id=root["id"]
+        )
+        finished = services.create_task(
+            db, app_id, project["id"], owner["id"], "Done", parent_id=root["id"]
+        )
+        canceled = services.create_task(
+            db, app_id, project["id"], owner["id"], "Dropped", parent_id=root["id"]
+        )
+        services.set_task_status(db, app_id, finished["id"], "finished", owner["id"])
+        services.set_task_status(db, app_id, canceled["id"], "canceled", owner["id"])
+        for checked in (True, False):
+            block_id = new_id()
+            now = now_iso()
+            db.execute(
+                """
+                INSERT INTO blocks
+                    (id, app_id, container_type, container_id, type, text, properties_json,
+                     position, created_by, created_at, updated_at)
+                VALUES (?, ?, 'pages.page', ?, 'task', 'Item', ?, 0, ?, ?, ?)
+                """,
+                (
+                    block_id,
+                    app_id,
+                    project["id"],
+                    json.dumps({"checked": checked}),
+                    owner["id"],
+                    now,
+                    now,
+                ),
+            )
+            db.execute(
+                """
+                INSERT INTO project_task_blocks
+                    (id, app_id, task_id, block_id, link_kind, created_by, created_at)
+                VALUES (?, ?, ?, ?, 'checklist', ?, ?)
+                """,
+                (new_id(), app_id, child["id"], block_id, owner["id"], now),
+            )
+        progress = services.task_progress_map(db, app_id, project["id"])
+        assert progress[child["id"]] == pytest.approx(0.5)
+        assert progress[finished["id"]] == pytest.approx(1.0)
+        assert progress[canceled["id"]] is None
+        assert progress[root["id"]] == pytest.approx(0.75)
+        assert services.project_progress(db, app_id, project["id"]) == pytest.approx(0.75)
+        assert services.task_progress_map(
+            db, app_id, project["id"], use_task_blocks=False
+        )[root["id"]] == pytest.approx(0.5)
+        assert services.project_progress(
+            db, app_id, project["id"], use_task_blocks=False
+        ) == pytest.approx(0.5)
+        with pytest.raises(ApiError):
+            services.set_task_parent(db, app_id, root["id"], child["id"], owner["id"])

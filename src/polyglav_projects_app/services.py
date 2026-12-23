@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 from typing import Any
 
+from polyglav_hub.domain.app_settings import get_app_settings
 from polyglav_hub.domain.clock import new_id, now_iso
 from polyglav_hub.errors import ApiError
 
@@ -176,3 +178,303 @@ def can_access_project(
     if role is None:
         return False
     return ROLE_RANK.get(role, len(ROLE_RANK)) <= ROLE_RANK[minimum]
+
+
+def require_project_role(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    user_id: str,
+    minimum: str = "viewer",
+    app_role: str = "",
+) -> str:
+    role = effective_role(connection, app_id, project_id, user_id, app_role)
+    if role is None:
+        raise ApiError("not_found", "Project not found", 404)
+    if not can_access_project(connection, app_id, project_id, user_id, app_role, minimum):
+        raise ApiError("forbidden", "Insufficient project access", 403)
+    return role
+
+
+def _task_rows(connection: sqlite3.Connection, app_id: str, project_id: str) -> list[sqlite3.Row]:
+    return connection.execute(
+        """
+        SELECT * FROM project_tasks
+        WHERE app_id = ? AND project_id = ? AND deleted_at IS NULL
+        ORDER BY created_at, id
+        """,
+        (app_id, project_id),
+    ).fetchall()
+
+
+def _would_cycle(
+    connection: sqlite3.Connection,
+    app_id: str,
+    task_id: str | None,
+    parent_id: str | None,
+) -> bool:
+    seen: set[str] = set()
+    current = parent_id
+    while current:
+        if current == task_id:
+            return True
+        if current in seen:
+            return True
+        seen.add(current)
+        row = connection.execute(
+            "SELECT parent_id FROM project_tasks WHERE id = ? AND app_id = ?",
+            (current, app_id),
+        ).fetchone()
+        current = str(row["parent_id"]) if row and row["parent_id"] else None
+    return False
+
+
+def create_task(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    title: str,
+    *,
+    parent_id: str | None = None,
+    milestone_id: str | None = None,
+    due_on: str | None = None,
+    priority: str = "normal",
+    app_role: str = "",
+) -> dict[str, Any]:
+    require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    title = title.strip()
+    if not title:
+        raise ApiError("validation_error", "Title is required", 422, {"field": "title"})
+    if priority not in {"normal", "high", "critical"}:
+        raise ApiError("validation_error", "Invalid priority", 422, {"field": "priority"})
+    if parent_id:
+        parent = connection.execute(
+            """
+            SELECT id FROM project_tasks
+            WHERE id = ? AND app_id = ? AND project_id = ? AND deleted_at IS NULL
+            """,
+            (parent_id, app_id, project_id),
+        ).fetchone()
+        if parent is None:
+            raise ApiError("validation_error", "Parent task must belong to the project", 422)
+    if milestone_id:
+        milestone = connection.execute(
+            """
+            SELECT id FROM project_milestones
+            WHERE id = ? AND app_id = ? AND project_id = ? AND deleted_at IS NULL
+            """,
+            (milestone_id, app_id, project_id),
+        ).fetchone()
+        if milestone is None:
+            raise ApiError("validation_error", "Milestone must belong to the project", 422)
+    task_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO project_tasks
+            (id, app_id, project_id, milestone_id, parent_id, title, status, priority,
+             created_on, due_on, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            task_id,
+            app_id,
+            project_id,
+            milestone_id,
+            parent_id,
+            title,
+            priority,
+            now[:10],
+            due_on,
+            actor_id,
+            now,
+            now,
+        ),
+    )
+    return dict(
+        connection.execute("SELECT * FROM project_tasks WHERE id = ?", (task_id,)).fetchone()
+    )
+
+
+def set_task_parent(
+    connection: sqlite3.Connection,
+    app_id: str,
+    task_id: str,
+    parent_id: str | None,
+    actor_id: str,
+    app_role: str = "",
+) -> dict[str, Any]:
+    task = connection.execute(
+        "SELECT * FROM project_tasks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (task_id, app_id),
+    ).fetchone()
+    if task is None:
+        raise ApiError("not_found", "Task not found", 404)
+    require_project_role(connection, app_id, str(task["project_id"]), actor_id, "editor", app_role)
+    if parent_id:
+        parent = connection.execute(
+            """
+            SELECT id FROM project_tasks
+            WHERE id = ? AND app_id = ? AND project_id = ? AND deleted_at IS NULL
+            """,
+            (parent_id, app_id, task["project_id"]),
+        ).fetchone()
+        if parent is None:
+            raise ApiError("validation_error", "Parent task must belong to the project", 422)
+        if _would_cycle(connection, app_id, task_id, parent_id):
+            raise ApiError("validation_error", "Task hierarchy cannot contain a cycle", 422)
+    connection.execute(
+        "UPDATE project_tasks SET parent_id = ?, updated_at = ? WHERE id = ?",
+        (parent_id, now_iso(), task_id),
+    )
+    return dict(
+        connection.execute("SELECT * FROM project_tasks WHERE id = ?", (task_id,)).fetchone()
+    )
+
+
+def set_task_status(
+    connection: sqlite3.Connection,
+    app_id: str,
+    task_id: str,
+    status: str,
+    actor_id: str,
+    app_role: str = "",
+) -> dict[str, Any]:
+    if status not in {"open", "started", "finished", "canceled"}:
+        raise ApiError("validation_error", "Invalid task status", 422, {"field": "status"})
+    task = connection.execute(
+        "SELECT * FROM project_tasks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (task_id, app_id),
+    ).fetchone()
+    if task is None:
+        raise ApiError("not_found", "Task not found", 404)
+    require_project_role(connection, app_id, str(task["project_id"]), actor_id, "editor", app_role)
+    now = now_iso()
+    closed_on = task["closed_on"]
+    if status in {"finished", "canceled"} and not closed_on:
+        closed_on = now[:10]
+    elif status in {"open", "started"}:
+        closed_on = None
+    connection.execute(
+        "UPDATE project_tasks SET status = ?, closed_on = ?, updated_at = ? WHERE id = ?",
+        (status, closed_on, now, task_id),
+    )
+    return dict(
+        connection.execute("SELECT * FROM project_tasks WHERE id = ?", (task_id,)).fetchone()
+    )
+
+
+def _use_task_block_progress(connection: sqlite3.Connection, app_id: str) -> bool:
+    settings, _declared = get_app_settings(connection, app_id)
+    return bool(settings.get("task_block_progress", True))
+
+
+def _checklist_progress(
+    connection: sqlite3.Connection, app_id: str, project_id: str
+) -> dict[str, tuple[int, int]]:
+    rows = connection.execute(
+        """
+        SELECT l.task_id, b.properties_json
+        FROM project_task_blocks l
+        JOIN project_tasks t ON t.id = l.task_id AND t.app_id = l.app_id
+        JOIN blocks b ON b.id = l.block_id AND b.app_id = l.app_id
+        WHERE l.app_id = ? AND t.project_id = ? AND l.link_kind = 'checklist'
+          AND t.deleted_at IS NULL AND b.deleted_at IS NULL
+        """,
+        (app_id, project_id),
+    ).fetchall()
+    counts: dict[str, tuple[int, int]] = {}
+    for row in rows:
+        try:
+            properties = json.loads(row["properties_json"] or "{}")
+        except (TypeError, ValueError):
+            properties = {}
+        finished, total = counts.get(str(row["task_id"]), (0, 0))
+        counts[str(row["task_id"])] = (
+            finished + (1 if properties.get("checked") else 0),
+            total + 1,
+        )
+    return counts
+
+
+def task_progress_map(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    *,
+    use_task_blocks: bool | None = None,
+) -> dict[str, float | None]:
+    """Return leaf-completion ratios; canceled tasks have no progress."""
+    rows = _task_rows(connection, app_id, project_id)
+    tasks = {str(row["id"]): row for row in rows}
+    children: dict[str, list[str]] = {task_id: [] for task_id in tasks}
+    for task_id, task in tasks.items():
+        parent_id = str(task["parent_id"]) if task["parent_id"] else None
+        if parent_id and parent_id in children:
+            children[parent_id].append(task_id)
+    block_progress = (
+        _use_task_block_progress(connection, app_id)
+        if use_task_blocks is None
+        else use_task_blocks
+    )
+    block_counts = _checklist_progress(connection, app_id, project_id) if block_progress else {}
+    memo: dict[str, list[float]] = {}
+    visiting: set[str] = set()
+
+    def leaf_values(task_id: str) -> list[float]:
+        if task_id in memo:
+            return memo[task_id]
+        if task_id in visiting:
+            return []
+        visiting.add(task_id)
+        task = tasks[task_id]
+        if task["status"] == "canceled":
+            values: list[float] = []
+        else:
+            child_ids = children[task_id]
+            if child_ids:
+                values = []
+                for child_id in child_ids:
+                    values.extend(leaf_values(child_id))
+            else:
+                counts = block_counts.get(task_id)
+                if counts and counts[1] > 0:
+                    values = [counts[0] / counts[1]]
+                else:
+                    values = [1.0 if task["status"] == "finished" else 0.0]
+        visiting.remove(task_id)
+        memo[task_id] = values
+        return values
+
+    result: dict[str, float | None] = {}
+    for task_id in tasks:
+        values = leaf_values(task_id)
+        if not values:
+            result[task_id] = None if tasks[task_id]["status"] == "canceled" else 0.0
+        else:
+            result[task_id] = sum(values) / len(values)
+    return result
+
+
+def project_progress(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    *,
+    use_task_blocks: bool | None = None,
+) -> float | None:
+    _project(connection, app_id, project_id)
+    rows = _task_rows(connection, app_id, project_id)
+    if not rows:
+        return 0.0
+    progress = task_progress_map(
+        connection, app_id, project_id, use_task_blocks=use_task_blocks
+    )
+    parent_ids = {str(row["parent_id"]) for row in rows if row["parent_id"]}
+    leaves = [
+        progress[str(row["id"])]
+        for row in rows
+        if str(row["id"]) not in parent_ids and progress[str(row["id"])] is not None
+    ]
+    return sum(leaves) / len(leaves) if leaves else 0.0

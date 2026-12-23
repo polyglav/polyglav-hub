@@ -167,7 +167,7 @@ Kernel tables:
 
 Module and app tables are registered through migrations in their packages. They use explicit tables or JSON documents with schema metadata. Relations use join tables. No universal entity, attribute, value core exists.
 
-All app-owned rows carry `app_id`. Shared module tables carry `app_id` and `app_key` when multiple apps can store records in the same table. Child rows inherit scope through their parent. Soft deletion uses `deleted_at` and `deleted_by`. Project access is granted directly to users or through app teams and applies to project-scoped records only. Directory records remain reusable across projects.
+All app-owned rows carry `app_id`. Shared module tables carry `app_id` and `app_key` when multiple apps can store records in the same table. Child rows inherit scope through their parent. Soft deletion uses `deleted_at` and `deleted_by`. Project access is granted directly to users or through app teams and applies to project-scoped records only. Directory records remain reusable across projects. Task progress averages non-canceled leaf tasks. A leaf uses finished checklist blocks when block progress is enabled and falls back to finished status otherwise. Parent, milestone, and project progress use the same leaf values.
 
 Cross-app references are explicit. They store the source app and target app. A reader must have access to both apps; otherwise the reference renders as unavailable without exposing target content. Exports preserve unresolved references only when the archive includes a mapping or reports them explicitly.
 
