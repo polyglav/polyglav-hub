@@ -572,5 +572,9 @@ Projects endpoints require app membership and project access. Reads require proj
 | GET | `/api/v1/apps/<app_id>/projects/tasks/lookup?project_id=...&q=...` | Search accessible project tasks for a task block |
 | POST | `/api/v1/apps/<app_id>/projects/task-blocks` | Link a task block to an existing task or create a task from it |
 | PUT | `/api/v1/apps/<app_id>/projects/tasks/<task_id>/status` | Change task status and maintain its closed date |
+| GET | `/api/v1/apps/<app_id>/projects/directory` | List people, companies, and locations |
+| POST | `/api/v1/apps/<app_id>/projects/people` | Create an internal, group, or external person |
+| POST | `/api/v1/apps/<app_id>/projects/companies` | Create a company or organization |
+| POST | `/api/v1/apps/<app_id>/projects/locations` | Create a physical or online location |
 
-A block link has kind `reference` or `checklist`. Reference blocks may create a canonical task when no `task_id` is supplied. Repeating the same block link returns the existing link and task.
+A block link has kind `reference` or `checklist`. Reference blocks may create a canonical task when no `task_id` is supplied. Repeating the same block link returns the existing link and task. Directory records belong to the app and can be reused across projects; only internal people may link to one hub user.

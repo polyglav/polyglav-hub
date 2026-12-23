@@ -31,6 +31,68 @@ def _user_id() -> str:
     return str(user["id"])
 
 
+@projects_api.get("/api/v1/apps/<app_id>/projects/directory")
+@app_required("content.read")
+def directory(app_id: str) -> tuple[Response, int]:
+    return success(services.list_directory(get_db(), app_id))
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/people")
+@app_required("content.write")
+def create_person(app_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        person = services.create_person(
+            connection,
+            app_id,
+            _user_id(),
+            str(payload.get("name") or ""),
+            email=str(payload.get("email") or ""),
+            kind=str(payload.get("kind") or "external"),
+            company_id=str(payload["company_id"]) if payload.get("company_id") else None,
+            user_id=str(payload["user_id"]) if payload.get("user_id") else None,
+        )
+    return success({"person": person}, 201)
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/companies")
+@app_required("content.write")
+def create_company(app_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        company = services.create_company(
+            connection,
+            app_id,
+            _user_id(),
+            str(payload.get("name") or ""),
+            url=str(payload.get("url") or ""),
+            kind=str(payload.get("kind") or "company"),
+            location_id=str(payload["location_id"]) if payload.get("location_id") else None,
+        )
+    return success({"company": company}, 201)
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/locations")
+@app_required("content.write")
+def create_location(app_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        location = services.create_location(
+            connection,
+            app_id,
+            _user_id(),
+            str(payload.get("name") or ""),
+            kind=str(payload.get("kind") or "location"),
+            url=str(payload.get("url") or ""),
+            parent_id=str(payload["parent_id"]) if payload.get("parent_id") else None,
+            company_id=str(payload["company_id"]) if payload.get("company_id") else None,
+        )
+    return success({"location": location}, 201)
+
+
 @projects_api.get("/api/v1/apps/<app_id>/projects/tasks/lookup")
 @app_required("content.read")
 def task_lookup(app_id: str) -> tuple[Response, int]:

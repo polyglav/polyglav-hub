@@ -566,6 +566,168 @@ def link_task_block(
     }
 
 
+def create_company(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    name: str,
+    *,
+    url: str = "",
+    kind: str = "company",
+    location_id: str | None = None,
+) -> dict[str, Any]:
+    name = name.strip()
+    if not name:
+        raise ApiError("validation_error", "Name is required", 422, {"field": "name"})
+    if kind not in {"company", "organization"}:
+        raise ApiError("validation_error", "Invalid company type", 422, {"field": "kind"})
+    if location_id:
+        _require_location(connection, app_id, location_id)
+    company_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO project_companies
+            (id, app_id, name, url, kind, location_id, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (company_id, app_id, name, url.strip(), kind, location_id, actor_id, now, now),
+    )
+    return dict(
+        connection.execute("SELECT * FROM project_companies WHERE id = ?", (company_id,)).fetchone()
+    )
+
+
+def _require_location(
+    connection: sqlite3.Connection, app_id: str, location_id: str
+) -> sqlite3.Row:
+    row = connection.execute(
+        "SELECT * FROM project_locations WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (location_id, app_id),
+    ).fetchone()
+    if row is None:
+        raise ApiError("validation_error", "Location not found", 422)
+    return row
+
+
+def create_location(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    name: str,
+    *,
+    kind: str = "location",
+    url: str = "",
+    parent_id: str | None = None,
+    company_id: str | None = None,
+) -> dict[str, Any]:
+    name = name.strip()
+    if not name:
+        raise ApiError("validation_error", "Name is required", 422, {"field": "name"})
+    if kind not in {"location", "online"}:
+        raise ApiError("validation_error", "Invalid location type", 422, {"field": "kind"})
+    if kind == "online" and not url.strip():
+        raise ApiError("validation_error", "Online locations require a URL", 422, {"field": "url"})
+    if parent_id:
+        _require_location(connection, app_id, parent_id)
+    if company_id:
+        company = connection.execute(
+            "SELECT id FROM project_companies WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+            (company_id, app_id),
+        ).fetchone()
+        if company is None:
+            raise ApiError("validation_error", "Company not found", 422)
+    location_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO project_locations
+            (id, app_id, name, kind, url, parent_id, company_id, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (location_id, app_id, name, kind, url.strip(), parent_id, company_id, actor_id, now, now),
+    )
+    return dict(
+        connection.execute(
+            "SELECT * FROM project_locations WHERE id = ?", (location_id,)
+        ).fetchone()
+    )
+
+
+def create_person(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    name: str,
+    *,
+    email: str = "",
+    kind: str = "external",
+    company_id: str | None = None,
+    user_id: str | None = None,
+) -> dict[str, Any]:
+    name = name.strip()
+    if not name:
+        raise ApiError("validation_error", "Name is required", 422, {"field": "name"})
+    if kind not in {"internal", "group", "external"}:
+        raise ApiError("validation_error", "Invalid person type", 422, {"field": "kind"})
+    if company_id:
+        company = connection.execute(
+            "SELECT id FROM project_companies WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+            (company_id, app_id),
+        ).fetchone()
+        if company is None:
+            raise ApiError("validation_error", "Company not found", 422)
+    if user_id:
+        user = connection.execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
+        if user is None:
+            raise ApiError("validation_error", "User not found", 422)
+        existing = connection.execute(
+            "SELECT id FROM project_people WHERE app_id = ? AND user_id = ? AND deleted_at IS NULL",
+            (app_id, user_id),
+        ).fetchone()
+        if existing:
+            raise ApiError("conflict", "This user is already linked to a person", 409)
+    person_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO project_people
+            (id, app_id, name, email, kind, company_id, user_id, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            person_id,
+            app_id,
+            name,
+            email.strip(),
+            kind,
+            company_id,
+            user_id,
+            actor_id,
+            now,
+            now,
+        ),
+    )
+    return dict(
+        connection.execute("SELECT * FROM project_people WHERE id = ?", (person_id,)).fetchone()
+    )
+
+
+def list_directory(connection: sqlite3.Connection, app_id: str) -> dict[str, list[dict[str, Any]]]:
+    def rows(table: str, order: str) -> list[dict[str, Any]]:
+        found = connection.execute(
+            f"SELECT * FROM {table} WHERE app_id = ? AND deleted_at IS NULL ORDER BY {order}",
+            (app_id,),
+        ).fetchall()
+        return [dict(row) for row in found]
+
+    return {
+        "people": rows("project_people", "name, id"),
+        "companies": rows("project_companies", "name, id"),
+        "locations": rows("project_locations", "name, id"),
+    }
+
+
 def project_progress(
     connection: sqlite3.Connection,
     app_id: str,

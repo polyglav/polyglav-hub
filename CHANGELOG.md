@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added person and company directory
 - Added task block lookup creation and checklist links
 - Added project task progress calculations
 - Added Projects app tables and project access grants

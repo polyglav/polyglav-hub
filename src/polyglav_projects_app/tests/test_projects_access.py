@@ -196,5 +196,42 @@ def test_task_block_lookup_creation_and_checklist_link(app, client, db, monkeypa
     assert finished.get_json()["data"]["task"]["closed_on"]
 
 
+def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
+    app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    base = f"/api/v1/apps/{app_id}/projects"
+    csrf = _csrf(client)
+    location = client.post(
+        base + "/locations",
+        json={"name": "Video call", "kind": "online", "url": "https://meet.example.com/room"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert location.status_code == 201
+    company = client.post(
+        base + "/companies",
+        json={
+            "name": "External firm",
+            "kind": "company",
+            "location_id": location.get_json()["data"]["location"]["id"],
+        },
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert company.status_code == 201
+    person = client.post(
+        base + "/people",
+        json={
+            "name": "External guest",
+            "kind": "external",
+            "company_id": company.get_json()["data"]["company"]["id"],
+        },
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert person.status_code == 201
+    assert person.get_json()["data"]["person"]["user_id"] is None
+    directory = client.get(base + "/directory")
+    assert directory.status_code == 200
+    assert directory.get_json()["data"]["people"][0]["name"] == "External guest"
+
+
 def _csrf(client) -> str:
     return str(client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"])
