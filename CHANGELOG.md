@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added block lifecycle events for app extensions
 - Fixed block comment popover to show only comments and the composer
 
 ## v0.13.0 - 2026-12-22

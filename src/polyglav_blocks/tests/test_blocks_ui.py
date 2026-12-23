@@ -101,6 +101,11 @@ def test_blocks_editor_template_and_assets_load_from_package() -> None:
         "openSlashFor",
         "is-slash-open",
         "filterSlash(query)",
+        "blocks:created",
+        "blocks:updated",
+        "blocks:task-toggled",
+        "blocks:deleted",
+        "blocks:reordered",
     ):
         assert marker in js
     css = (root / "static" / "blocks.css").read_text(encoding="utf-8")

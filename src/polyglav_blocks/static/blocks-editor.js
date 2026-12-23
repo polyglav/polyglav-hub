@@ -68,6 +68,13 @@ function bindEditor(editor) {
     if (statusNode) statusNode.textContent = message;
   };
 
+  const emit = (name, detail = {}) => {
+    editor.dispatchEvent(new CustomEvent(name, {
+      bubbles: true,
+      detail: { appId, containerType, containerId, ...detail },
+    }));
+  };
+
   async function request(method, path, body) {
     const response = await fetch(`/api/v1/apps/${appId}${path}`, {
       method,
@@ -466,6 +473,7 @@ function bindEditor(editor) {
     const next = buildBlockItem(block, display);
     item.replaceWith(next);
     syncEmpty();
+    emit("blocks:updated", { block, element: next });
     return next;
   }
 
@@ -479,6 +487,7 @@ function bindEditor(editor) {
       });
       if (payload?.data?.block) {
         item.dataset.blockProperties = JSON.stringify(payload.data.block.properties || {});
+        emit("blocks:updated", { block: payload.data.block, element: item });
       }
     } catch (error) {
       announce(error.message);
@@ -508,6 +517,7 @@ function bindEditor(editor) {
     else list.insertBefore(sibling, item);
     try {
       await reorderBlocks();
+      emit("blocks:reordered", { blockIds: blockIds() });
       announce(t("blocks.reordered"));
       focusContent(item);
     } catch (error) {
@@ -534,13 +544,17 @@ function bindEditor(editor) {
     }
     if (contentFor(element)) focusContent(element);
     else element.querySelector("[data-block-file-link], [data-block-page-link] a, [data-block-menu]")?.focus();
+    emit("blocks:created", { block, element });
     return element;
   }
 
   async function deleteItem(item) {
-    await request("DELETE", `/blocks/item/${item.dataset.blockId}`);
+    const blockId = item.dataset.blockId;
+    const block = { id: blockId, type: item.dataset.blockType };
+    await request("DELETE", `/blocks/item/${blockId}`);
     item.remove();
     syncEmpty();
+    emit("blocks:deleted", { block });
     announce(t("blocks.deleted"));
   }
 
@@ -815,6 +829,11 @@ function bindEditor(editor) {
           properties: { checked: event.target.checked },
         });
         item.dataset.blockProperties = JSON.stringify(payload.data.block.properties || {});
+        emit("blocks:task-toggled", {
+          block: payload.data.block,
+          element: item,
+          checked: event.target.checked,
+        });
         announce(t("blocks.saved"));
       } catch (error) {
         announce(error.message);
