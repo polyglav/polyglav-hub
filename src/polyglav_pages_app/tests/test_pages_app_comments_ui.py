@@ -77,3 +77,14 @@ def test_pages_editor_renders_page_and_block_comments_with_controls(app, client,
     assert "data-comment-chips" in html
     assert "js/comments.js" in html
     assert "note.txt" in html
+
+
+def test_block_comment_popover_has_no_title_or_extra_padding() -> None:
+    root = Path(polyglav_pages_app.__file__).parent
+    script = (root / "static" / "pages-editor.js").read_text()
+    styles = (root / "static" / "pages-app.css").read_text()
+    assert "block-comment-popover-header" not in script
+    assert "pages.block_comments" not in script
+    assert "block-comment-popover-header" not in styles
+    assert ".block-comment-popover {" in styles
+    assert "padding: 0;" in styles.split(".block-comment-popover {", 1)[1].split("}", 1)[0]

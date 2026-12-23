@@ -234,7 +234,7 @@ The Pages app landing shows real pages as a card grid with icon, title, update t
 The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a paging menu for backlinks, history, settings, and page kinds, updated/version metadata, and a polite save-status live region. Title and icon edits update the page and coalesced snapshot through module APIs without reloading the document.
 
 
-The Pages app composes the Blocks editor without duplicating block controls. Pointer drag starts from the gutter handle, keyboard moves preserve focus, task toggles persist, and live status messages report saves and errors.
+The Pages app composes the Blocks editor without duplicating block controls. Pointer drag starts from the gutter handle, keyboard moves preserve focus, task toggles persist, and live status messages report saves and errors. The block comment popover contains only the comment list and composer, without a title or surrounding padding. Escape and outside clicks close it.
 
 
 The Pages app editor provides the anchored slash block picker listing every active block type including heading levels, page link, file, and image. It supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a searchable page picker for page links, and polite live announcements.

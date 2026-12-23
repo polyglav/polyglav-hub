@@ -125,29 +125,11 @@ function openBlockComments(blockId, button) {
   }
   closeBlockComments();
   popover.dataset.blockId = blockId;
-  const header = document.createElement("div");
-  header.className = "block-comment-popover-header";
-  const title = document.createElement("strong");
-  title.textContent = t("pages.block_comments");
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "icon-button";
-  close.dataset.closeBlockComments = "";
-  close.setAttribute("aria-label", t("pages.close_block_comments"));
-  close.title = t("pages.close");
-  close.textContent = "×";
-  header.append(title, close);
-  const fragment = template.content.cloneNode(true);
-  popover.replaceChildren(header, fragment);
+  popover.replaceChildren(template.content.cloneNode(true));
   popover.hidden = false;
   activeCommentButton = button;
   button.setAttribute("aria-expanded", "true");
   positionBlockPopover(popover, button);
-  close.addEventListener("click", () => {
-    const focusTarget = button;
-    closeBlockComments();
-    focusTarget.focus();
-  });
   popover.querySelector("textarea")?.focus();
 }
 
@@ -173,10 +155,6 @@ if (root) {
     openBlockComments(event.detail.blockId, event.detail.button);
   });
   document.addEventListener("click", (event) => {
-    if (event.target.closest("[data-close-block-comments]")) {
-      closeBlockComments();
-      return;
-    }
     const popover = root.querySelector("[data-block-comment-popover]");
     if (!popover || popover.hidden) return;
     if (!event.target.closest("[data-block-comment-popover]") && !event.target.closest("[data-block-comment]")) {
