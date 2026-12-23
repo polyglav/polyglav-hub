@@ -561,3 +561,16 @@ Revision records include `kind` (`minor` for automatic snapshots or `major` for 
 Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return `{"unavailable": true}` only. Archive import/export uses the scoped `databases.data` hook.
 
 View configuration accepts `fields` as the ordered visible field list, `field_order` as the ordered full attribute list, `filters`, `sorts`, `open_mode`, and board or calendar settings. A `fields` list containing only the `title` sentinel displays only the fixed title column; an empty `fields` list keeps the default of showing all attributes. `field_order` preserves ordering for fields currently hidden from the view.
+
+
+## Projects APIs
+
+Projects endpoints require app membership and project access. Reads require project viewer access; mutations require editor access or an app admin role.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/apps/<app_id>/projects/tasks/lookup?project_id=...&q=...` | Search accessible project tasks for a task block |
+| POST | `/api/v1/apps/<app_id>/projects/task-blocks` | Link a task block to an existing task or create a task from it |
+| PUT | `/api/v1/apps/<app_id>/projects/tasks/<task_id>/status` | Change task status and maintain its closed date |
+
+A block link has kind `reference` or `checklist`. Reference blocks may create a canonical task when no `task_id` is supplied. Repeating the same block link returns the existing link and task.

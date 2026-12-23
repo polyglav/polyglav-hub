@@ -457,6 +457,115 @@ def task_progress_map(
     return result
 
 
+def lookup_tasks(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    user_id: str,
+    query: str,
+    *,
+    limit: int = 10,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    require_project_role(connection, app_id, project_id, user_id, "viewer", app_role)
+    text = query.strip()
+    if not text:
+        return []
+    rows = connection.execute(
+        """
+        SELECT id, project_id, title, status, due_on
+        FROM project_tasks
+        WHERE app_id = ? AND project_id = ? AND deleted_at IS NULL
+          AND instr(lower(title), lower(?)) > 0
+        ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'started' THEN 1 ELSE 2 END, due_on, title
+        LIMIT ?
+        """,
+        (app_id, project_id, text, max(1, min(limit, 25))),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def link_task_block(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    block_id: str,
+    *,
+    task_id: str | None = None,
+    link_kind: str = "reference",
+    create_title: str | None = None,
+    app_role: str = "",
+) -> dict[str, Any]:
+    require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    if link_kind not in {"reference", "checklist"}:
+        raise ApiError("validation_error", "Invalid task block link kind", 422)
+    block = connection.execute(
+        "SELECT * FROM blocks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (block_id, app_id),
+    ).fetchone()
+    if block is None or block["type"] != "task":
+        raise ApiError("not_found", "Task block not found", 404)
+    existing = connection.execute(
+        "SELECT * FROM project_task_blocks WHERE app_id = ? AND block_id = ?",
+        (app_id, block_id),
+    ).fetchone()
+    if existing:
+        task = connection.execute(
+            "SELECT * FROM project_tasks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+            (existing["task_id"], app_id),
+        ).fetchone()
+        return {"link": dict(existing), "task": dict(task) if task else None}
+    if task_id is not None:
+        task = connection.execute(
+            """
+            SELECT * FROM project_tasks
+            WHERE id = ? AND app_id = ? AND project_id = ? AND deleted_at IS NULL
+            """,
+            (task_id, app_id, project_id),
+        ).fetchone()
+        if task is None:
+            raise ApiError("validation_error", "Task must belong to the project", 422)
+    elif link_kind == "checklist":
+        raise ApiError("validation_error", "Checklist blocks require a task", 422)
+    else:
+        title = (create_title or str(block["text"] or "")).strip()
+        if not title:
+            raise ApiError("validation_error", "Task block text is required", 422)
+        task_dict = create_task(
+            connection, app_id, project_id, actor_id, title, app_role=app_role
+        )
+        task = connection.execute(
+            "SELECT * FROM project_tasks WHERE id = ?", (task_dict["id"],)
+        ).fetchone()
+    now = now_iso()
+    link_id = new_id()
+    try:
+        connection.execute(
+            """
+            INSERT INTO project_task_blocks
+                (id, app_id, task_id, block_id, link_kind, created_by, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (link_id, app_id, task["id"], block_id, link_kind, actor_id, now),
+        )
+    except sqlite3.IntegrityError:
+        existing = connection.execute(
+            "SELECT * FROM project_task_blocks WHERE app_id = ? AND block_id = ?",
+            (app_id, block_id),
+        ).fetchone()
+        return {"link": dict(existing), "task": dict(task)}
+    return {
+        "link": {
+            "id": link_id,
+            "task_id": task["id"],
+            "block_id": block_id,
+            "link_kind": link_kind,
+        },
+        "task": dict(task),
+    }
+
+
 def project_progress(
     connection: sqlite3.Connection,
     app_id: str,

@@ -14,6 +14,7 @@ from polyglav_hub.domain.clock import new_id, now_iso
 from polyglav_hub.domain.users import create_user
 from polyglav_hub.errors import ApiError
 from polyglav_hub.extensions import discovery
+from polyglav_hub.extensions.runtime import load_extensions
 from polyglav_hub.extensions.sync import sync_catalog
 from polyglav_projects_app import services
 
@@ -30,6 +31,8 @@ def _setup(app, client, db, monkeypatch):
         kernel_version="0.14.0",
     )
     assert synced["errors"] == []
+    with app.app_context():
+        load_extensions(app)
     csrf = client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
     owner = client.post(
         "/api/v1/auth/register",
@@ -146,3 +149,52 @@ def test_task_progress_uses_leaves_blocks_and_cancellation(app, client, db, monk
         ) == pytest.approx(0.5)
         with pytest.raises(ApiError):
             services.set_task_parent(db, app_id, root["id"], child["id"], owner["id"])
+
+
+def test_task_block_lookup_creation_and_checklist_link(app, client, db, monkeypatch) -> None:
+    app_row, owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Block tasks")
+        block_id = new_id()
+        now = now_iso()
+        db.execute(
+            """
+            INSERT INTO blocks
+                (id, app_id, container_type, container_id, type, text, properties_json,
+                 position, created_by, created_at, updated_at)
+            VALUES (?, ?, 'pages.page', ?, 'task', 'Write release notes', '{}', 0, ?, ?, ?)
+            """,
+            (block_id, app_id, project["id"], owner["id"], now, now),
+        )
+    base = f"/api/v1/apps/{app_id}/projects"
+    created = client.post(
+        base + "/task-blocks",
+        json={"project_id": project["id"], "block_id": block_id},
+        headers={"X-CSRF-Token": _csrf(client)},
+    )
+    assert created.status_code == 201
+    task = created.get_json()["data"]["task"]
+    assert task["title"] == "Write release notes"
+    repeated = client.post(
+        base + "/task-blocks",
+        json={"project_id": project["id"], "block_id": block_id},
+        headers={"X-CSRF-Token": _csrf(client)},
+    )
+    assert repeated.get_json()["data"]["task"]["id"] == task["id"]
+    lookup = client.get(
+        base + f"/tasks/lookup?project_id={project['id']}&q=release"
+    )
+    assert lookup.status_code == 200
+    assert [item["id"] for item in lookup.get_json()["data"]["tasks"]] == [task["id"]]
+    finished = client.put(
+        base + f"/tasks/{task['id']}/status",
+        json={"status": "finished"},
+        headers={"X-CSRF-Token": _csrf(client)},
+    )
+    assert finished.status_code == 200
+    assert finished.get_json()["data"]["task"]["closed_on"]
+
+
+def _csrf(client) -> str:
+    return str(client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"])
