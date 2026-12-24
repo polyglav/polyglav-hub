@@ -248,7 +248,15 @@ def test_projects_landing_and_project_page_render(app, client, db, monkeypatch) 
     assert "Visible project" in landing.get_data(as_text=True)
     detail = client.get(f"/a/projects/projects/{project['id']}")
     assert detail.status_code == 200
-    assert "Visible project" in detail.get_data(as_text=True)
+    html = detail.get_data(as_text=True)
+    assert "Visible project" in html
+    assert "Add task" in html
+    with app.app_context(), transaction(db):
+        task = services.create_task(db, app_row["id"], project["id"], owner["id"], "Rendered task")
+    detail = client.get(f"/a/projects/projects/{project['id']}")
+    html = detail.get_data(as_text=True)
+    assert task["title"] in html
+    assert "0%" in html
 
 
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:

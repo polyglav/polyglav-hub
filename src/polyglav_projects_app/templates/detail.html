@@ -4,7 +4,7 @@
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ project['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
-  <section class="kb-main stack projects-project" data-project-id="{{ project['id'] }}">
+  <section class="kb-main stack projects-project" data-project-id="{{ project['id'] }}" data-app-slug="{{ app['slug'] }}">
     <header class="projects-project-header">
       <div>
         <h1>{{ project['title'] }}</h1>
@@ -12,5 +12,72 @@
       </div>
       <span class="badge">{{ project['status'] }}</span>
     </header>
+    <div class="projects-progress-block">
+      <div class="spread"><span class="muted">{{ t('projects.progress') }}</span><strong>{{ ((progress or 0) * 100)|round|int }}%</strong></div>
+      <div class="project-progress" role="progressbar" aria-label="{{ t('projects.progress') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ ((progress or 0) * 100)|round|int }}"><span style="width: {{ ((progress or 0) * 100)|round|int }}%"></span></div>
+    </div>
+    <div class="projects-columns">
+      <section class="stack" aria-label="{{ t('projects.tasks') }}">
+        <h2>{{ t('projects.tasks') }}</h2>
+        {% if tasks %}
+          <div class="project-task-list">
+            {% for task in tasks %}
+              {% set task_pct = task_progress.get(task['id']) %}
+              <article class="project-task" data-task-id="{{ task['id'] }}">
+                {% if can_write %}
+                  <form method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/tasks/{{ task['id'] }}/status">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <input type="hidden" name="status" value="{{ 'open' if task['status'] == 'finished' else 'finished' }}">
+                    <button class="icon-button small" type="submit" aria-label="{{ t('projects.toggle_task') }}" title="{{ t('projects.toggle_task') }}">{{ icon('check', 14) }}</button>
+                  </form>
+                {% endif %}
+                <div>
+                  <div class="project-task-title">{{ task['title'] }}</div>
+                  <div class="project-task-meta">{{ task['priority'] }}{% if task['due_on'] %} · {{ task['due_on'] }}{% endif %}{% if task_pct is not none %} · {{ (task_pct * 100)|round|int }}%{% endif %}</div>
+                </div>
+                <span class="badge">{{ task['status'] }}</span>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">{{ t('projects.no_tasks') }}</p>
+        {% endif %}
+        {% if can_write %}
+          <form class="card stack" method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/tasks">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label for="task-title">{{ t('projects.task_title') }}</label>
+            <input class="input" id="task-title" name="title" required maxlength="200">
+            <div class="row">
+              <div class="field"><label for="task-due">{{ t('projects.due') }}</label><input class="input" id="task-due" name="due_on" type="date"></div>
+              <div class="field"><label for="task-priority">{{ t('projects.priority') }}</label><select class="input" id="task-priority" name="priority"><option value="normal">normal</option><option value="high">high</option><option value="critical">critical</option></select></div>
+              <div class="field"><label for="task-milestone">{{ t('projects.milestone') }}</label><select class="input" id="task-milestone" name="milestone_id"><option value="">{{ t('projects.none') }}</option>{% for milestone in milestones %}<option value="{{ milestone['id'] }}">{{ milestone['title'] }}</option>{% endfor %}</select></div>
+            </div>
+            <button class="button button-primary button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.add_task') }}</span></button>
+          </form>
+        {% endif %}
+      </section>
+      <aside class="stack" aria-label="{{ t('projects.milestones') }}">
+        <h2>{{ t('projects.milestones') }}</h2>
+        {% if milestones %}
+          <ul class="project-task-list">
+            {% for milestone in milestones %}
+              <li class="card"><strong>{{ milestone['title'] }}</strong><div class="project-task-meta">{{ milestone['due_on'] or t('projects.no_date') }} · {{ milestone['status'] }}</div></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">{{ t('projects.no_milestones') }}</p>
+        {% endif %}
+        {% if can_write %}
+          <form class="card stack" method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/milestones">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label for="milestone-title">{{ t('projects.milestone_title') }}</label>
+            <input class="input" id="milestone-title" name="title" required maxlength="200">
+            <label for="milestone-due">{{ t('projects.due') }}</label>
+            <input class="input" id="milestone-due" name="due_on" type="date">
+            <button class="button button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.add_milestone') }}</span></button>
+          </form>
+        {% endif %}
+      </aside>
+    </div>
   </section>
 {% endblock %}

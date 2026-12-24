@@ -52,20 +52,93 @@ def detail(slug: str, project_id: str):
     except ApiError:
         abort(404)
     project = services._project(connection, app_data["id"], project_id)
+    tasks = services.list_tasks(
+        connection, app_data["id"], project_id, user["id"], str(membership["role"])
+    )
     return render_template(
         "projects_app/detail.html",
         app=app_data,
         membership=membership,
         project=dict(project),
         role=role,
-        tasks=services.list_tasks(
-            connection, app_data["id"], project_id, user["id"], str(membership["role"])
-        ),
+        tasks=tasks,
+        task_progress=services.task_progress_map(connection, app_data["id"], project_id),
+        progress=services.project_progress(connection, app_data["id"], project_id),
         milestones=services.list_milestones(
             connection, app_data["id"], project_id, user["id"], str(membership["role"])
         ),
-        can_write=can(str(membership["role"]), "content.write"),
+        can_write=can(str(membership["role"]), "content.write") and role in {"owner", "manager", "editor"},
     )
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/tasks")
+@web_login_required
+def create_task(slug: str, project_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            services.create_task(
+                connection,
+                app_data["id"],
+                project_id,
+                user["id"],
+                str(request.form.get("title") or ""),
+                milestone_id=str(request.form.get("milestone_id") or "") or None,
+                due_on=str(request.form.get("due_on") or "").strip() or None,
+                priority=str(request.form.get("priority") or "normal"),
+                app_role=str(membership["role"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+    return redirect(f"/a/{slug}/projects/{project_id}")
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/tasks/<task_id>/status")
+@web_login_required
+def task_status(slug: str, project_id: str, task_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            services.set_task_status(
+                connection,
+                app_data["id"],
+                task_id,
+                str(request.form.get("status") or "open"),
+                user["id"],
+                app_role=str(membership["role"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+    return redirect(f"/a/{slug}/projects/{project_id}")
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/milestones")
+@web_login_required
+def create_milestone(slug: str, project_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            services.create_milestone(
+                connection,
+                app_data["id"],
+                project_id,
+                user["id"],
+                str(request.form.get("title") or ""),
+                due_on=str(request.form.get("due_on") or "").strip() or None,
+                app_role=str(membership["role"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+    return redirect(f"/a/{slug}/projects/{project_id}")
 
 
 def landing(context):

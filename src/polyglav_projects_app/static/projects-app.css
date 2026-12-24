@@ -5,7 +5,8 @@
 .projects-create-form { max-width: 560px; }
 .projects-project-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .projects-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); gap: var(--space-4); align-items: start; }
-.project-task-list { display: grid; gap: var(--space-2); }
+.projects-progress-block { display: grid; gap: var(--space-2); }
+.project-task-list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .project-task { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); }
 .project-task-title { font-weight: 600; }
 .project-task-meta { color: var(--muted); font-size: var(--text-xs); }

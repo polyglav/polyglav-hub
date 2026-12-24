@@ -736,5 +736,20 @@
   "projects.description": "Description",
   "projects.create": "Create project",
   "projects.navigation": "Projects",
-  "projects.empty_sidebar": "No accessible projects"
+  "projects.empty_sidebar": "No accessible projects",
+  "projects.progress": "Progress",
+  "projects.tasks": "Tasks",
+  "projects.milestones": "Milestones",
+  "projects.no_tasks": "No tasks yet",
+  "projects.no_milestones": "No milestones yet",
+  "projects.task_title": "Task title",
+  "projects.milestone_title": "Milestone title",
+  "projects.milestone": "Milestone",
+  "projects.none": "None",
+  "projects.no_date": "No date",
+  "projects.due": "Due date",
+  "projects.priority": "Priority",
+  "projects.add_task": "Add task",
+  "projects.add_milestone": "Add milestone",
+  "projects.toggle_task": "Toggle task status"
 }
