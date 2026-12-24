@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "blocks/editor.html" import block_editor %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ tracked['title'] }} - {{ app['name'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span>{% if project %}<a href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}">{{ project['title'] }}</a><span class="breadcrumb-sep">/</span>{% endif %}<span>{{ tracked['title'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <article class="kb-page{% if project %} projects-project{% endif %}"{% if project %} data-project-id="{{ project['id'] }}" data-app-id="{{ app['id'] }}" data-csrf="{{ csrf_token() }}" data-task-lookup="{{ '1' if task_lookup else '0' }}" data-blocks-editor-url="/a/{{ app['slug'] }}/packages/blocks/static/blocks-editor.js"{% endif %}>
+      <header class="kb-page-header">
+        <div class="kb-page-heading">
+          <span class="app-card-icon">{{ icon('note', 20) }}</span>
+          <h1>{{ tracked['title'] }}</h1>
+        </div>
+        <span class="badge">{{ kind }}</span>
+      </header>
+      {{ block_editor(app['id'], 'pages.page', tracked['page_id'], blocks, can_write, csrf_token(), tracked['page_id'], block_types) }}
+    </article>
+  </div>
+{% endblock %}

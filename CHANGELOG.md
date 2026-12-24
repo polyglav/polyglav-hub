@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project documents and notes
 - Added protocol pages and task links
 - Fixed task block suggestion focus
 - Added task block suggestion controls

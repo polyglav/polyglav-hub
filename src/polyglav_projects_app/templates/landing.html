@@ -20,6 +20,24 @@
       <p class="muted">{{ t('projects.empty_body') }}</p>
     </div>
   {% endif %}
+  <section class="stack" aria-label="{{ t('projects.notes') }}">
+    <h2>{{ t('projects.notes') }}</h2>
+    {% if notes %}
+      <ul class="project-task-list">
+        {% for note in notes %}<li class="card"><a href="/a/{{ app['slug'] }}/notes/{{ note['page_id'] }}">{{ note['title'] }}</a></li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ t('projects.no_notes') }}</p>
+    {% endif %}
+    {% if can_write %}
+      <form class="row" method="post" action="/a/{{ app['slug'] }}/notes">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="sr-only" for="note-title">{{ t('projects.note_title') }}</label>
+        <input class="input" id="note-title" name="title" required maxlength="200" placeholder="{{ t('projects.note_title') }}">
+        <button class="button button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.add_note') }}</span></button>
+      </form>
+    {% endif %}
+  </section>
   {% if can_write %}
     <form class="card stack projects-create-form" method="post" action="/a/{{ app['slug'] }}/projects">
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

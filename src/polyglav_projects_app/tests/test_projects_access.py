@@ -331,6 +331,27 @@ def test_protocol_page_links_tasks_and_previous_protocol(app, client, db, monkey
     assert "data-block-editor" in html
 
 
+def test_project_documents_and_notes_reuse_pages_and_blocks(app, client, db, monkeypatch) -> None:
+    app_row, owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Content")
+        document = services.create_project_page(
+            db, app_id, owner["id"], "Specification", project_id=project["id"], kind="document"
+        )
+        note = services.create_project_page(db, app_id, owner["id"], "Loose note", kind="note")
+    document_page = client.get(
+        f"/a/projects/projects/{project['id']}/documents/{document['page_id']}"
+    )
+    assert document_page.status_code == 200
+    assert "data-block-editor" in document_page.get_data(as_text=True)
+    note_page = client.get(f"/a/projects/notes/{note['page_id']}")
+    assert note_page.status_code == 200
+    assert "Loose note" in note_page.get_data(as_text=True)
+    landing = client.get("/a/projects")
+    assert "Loose note" in landing.get_data(as_text=True)
+
+
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
     app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
     app_id = app_row["id"]

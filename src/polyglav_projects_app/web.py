@@ -74,7 +74,109 @@ def detail(slug: str, project_id: str):
         protocols=services.list_protocols(
             connection, app_data["id"], project_id, user["id"], str(membership["role"])
         ),
+        documents=services.list_project_pages(connection, app_data["id"], "document", project_id),
         can_write=can(str(membership["role"]), "content.write") and role in {"owner", "manager", "editor"},
+    )
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/documents")
+@web_login_required
+def create_document(slug: str, project_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            created = services.create_project_page(
+                connection,
+                app_data["id"],
+                user["id"],
+                str(request.form.get("title") or ""),
+                project_id=project_id,
+                kind="document",
+                app_role=str(membership["role"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}/projects/{project_id}")
+    return redirect(f"/a/{slug}/projects/{project_id}/documents/{created['page_id']}")
+
+
+@projects_web.get("/a/<slug>/projects/<project_id>/documents/<page_id>")
+@web_login_required
+def document(slug: str, project_id: str, page_id: str):
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    user = current_user()
+    assert user is not None
+    try:
+        services.require_project_role(
+            connection, app_data["id"], project_id, user["id"], "viewer", str(membership["role"])
+        )
+        tracked = services.require_project_page(
+            connection, app_data["id"], page_id, "document", project_id=project_id
+        )
+    except ApiError:
+        abort(404)
+    project = services._project(connection, app_data["id"], project_id)
+    return _render_project_page(
+        connection, app_data, membership, tracked, project=dict(project), kind="document"
+    )
+
+
+@projects_web.post("/a/<slug>/notes")
+@web_login_required
+def create_note(slug: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, _membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            created = services.create_project_page(
+                connection,
+                app_data["id"],
+                user["id"],
+                str(request.form.get("title") or ""),
+                kind="note",
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}")
+    return redirect(f"/a/{slug}/notes/{created['page_id']}")
+
+
+@projects_web.get("/a/<slug>/notes/<page_id>")
+@web_login_required
+def note(slug: str, page_id: str):
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    try:
+        tracked = services.require_project_page(connection, app_data["id"], page_id, "note")
+    except ApiError:
+        abort(404)
+    return _render_project_page(connection, app_data, membership, tracked, project=None, kind="note")
+
+
+def _render_project_page(connection, app_data, membership, tracked, *, project, kind):
+    user = current_user()
+    assert user is not None
+    page_id = str(tracked["page_id"])
+    app_settings, _declared = get_app_settings(connection, app_data["id"])
+    return render_template(
+        "projects_app/page.html",
+        app=app_data,
+        membership=membership,
+        project=project,
+        tracked=tracked,
+        kind=kind,
+        blocks=blocks.list_blocks(
+            connection, app_data["id"], "pages.page", page_id, actor_id=user["id"]
+        ),
+        block_types=blocks.block_types(),
+        task_lookup=bool(app_settings.get("task_block_lookup", True)),
+        can_write=can(str(membership["role"]), "content.write"),
     )
 
 
@@ -219,6 +321,7 @@ def landing(context):
     connection = get_db()
     user = current_user()
     projects = []
+    notes = []
     if app_data.get("id") and user:
         projects = services.list_projects(
             connection,
@@ -226,11 +329,13 @@ def landing(context):
             str(user["id"]),
             str(membership.get("role") or ""),
         )
+        notes = services.list_project_pages(connection, str(app_data["id"]), "note")
     return Markup(
         render(
             "projects_app/landing.html",
             app=app_data,
             projects=projects,
+            notes=notes,
             can_write=can(str(membership.get("role") or ""), "content.write"),
         )
     )

@@ -104,5 +104,23 @@
         </form>
       {% endif %}
     </section>
+    <section class="stack" aria-label="{{ t('projects.documents') }}">
+      <h2>{{ t('projects.documents') }}</h2>
+      {% if documents %}
+        <ul class="project-task-list">
+          {% for document in documents %}<li class="card"><a href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/documents/{{ document['page_id'] }}">{{ document['title'] }}</a></li>{% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('projects.no_documents') }}</p>
+      {% endif %}
+      {% if can_write %}
+        <form class="row" method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/documents">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="sr-only" for="document-title">{{ t('projects.document_title') }}</label>
+          <input class="input" id="document-title" name="title" required maxlength="200" placeholder="{{ t('projects.document_title') }}">
+          <button class="button button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.add_document') }}</span></button>
+        </form>
+      {% endif %}
+    </section>
   </section>
 {% endblock %}

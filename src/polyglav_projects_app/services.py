@@ -863,6 +863,106 @@ def list_protocols(
     return [dict(row) for row in rows]
 
 
+def create_project_page(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    title: str,
+    *,
+    project_id: str | None = None,
+    kind: str = "document",
+    app_role: str = "",
+) -> dict[str, Any]:
+    from polyglav_pages import services as pages
+
+    title = title.strip()
+    if not title:
+        raise ApiError("validation_error", "Title is required", 422, {"field": "title"})
+    if kind not in {"document", "note"}:
+        raise ApiError("validation_error", "Invalid page kind", 422)
+    if project_id:
+        require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    elif kind == "document":
+        raise ApiError("validation_error", "Documents require a project", 422)
+    page = pages.create_page(connection, app_id, actor_id, title, kind=kind)
+    link_id = new_id()
+    connection.execute(
+        """
+        INSERT INTO project_pages
+            (id, app_id, project_id, page_id, kind, created_by, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (link_id, app_id, project_id, page["id"], kind, actor_id, now_iso()),
+    )
+    return {"id": link_id, "page_id": page["id"], "title": page["title"], "kind": kind}
+
+
+def list_project_pages(
+    connection: sqlite3.Connection,
+    app_id: str,
+    kind: str,
+    project_id: str | None = None,
+) -> list[dict[str, Any]]:
+    if project_id:
+        rows = connection.execute(
+            """
+            SELECT pp.page_id, pp.kind, p.title, p.updated_at
+            FROM project_pages pp
+            JOIN pages p ON p.id = pp.page_id AND p.app_id = pp.app_id
+            WHERE pp.app_id = ? AND pp.project_id = ? AND pp.kind = ?
+              AND pp.deleted_at IS NULL AND p.deleted_at IS NULL
+            ORDER BY p.updated_at DESC
+            """,
+            (app_id, project_id, kind),
+        ).fetchall()
+    else:
+        rows = connection.execute(
+            """
+            SELECT pp.page_id, pp.kind, p.title, p.updated_at
+            FROM project_pages pp
+            JOIN pages p ON p.id = pp.page_id AND p.app_id = pp.app_id
+            WHERE pp.app_id = ? AND pp.project_id IS NULL AND pp.kind = ?
+              AND pp.deleted_at IS NULL AND p.deleted_at IS NULL
+            ORDER BY p.updated_at DESC
+            """,
+            (app_id, kind),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def require_project_page(
+    connection: sqlite3.Connection,
+    app_id: str,
+    page_id: str,
+    kind: str,
+    *,
+    project_id: str | None = None,
+) -> dict[str, Any]:
+    if project_id:
+        row = connection.execute(
+            """
+            SELECT pp.*, p.title FROM project_pages pp
+            JOIN pages p ON p.id = pp.page_id AND p.app_id = pp.app_id
+            WHERE pp.app_id = ? AND pp.page_id = ? AND pp.kind = ?
+              AND pp.project_id = ? AND pp.deleted_at IS NULL AND p.deleted_at IS NULL
+            """,
+            (app_id, page_id, kind, project_id),
+        ).fetchone()
+    else:
+        row = connection.execute(
+            """
+            SELECT pp.*, p.title FROM project_pages pp
+            JOIN pages p ON p.id = pp.page_id AND p.app_id = pp.app_id
+            WHERE pp.app_id = ? AND pp.page_id = ? AND pp.kind = ?
+              AND pp.project_id IS NULL AND pp.deleted_at IS NULL AND p.deleted_at IS NULL
+            """,
+            (app_id, page_id, kind),
+        ).fetchone()
+    if row is None:
+        raise ApiError("not_found", "Page not found", 404)
+    return dict(row)
+
+
 def create_company(
     connection: sqlite3.Connection,
     app_id: str,
