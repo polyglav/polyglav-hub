@@ -108,6 +108,9 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !popover.hidden) closeSuggestion(true);
 });
 
+const accessSection = document.querySelector("#project-access");
+if (accessSection && window.location.hash === "#project-access") accessSection.focus();
+
 const projectRoot = document.querySelector(".projects-project");
 if (projectRoot?.dataset.blocksEditorUrl) {
   import(projectRoot.dataset.blocksEditorUrl)

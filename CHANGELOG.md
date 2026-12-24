@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Fixed project sharing dialog focus
 - Added project access management screens
 - Added project documents and notes
 - Added protocol pages and task links
