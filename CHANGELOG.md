@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added Projects app shell and project list
 - Added project task and milestone APIs
 - Added person and company directory
 - Added task block lookup creation and checklist links

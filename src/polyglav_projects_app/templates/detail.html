@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ project['title'] }} - {{ app['name'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ project['title'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <section class="kb-main stack projects-project" data-project-id="{{ project['id'] }}">
+    <header class="projects-project-header">
+      <div>
+        <h1>{{ project['title'] }}</h1>
+        <p class="muted">{{ project['description'] }}</p>
+      </div>
+      <span class="badge">{{ project['status'] }}</span>
+    </header>
+  </section>
+{% endblock %}

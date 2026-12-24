@@ -1,0 +1,13 @@
+{% from "components/icons.html" import icon %}
+<nav class="kb-sidebar projects-sidebar" aria-label="{{ t('projects.navigation') }}">
+  <a class="projects-sidebar-link{% if request_path == '/a/' ~ app['slug'] %} is-active{% endif %}" href="/a/{{ app['slug'] }}">{{ icon('briefcase', 14) }}<span>{{ t('projects.title') }}</span></a>
+  {% if projects %}
+    <ul class="projects-sidebar-list">
+      {% for project in projects %}
+        <li><a class="projects-sidebar-link{% if request_path == '/a/' ~ app['slug'] ~ '/projects/' ~ project['id'] %} is-active{% endif %}" href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}"><span>{{ project['title'] }}</span></a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted sidebar-empty">{{ t('projects.empty_sidebar') }}</p>
+  {% endif %}
+</nav>

@@ -725,5 +725,16 @@
   "chat.scope_none": "No context",
   "chat.ask_knowledge": "Ask Polyglav",
   "chat.none_context_copy": "Answers from the model's general knowledge only.",
-  "chat.no_context": "No context"
+  "chat.no_context": "No context",
+  "projects.title": "Projects",
+  "projects.projects_count": "projects",
+  "projects.no_description": "No description",
+  "projects.empty": "No projects yet",
+  "projects.empty_body": "Create a private project and invite the people who should see it.",
+  "projects.new": "New project",
+  "projects.title_label": "Project title",
+  "projects.description": "Description",
+  "projects.create": "Create project",
+  "projects.navigation": "Projects",
+  "projects.empty_sidebar": "No accessible projects"
 }

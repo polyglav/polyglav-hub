@@ -1,0 +1,34 @@
+{% from "components/icons.html" import icon %}
+<section class="landing-section stack projects-landing" aria-label="{{ t('projects.title') }}">
+  <div class="landing-toolbar">
+    <span class="muted">{{ projects|length }} {{ t('projects.projects_count') }}</span>
+  </div>
+  {% if projects %}
+    <div class="card-grid">
+      {% for project in projects %}
+        <a class="app-card" href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}">
+          <div class="app-card-header"><span class="app-card-icon">{{ icon('briefcase', 20) }}</span><h2>{{ project['title'] }}</h2></div>
+          <div class="app-card-body"><p>{{ project['description'] or t('projects.no_description') }}</p></div>
+          <div class="app-card-footer"><span class="badge">{{ project['status'] }}</span></div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="app-card-icon">{{ icon('briefcase', 20) }}</span>
+      <h2>{{ t('projects.empty') }}</h2>
+      <p class="muted">{{ t('projects.empty_body') }}</p>
+    </div>
+  {% endif %}
+  {% if can_write %}
+    <form class="card stack projects-create-form" method="post" action="/a/{{ app['slug'] }}/projects">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h2>{{ t('projects.new') }}</h2>
+      <label for="project-title">{{ t('projects.title_label') }}</label>
+      <input class="input" id="project-title" name="title" required maxlength="200">
+      <label for="project-description">{{ t('projects.description') }}</label>
+      <textarea class="input" id="project-description" name="description" rows="2" maxlength="2000"></textarea>
+      <button class="button button-primary" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.create') }}</span></button>
+    </form>
+  {% endif %}
+</section>

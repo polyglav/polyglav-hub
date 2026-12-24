@@ -239,6 +239,18 @@ def test_project_and_task_api_requires_project_access(app, client, db, monkeypat
     assert member_client.get(base + f"/projects/{project['id']}").status_code == 404
 
 
+def test_projects_landing_and_project_page_render(app, client, db, monkeypatch) -> None:
+    app_row, owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_row["id"], owner["id"], "Visible project")
+    landing = client.get("/a/projects")
+    assert landing.status_code == 200
+    assert "Visible project" in landing.get_data(as_text=True)
+    detail = client.get(f"/a/projects/projects/{project['id']}")
+    assert detail.status_code == 200
+    assert "Visible project" in detail.get_data(as_text=True)
+
+
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
     app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
     app_id = app_row["id"]

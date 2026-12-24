@@ -1,8 +1,16 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from polyglav_projects_app.api import projects_api
+from polyglav_projects_app.web import head, landing, projects_web, sidebar
 
 
 def register(context) -> None:
     """Register Projects contributions with the hub runtime."""
     context.add_blueprint(projects_api)
+    context.add_blueprint(projects_web)
+    context.add_template_namespace("projects_app", Path(__file__).parent / "templates")
+    context.add_slot("app_landing", landing, key="projects-app.landing")
+    context.add_slot("app_sidebar", sidebar, key="projects-app.sidebar")
+    context.add_slot("app_head", head, key="projects-app.head")
