@@ -755,5 +755,14 @@
   "projects.task_suggestion": "Link this block to a task",
   "projects.create_task": "Create task",
   "projects.ignore": "Ignore",
-  "projects.request_failed": "Request failed"
+  "projects.request_failed": "Request failed",
+  "projects.protocols": "Protocols",
+  "projects.no_protocols": "No protocols yet",
+  "projects.protocol_title": "Protocol title",
+  "projects.starts": "Starts",
+  "projects.ends": "Ends",
+  "projects.timezone": "Timezone",
+  "projects.add_protocol": "Add protocol",
+  "projects.previous_protocol": "Previous protocol",
+  "projects.next_protocol": "Next protocol"
 }

@@ -155,6 +155,38 @@ def create_milestone(app_id: str, project_id: str) -> tuple[Response, int]:
     return success({"milestone": milestone}, 201)
 
 
+@projects_api.get("/api/v1/apps/<app_id>/projects/projects/<project_id>/protocols")
+@app_required("content.read")
+def list_protocols(app_id: str, project_id: str) -> tuple[Response, int]:
+    return success(
+        {
+            "protocols": services.list_protocols(
+                get_db(), app_id, project_id, _user_id(), _app_role()
+            )
+        }
+    )
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/projects/<project_id>/protocols")
+@app_required("content.write")
+def create_protocol(app_id: str, project_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        protocol = services.create_protocol(
+            connection,
+            app_id,
+            project_id,
+            _user_id(),
+            str(payload.get("title") or ""),
+            str(payload.get("starts_at") or ""),
+            str(payload.get("ends_at") or ""),
+            str(payload.get("timezone") or "UTC"),
+            app_role=_app_role(),
+        )
+    return success({"protocol": protocol}, 201)
+
+
 @projects_api.get("/api/v1/apps/<app_id>/projects/directory")
 @app_required("content.read")
 def directory(app_id: str) -> tuple[Response, int]:
@@ -253,6 +285,7 @@ def link_task_block(app_id: str) -> tuple[Response, int]:
             task_id=str(payload["task_id"]) if payload.get("task_id") else None,
             link_kind=str(payload.get("link_kind") or "reference"),
             create_title=str(payload["title"]) if payload.get("title") else None,
+            protocol_id=str(payload["protocol_id"]) if payload.get("protocol_id") else None,
             app_role=_app_role(),
         )
     return success(result, 201)

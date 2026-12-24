@@ -79,5 +79,30 @@
         {% endif %}
       </aside>
     </div>
+    <section class="stack" aria-label="{{ t('projects.protocols') }}">
+      <h2>{{ t('projects.protocols') }}</h2>
+      {% if protocols %}
+        <ul class="project-task-list">
+          {% for protocol in protocols %}
+            <li class="card spread"><a href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/protocols/{{ protocol['id'] }}"><strong>{{ protocol['title'] }}</strong></a><span class="project-task-meta">{{ protocol['starts_at'] }} · {{ protocol['timezone'] }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{{ t('projects.no_protocols') }}</p>
+      {% endif %}
+      {% if can_write %}
+        <form class="card stack" method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/protocols">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label for="protocol-title">{{ t('projects.protocol_title') }}</label>
+          <input class="input" id="protocol-title" name="title" required maxlength="200">
+          <div class="row">
+            <div class="field"><label for="protocol-start">{{ t('projects.starts') }}</label><input class="input" id="protocol-start" name="starts_at" type="datetime-local" required></div>
+            <div class="field"><label for="protocol-end">{{ t('projects.ends') }}</label><input class="input" id="protocol-end" name="ends_at" type="datetime-local" required></div>
+            <div class="field"><label for="protocol-zone">{{ t('projects.timezone') }}</label><input class="input" id="protocol-zone" name="timezone" value="UTC" required></div>
+          </div>
+          <button class="button button-primary button-sm" type="submit">{{ icon('plus', 14) }}<span>{{ t('projects.add_protocol') }}</span></button>
+        </form>
+      {% endif %}
+    </section>
   </section>
 {% endblock %}

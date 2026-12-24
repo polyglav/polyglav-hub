@@ -266,6 +266,71 @@ def test_projects_landing_and_project_page_render(app, client, db, monkeypatch) 
     assert "projects/tasks/lookup" in script
 
 
+def test_protocol_page_links_tasks_and_previous_protocol(app, client, db, monkeypatch) -> None:
+    app_row, owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Protocols")
+        first = services.create_protocol(
+            db,
+            app_id,
+            project["id"],
+            owner["id"],
+            "Kickoff",
+            "2026-12-24T10:00",
+            "2026-12-24T11:00",
+            "Europe/Berlin",
+        )
+        second = services.create_protocol(
+            db,
+            app_id,
+            project["id"],
+            owner["id"],
+            "Review",
+            "2026-12-25T10:00",
+            "2026-12-25T11:00",
+            "Europe/Berlin",
+        )
+        assert services.require_protocol(
+            db, app_id, first["id"], project["id"], owner["id"]
+        )["next_protocol_id"] == second["id"]
+        assert services.require_protocol(
+            db, app_id, second["id"], project["id"], owner["id"]
+        )["previous_protocol_id"] == first["id"]
+        block_id = new_id()
+        now = now_iso()
+        db.execute(
+            """
+            INSERT INTO blocks
+                (id, app_id, container_type, container_id, type, text, properties_json,
+                 position, created_by, created_at, updated_at)
+            VALUES (?, ?, 'pages.page', ?, 'task', 'Follow up', '{}', 0, ?, ?, ?)
+            """,
+            (block_id, app_id, second["page_id"], owner["id"], now, now),
+        )
+    base = f"/api/v1/apps/{app_id}/projects"
+    linked = client.post(
+        base + "/task-blocks",
+        json={"project_id": project["id"], "block_id": block_id, "protocol_id": second["id"]},
+        headers={"X-CSRF-Token": _csrf(client)},
+    )
+    assert linked.status_code == 201
+    with app.app_context():
+        relation = db.execute(
+            "SELECT task_id FROM project_task_protocols WHERE protocol_id = ?",
+            (second["id"],),
+        ).fetchone()
+        assert relation["task_id"] == linked.get_json()["data"]["task"]["id"]
+    page = client.get(
+        f"/a/projects/projects/{project['id']}/protocols/{second['id']}"
+    )
+    assert page.status_code == 200
+    html = page.get_data(as_text=True)
+    assert "Review" in html
+    assert "Previous protocol" in html
+    assert "data-block-editor" in html
+
+
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
     app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
     app_id = app_row["id"]

@@ -9,6 +9,7 @@ from polyglav_hub.errors import ApiError
 from polyglav_hub.i18n import t
 from polyglav_hub.web import web_login_required
 from polyglav_hub.web.apps import load_web_app
+from polyglav_blocks import services as blocks
 
 from . import services
 
@@ -70,8 +71,73 @@ def detail(slug: str, project_id: str):
         milestones=services.list_milestones(
             connection, app_data["id"], project_id, user["id"], str(membership["role"])
         ),
+        protocols=services.list_protocols(
+            connection, app_data["id"], project_id, user["id"], str(membership["role"])
+        ),
         can_write=can(str(membership["role"]), "content.write") and role in {"owner", "manager", "editor"},
     )
+
+
+@projects_web.get("/a/<slug>/projects/<project_id>/protocols/<protocol_id>")
+@web_login_required
+def protocol(slug: str, project_id: str, protocol_id: str):
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    user = current_user()
+    assert user is not None
+    try:
+        protocol_data = services.require_protocol(
+            connection,
+            app_data["id"],
+            protocol_id,
+            project_id,
+            user["id"],
+            str(membership["role"]),
+        )
+    except ApiError:
+        abort(404)
+    project = services._project(connection, app_data["id"], project_id)
+    app_settings, _declared = get_app_settings(connection, app_data["id"])
+    page_id = str(protocol_data["page_id"])
+    return render_template(
+        "projects_app/protocol.html",
+        app=app_data,
+        membership=membership,
+        project=dict(project),
+        protocol=protocol_data,
+        blocks=blocks.list_blocks(
+            connection, app_data["id"], "pages.page", page_id, actor_id=user["id"]
+        ),
+        block_types=blocks.block_types(),
+        task_lookup=bool(app_settings.get("task_block_lookup", True)),
+        can_write=can(str(membership["role"]), "content.write"),
+    )
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/protocols")
+@web_login_required
+def create_protocol(slug: str, project_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            created = services.create_protocol(
+                connection,
+                app_data["id"],
+                project_id,
+                user["id"],
+                str(request.form.get("title") or ""),
+                str(request.form.get("starts_at") or ""),
+                str(request.form.get("ends_at") or ""),
+                str(request.form.get("timezone") or "UTC"),
+                app_role=str(membership["role"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+        return redirect(f"/a/{slug}/projects/{project_id}")
+    return redirect(f"/a/{slug}/projects/{project_id}/protocols/{created['id']}")
 
 
 @projects_web.post("/a/<slug>/projects/<project_id>/tasks")

@@ -51,10 +51,12 @@ function addButton(label, handler) {
 }
 
 async function createOrLink(projectId, blockId, taskId) {
+  const protocolId = document.querySelector(".projects-project")?.dataset.protocolId || "";
   const result = await request("POST", "/projects/task-blocks", {
     project_id: projectId,
     block_id: blockId,
     ...(taskId ? { task_id: taskId } : {}),
+    ...(protocolId ? { protocol_id: protocolId } : {}),
   });
   if (activeElement) activeElement.dataset.linkedTaskId = result.data.task.id;
   closeSuggestion();
@@ -87,7 +89,7 @@ async function openSuggestion(element, block) {
   addButton(t("projects.create_task"), () => {
     createOrLink(projectId, block.id, null).catch(() => closeSuggestion());
   });
-  addButton(t("projects.ignore"), closeSuggestion);
+  addButton(t("projects.ignore"), () => closeSuggestion(true));
   popover.hidden = false;
   positionSuggestion(element);
 }
@@ -103,5 +105,12 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !popover.hidden) closeSuggestion();
+  if (event.key === "Escape" && !popover.hidden) closeSuggestion(true);
 });
+
+const projectRoot = document.querySelector(".projects-project");
+if (projectRoot?.dataset.blocksEditorUrl) {
+  import(projectRoot.dataset.blocksEditorUrl)
+    .then((module) => module.initBlockEditors())
+    .catch(() => {});
+}

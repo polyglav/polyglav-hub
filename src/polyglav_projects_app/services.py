@@ -641,9 +641,12 @@ def link_task_block(
     task_id: str | None = None,
     link_kind: str = "reference",
     create_title: str | None = None,
+    protocol_id: str | None = None,
     app_role: str = "",
 ) -> dict[str, Any]:
     require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    if protocol_id:
+        require_protocol(connection, app_id, protocol_id, project_id, actor_id, app_role)
     if link_kind not in {"reference", "checklist"}:
         raise ApiError("validation_error", "Invalid task block link kind", 422)
     block = connection.execute(
@@ -701,6 +704,15 @@ def link_task_block(
             (app_id, block_id),
         ).fetchone()
         return {"link": dict(existing), "task": dict(task)}
+    if protocol_id:
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO project_task_protocols
+                (id, app_id, task_id, protocol_id, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (new_id(), app_id, task["id"], protocol_id, now),
+        )
     return {
         "link": {
             "id": link_id,
@@ -710,6 +722,145 @@ def link_task_block(
         },
         "task": dict(task),
     }
+
+
+def _parse_datetime(value: str, tz_name: str) -> tuple[str, str]:
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    try:
+        zone = ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        zone = timezone.utc
+        tz_name = "UTC"
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=zone)
+    utc = parsed.astimezone(timezone.utc)
+    return utc.isoformat(), tz_name
+
+
+def create_protocol(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    title: str,
+    starts_at: str,
+    ends_at: str,
+    timezone: str = "UTC",
+    *,
+    app_role: str = "",
+) -> dict[str, Any]:
+    from polyglav_pages import services as pages
+
+    require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    title = title.strip()
+    if not title:
+        raise ApiError("validation_error", "Title is required", 422, {"field": "title"})
+    if not starts_at or not ends_at:
+        raise ApiError("validation_error", "Start and end are required", 422)
+    try:
+        start_utc, zone_name = _parse_datetime(starts_at, timezone or "UTC")
+        end_utc, _zone = _parse_datetime(ends_at, timezone or "UTC")
+    except ValueError:
+        raise ApiError("validation_error", "Invalid protocol time", 422) from None
+    if end_utc <= start_utc:
+        raise ApiError("validation_error", "Protocol end must follow start", 422)
+    page = pages.create_page(connection, app_id, actor_id, title, kind="protocol")
+    protocol_id = new_id()
+    now = now_iso()
+    previous = connection.execute(
+        """
+        SELECT p.id FROM project_protocols p
+        JOIN project_protocol_projects pp ON pp.protocol_id = p.id AND pp.app_id = p.app_id
+        WHERE p.app_id = ? AND pp.project_id = ? AND p.deleted_at IS NULL
+          AND p.starts_at <= ?
+        ORDER BY p.starts_at DESC, p.id LIMIT 1
+        """,
+        (app_id, project_id, start_utc),
+    ).fetchone()
+    previous_id = str(previous["id"]) if previous else None
+    connection.execute(
+        """
+        INSERT INTO project_protocols
+            (id, app_id, page_id, title, starts_at, ends_at, timezone, status,
+             previous_protocol_id, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'created', ?, ?, ?, ?)
+        """,
+        (
+            protocol_id,
+            app_id,
+            page["id"],
+            title,
+            start_utc,
+            end_utc,
+            zone_name,
+            previous_id,
+            actor_id,
+            now,
+            now,
+        ),
+    )
+    connection.execute(
+        """
+        INSERT INTO project_protocol_projects (id, app_id, protocol_id, project_id, created_at)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (new_id(), app_id, protocol_id, project_id, now),
+    )
+    if previous_id:
+        connection.execute(
+            """
+            UPDATE project_protocols
+            SET next_protocol_id = ?, updated_at = ?
+            WHERE id = ? AND app_id = ?
+            """,
+            (protocol_id, now, previous_id, app_id),
+        )
+    return require_protocol(connection, app_id, protocol_id, project_id, actor_id, app_role)
+
+
+def require_protocol(
+    connection: sqlite3.Connection,
+    app_id: str,
+    protocol_id: str,
+    project_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> dict[str, Any]:
+    require_project_role(connection, app_id, project_id, user_id, "viewer", app_role)
+    row = connection.execute(
+        """
+        SELECT p.* FROM project_protocols p
+        JOIN project_protocol_projects pp ON pp.protocol_id = p.id AND pp.app_id = p.app_id
+        WHERE p.id = ? AND p.app_id = ? AND pp.project_id = ? AND p.deleted_at IS NULL
+        """,
+        (protocol_id, app_id, project_id),
+    ).fetchone()
+    if row is None:
+        raise ApiError("not_found", "Protocol not found", 404)
+    return dict(row)
+
+
+def list_protocols(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    require_project_role(connection, app_id, project_id, user_id, "viewer", app_role)
+    rows = connection.execute(
+        """
+        SELECT p.* FROM project_protocols p
+        JOIN project_protocol_projects pp ON pp.protocol_id = p.id AND pp.app_id = p.app_id
+        WHERE p.app_id = ? AND pp.project_id = ? AND p.deleted_at IS NULL
+        ORDER BY p.starts_at DESC
+        """,
+        (app_id, project_id),
+    ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def create_company(

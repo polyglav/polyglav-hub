@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "blocks/editor.html" import block_editor %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ protocol['title'] }} - {{ app['name'] }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="/a/{{ app['slug'] }}/packages/blocks/static/blocks.css">{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><a href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}">{{ project['title'] }}</a><span class="breadcrumb-sep">/</span><span>{{ protocol['title'] }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <div class="kb-main">
+    <article class="kb-page projects-project" data-project-id="{{ project['id'] }}" data-protocol-id="{{ protocol['id'] }}" data-app-id="{{ app['id'] }}" data-csrf="{{ csrf_token() }}" data-task-lookup="{{ '1' if task_lookup else '0' }}" data-blocks-editor-url="/a/{{ app['slug'] }}/packages/blocks/static/blocks-editor.js">
+      <header class="kb-page-header">
+        <div class="kb-page-heading">
+          <span class="app-card-icon">{{ icon('calendar', 20) }}</span>
+          <h1>{{ protocol['title'] }}</h1>
+        </div>
+        <span class="badge">{{ protocol['status'] }}</span>
+      </header>
+      <p class="muted">{{ protocol['starts_at'] }} – {{ protocol['ends_at'] }} · {{ protocol['timezone'] }}</p>
+      <div class="row">
+        {% if protocol['previous_protocol_id'] %}<a class="button button-sm" href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/protocols/{{ protocol['previous_protocol_id'] }}">{{ icon('chevron-left', 14) }}<span>{{ t('projects.previous_protocol') }}</span></a>{% endif %}
+        {% if protocol['next_protocol_id'] %}<a class="button button-sm" href="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/protocols/{{ protocol['next_protocol_id'] }}"><span>{{ t('projects.next_protocol') }}</span>{{ icon('chevron-right', 14) }}</a>{% endif %}
+      </div>
+      {{ block_editor(app['id'], 'pages.page', protocol['page_id'], blocks, can_write, csrf_token(), protocol['page_id'], block_types) }}
+    </article>
+  </div>
+{% endblock %}
