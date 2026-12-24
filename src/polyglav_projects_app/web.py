@@ -3,6 +3,7 @@ from __future__ import annotations
 from flask import Blueprint, abort, flash, redirect, render_template, request
 from polyglav_hub.auth import current_user
 from polyglav_hub.db import get_db, transaction
+from polyglav_hub.domain.app_settings import get_app_settings
 from polyglav_hub.domain.permissions import can
 from polyglav_hub.errors import ApiError
 from polyglav_hub.i18n import t
@@ -52,6 +53,7 @@ def detail(slug: str, project_id: str):
     except ApiError:
         abort(404)
     project = services._project(connection, app_data["id"], project_id)
+    app_settings, _declared = get_app_settings(connection, app_data["id"])
     tasks = services.list_tasks(
         connection, app_data["id"], project_id, user["id"], str(membership["role"])
     )
@@ -64,6 +66,7 @@ def detail(slug: str, project_id: str):
         tasks=tasks,
         task_progress=services.task_progress_map(connection, app_data["id"], project_id),
         progress=services.project_progress(connection, app_data["id"], project_id),
+        task_lookup=bool(app_settings.get("task_block_lookup", True)),
         milestones=services.list_milestones(
             connection, app_data["id"], project_id, user["id"], str(membership["role"])
         ),

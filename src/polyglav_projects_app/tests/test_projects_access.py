@@ -257,6 +257,13 @@ def test_projects_landing_and_project_page_render(app, client, db, monkeypatch) 
     html = detail.get_data(as_text=True)
     assert task["title"] in html
     assert "0%" in html
+    assert 'data-task-lookup="1"' in html
+    script = (
+        Path(polyglav_projects_app.__file__).parent / "static" / "projects-app.js"
+    ).read_text()
+    assert "blocks:created" in script
+    assert "projects/task-blocks" in script
+    assert "projects/tasks/lookup" in script
 
 
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:

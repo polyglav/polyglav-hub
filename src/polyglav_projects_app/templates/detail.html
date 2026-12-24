@@ -4,7 +4,7 @@
 {% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ project['title'] }}</span>{% endblock %}
 {% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
 {% block content %}
-  <section class="kb-main stack projects-project" data-project-id="{{ project['id'] }}" data-app-slug="{{ app['slug'] }}">
+  <section class="kb-main stack projects-project" data-project-id="{{ project['id'] }}" data-app-id="{{ app['id'] }}" data-csrf="{{ csrf_token() }}" data-task-lookup="{{ '1' if task_lookup else '0' }}" data-app-slug="{{ app['slug'] }}">
     <header class="projects-project-header">
       <div>
         <h1>{{ project['title'] }}</h1>

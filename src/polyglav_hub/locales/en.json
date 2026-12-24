@@ -751,5 +751,9 @@
   "projects.priority": "Priority",
   "projects.add_task": "Add task",
   "projects.add_milestone": "Add milestone",
-  "projects.toggle_task": "Toggle task status"
+  "projects.toggle_task": "Toggle task status",
+  "projects.task_suggestion": "Link this block to a task",
+  "projects.create_task": "Create task",
+  "projects.ignore": "Ignore",
+  "projects.request_failed": "Request failed"
 }
