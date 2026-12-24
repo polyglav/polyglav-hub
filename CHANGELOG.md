@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Fixed task block suggestion focus
 - Added task block suggestion controls
 - Fixed task board column spacing
 - Added project milestones and task views

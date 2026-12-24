@@ -10,10 +10,10 @@ popover.setAttribute("aria-label", t("projects.task_suggestion"));
 document.body.append(popover);
 let activeElement = null;
 
-function closeSuggestion() {
+function closeSuggestion(restoreFocus = false) {
   popover.hidden = true;
   popover.replaceChildren();
-  if (activeElement) {
+  if (restoreFocus && activeElement) {
     const button = activeElement.querySelector("[data-block-menu]");
     button?.focus();
   }
