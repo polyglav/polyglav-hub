@@ -54,6 +54,25 @@ def detail(slug: str, project_id: str):
     except ApiError:
         abort(404)
     project = services._project(connection, app_data["id"], project_id)
+    app_role = str(membership["role"])
+    can_manage_access = app_role in {"owner", "admin"} or role in {"owner", "manager"}
+    grants = (
+        services.list_access_grants(connection, app_data["id"], project_id, user["id"], app_role)
+        if can_manage_access
+        else []
+    )
+    app_users = (
+        connection.execute(
+            """
+            SELECT users.id, users.display_name, users.email
+            FROM memberships JOIN users ON users.id = memberships.user_id
+            WHERE memberships.app_id = ? ORDER BY users.display_name, users.email
+            """,
+            (app_data["id"],),
+        ).fetchall()
+        if can_manage_access
+        else []
+    )
     app_settings, _declared = get_app_settings(connection, app_data["id"])
     tasks = services.list_tasks(
         connection, app_data["id"], project_id, user["id"], str(membership["role"])
@@ -75,8 +94,65 @@ def detail(slug: str, project_id: str):
             connection, app_data["id"], project_id, user["id"], str(membership["role"])
         ),
         documents=services.list_project_pages(connection, app_data["id"], "document", project_id),
+        grants=grants,
+        app_users=app_users,
+        can_manage_access=can_manage_access,
         can_write=can(str(membership["role"]), "content.write") and role in {"owner", "manager", "editor"},
     )
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/access")
+@web_login_required
+def grant_project_access(slug: str, project_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            services.grant_access(
+                connection,
+                app_data["id"],
+                project_id,
+                user["id"],
+                "user",
+                str(request.form.get("user_id") or ""),
+                str(request.form.get("role") or "viewer"),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+    return redirect(f"/a/{slug}/projects/{project_id}")
+
+
+@projects_web.post("/a/<slug>/projects/<project_id>/access/<grant_id>/revoke")
+@web_login_required
+def revoke_project_access(slug: str, project_id: str, grant_id: str):
+    user = current_user()
+    assert user is not None
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "content.write")
+    try:
+        with transaction(connection):
+            services.require_project_role(
+                connection, app_data["id"], project_id, user["id"], "manager", str(membership["role"])
+            )
+            grant = connection.execute(
+                "SELECT * FROM project_access_grants WHERE id = ? AND app_id = ? AND project_id = ? AND deleted_at IS NULL",
+                (grant_id, app_data["id"], project_id),
+            ).fetchone()
+            if grant is None:
+                raise ApiError("not_found", "Access grant not found", 404)
+            services.revoke_access(
+                connection,
+                app_data["id"],
+                project_id,
+                user["id"],
+                str(grant["subject_type"]),
+                str(grant["subject_id"]),
+            )
+    except ApiError as error:
+        flash(error.message, "error")
+    return redirect(f"/a/{slug}/projects/{project_id}")
 
 
 @projects_web.post("/a/<slug>/projects/<project_id>/documents")

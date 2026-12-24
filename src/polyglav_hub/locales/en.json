@@ -772,5 +772,10 @@
   "projects.notes": "Notes",
   "projects.no_notes": "No notes yet",
   "projects.note_title": "Note title",
-  "projects.add_note": "Add note"
+  "projects.add_note": "Add note",
+  "projects.access": "Project access",
+  "projects.member": "Member",
+  "projects.role": "Role",
+  "projects.grant": "Grant access",
+  "projects.revoke": "Revoke"
 }

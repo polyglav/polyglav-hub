@@ -249,6 +249,32 @@ def grant_access(
     _upsert_grant(connection, app_id, project_id, subject_type, subject_id, role, actor_id)
 
 
+def list_access_grants(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    require_project_role(connection, app_id, project_id, actor_id, "manager", app_role)
+    rows = connection.execute(
+        """
+        SELECT g.id, g.subject_type, g.subject_id, g.role,
+               CASE
+                 WHEN g.subject_type = 'user' THEN COALESCE(u.display_name, u.email, g.subject_id)
+                 ELSE COALESCE(t.name, g.subject_id)
+               END AS subject_name
+        FROM project_access_grants g
+        LEFT JOIN users u ON g.subject_type = 'user' AND u.id = g.subject_id
+        LEFT JOIN project_teams t ON g.subject_type = 'team' AND t.id = g.subject_id
+        WHERE g.app_id = ? AND g.project_id = ? AND g.deleted_at IS NULL
+        ORDER BY g.subject_type, subject_name
+        """,
+        (app_id, project_id),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def revoke_access(
     connection: sqlite3.Connection,
     app_id: str,

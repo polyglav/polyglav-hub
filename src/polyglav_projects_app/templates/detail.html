@@ -122,5 +122,35 @@
         </form>
       {% endif %}
     </section>
+    {% if can_manage_access %}
+      <section class="stack" aria-label="{{ t('projects.access') }}">
+        <h2>{{ t('projects.access') }}</h2>
+        <ul class="project-task-list">
+          {% for grant in grants %}
+            <li class="card spread">
+              <span><strong>{{ grant['subject_name'] }}</strong> <span class="muted">{{ grant['subject_type'] }}</span></span>
+              <span class="row"><span class="badge">{{ grant['role'] }}</span>
+                {% if not (grant['subject_type'] == 'user' and grant['subject_id'] == current_user()['id'] and grant['role'] == 'owner') %}
+                  <form method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/access/{{ grant['id'] }}/revoke">
+                    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                    <button class="button button-sm" type="submit">{{ t('projects.revoke') }}</button>
+                  </form>
+                {% endif %}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+        <form class="card row" method="post" action="/a/{{ app['slug'] }}/projects/{{ project['id'] }}/access">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <label class="sr-only" for="grant-user">{{ t('projects.member') }}</label>
+          <select class="input" id="grant-user" name="user_id" required>
+            {% for user in app_users %}<option value="{{ user['id'] }}">{{ user['display_name'] }} · {{ user['email'] }}</option>{% endfor %}
+          </select>
+          <label class="sr-only" for="grant-role">{{ t('projects.role') }}</label>
+          <select class="input" id="grant-role" name="role"><option value="viewer">viewer</option><option value="commenter">commenter</option><option value="editor">editor</option><option value="manager">manager</option></select>
+          <button class="button button-sm" type="submit">{{ t('projects.grant') }}</button>
+        </form>
+      </section>
+    {% endif %}
   </section>
 {% endblock %}

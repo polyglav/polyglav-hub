@@ -352,6 +352,34 @@ def test_project_documents_and_notes_reuse_pages_and_blocks(app, client, db, mon
     assert "Loose note" in landing.get_data(as_text=True)
 
 
+def test_project_access_screen_grants_and_revokes_members(app, client, db, monkeypatch) -> None:
+    app_row, owner, member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Shared project")
+        db.execute(
+            "INSERT INTO memberships (app_id, user_id, role, created_at, updated_at) VALUES (?, ?, 'member', 'now', 'now')",
+            (app_id, member["id"]),
+        )
+    detail = client.get(f"/a/projects/projects/{project['id']}")
+    assert "Project access" in detail.get_data(as_text=True)
+    granted = client.post(
+        f"/a/projects/projects/{project['id']}/access",
+        data={"_csrf": _csrf(client), "user_id": member["id"], "role": "viewer"},
+    )
+    assert granted.status_code == 302
+    with app.app_context():
+        assert services.effective_role(db, app_id, project["id"], member["id"]) == "viewer"
+    member_client = app.test_client()
+    member_csrf = member_client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
+    member_client.post(
+        "/api/v1/auth/login",
+        json={"email": "member@example.com", "password": "a long password"},
+        headers={"X-CSRF-Token": member_csrf},
+    )
+    assert member_client.get(f"/a/projects/projects/{project['id']}").status_code == 200
+
+
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
     app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
     app_id = app_row["id"]
