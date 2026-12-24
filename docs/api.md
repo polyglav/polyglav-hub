@@ -569,6 +569,10 @@ Projects endpoints require app membership and project access. Reads require proj
 
 | Method | Path | Purpose |
 |---|---|---|
+| GET/POST | `/api/v1/apps/<app_id>/projects/projects` | List accessible projects or create a private project |
+| GET/PATCH | `/api/v1/apps/<app_id>/projects/projects/<project_id>` | Read project details or update project metadata |
+| GET/POST | `/api/v1/apps/<app_id>/projects/projects/<project_id>/tasks` | List or create project tasks |
+| GET/POST | `/api/v1/apps/<app_id>/projects/projects/<project_id>/milestones` | List or create project milestones |
 | GET | `/api/v1/apps/<app_id>/projects/tasks/lookup?project_id=...&q=...` | Search accessible project tasks for a task block |
 | POST | `/api/v1/apps/<app_id>/projects/task-blocks` | Link a task block to an existing task or create a task from it |
 | PUT | `/api/v1/apps/<app_id>/projects/tasks/<task_id>/status` | Change task status and maintain its closed date |

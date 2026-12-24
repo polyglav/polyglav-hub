@@ -31,6 +31,130 @@ def _user_id() -> str:
     return str(user["id"])
 
 
+@projects_api.get("/api/v1/apps/<app_id>/projects/projects")
+@app_required("content.read")
+def list_projects(app_id: str) -> tuple[Response, int]:
+    projects = services.list_projects(get_db(), app_id, _user_id(), _app_role())
+    return success({"projects": projects})
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/projects")
+@app_required("content.write")
+def create_project(app_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        project = services.create_project(
+            connection,
+            app_id,
+            _user_id(),
+            str(payload.get("title") or ""),
+            description=str(payload.get("description") or ""),
+            planned_on=str(payload["planned_on"]) if payload.get("planned_on") else None,
+        )
+    return success({"project": project}, 201)
+
+
+@projects_api.get("/api/v1/apps/<app_id>/projects/projects/<project_id>")
+@app_required("content.read")
+def project_detail(app_id: str, project_id: str) -> tuple[Response, int]:
+    connection = get_db()
+    role = services.require_project_role(
+        connection, app_id, project_id, _user_id(), "viewer", _app_role()
+    )
+    project = services._project(connection, app_id, project_id)
+    return success(
+        {
+            "project": dict(project),
+            "role": role,
+            "tasks": services.list_tasks(connection, app_id, project_id, _user_id(), _app_role()),
+            "milestones": services.list_milestones(
+                connection, app_id, project_id, _user_id(), _app_role()
+            ),
+        }
+    )
+
+
+@projects_api.patch("/api/v1/apps/<app_id>/projects/projects/<project_id>")
+@app_required("content.write")
+def update_project(app_id: str, project_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        project = services.update_project(
+            connection,
+            app_id,
+            project_id,
+            _user_id(),
+            title=str(payload["title"]) if "title" in payload else None,
+            description=str(payload["description"]) if "description" in payload else None,
+            status=str(payload["status"]) if "status" in payload else None,
+            planned_on=str(payload["planned_on"]) if "planned_on" in payload else None,
+            app_role=_app_role(),
+        )
+    return success({"project": project})
+
+
+@projects_api.get("/api/v1/apps/<app_id>/projects/projects/<project_id>/tasks")
+@app_required("content.read")
+def list_tasks(app_id: str, project_id: str) -> tuple[Response, int]:
+    tasks = services.list_tasks(
+        get_db(), app_id, project_id, _user_id(), _app_role()
+    )
+    return success({"tasks": tasks})
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/projects/<project_id>/tasks")
+@app_required("content.write")
+def create_task(app_id: str, project_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        task = services.create_task(
+            connection,
+            app_id,
+            project_id,
+            _user_id(),
+            str(payload.get("title") or ""),
+            parent_id=str(payload["parent_id"]) if payload.get("parent_id") else None,
+            milestone_id=str(payload["milestone_id"]) if payload.get("milestone_id") else None,
+            due_on=str(payload["due_on"]) if payload.get("due_on") else None,
+            priority=str(payload.get("priority") or "normal"),
+            app_role=_app_role(),
+        )
+    return success({"task": task}, 201)
+
+
+@projects_api.get("/api/v1/apps/<app_id>/projects/projects/<project_id>/milestones")
+@app_required("content.read")
+def list_milestones(app_id: str, project_id: str) -> tuple[Response, int]:
+    return success(
+        {
+            "milestones": services.list_milestones(
+                get_db(), app_id, project_id, _user_id(), _app_role()
+            )
+        }
+    )
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/projects/<project_id>/milestones")
+@app_required("content.write")
+def create_milestone(app_id: str, project_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        milestone = services.create_milestone(
+            connection,
+            app_id,
+            project_id,
+            _user_id(),
+            str(payload.get("title") or ""),
+            due_on=str(payload["due_on"]) if payload.get("due_on") else None,
+            app_role=_app_role(),
+        )
+    return success({"milestone": milestone}, 201)
+
+
 @projects_api.get("/api/v1/apps/<app_id>/projects/directory")
 @app_required("content.read")
 def directory(app_id: str) -> tuple[Response, int]:

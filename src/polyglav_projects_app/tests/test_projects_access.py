@@ -196,6 +196,49 @@ def test_task_block_lookup_creation_and_checklist_link(app, client, db, monkeypa
     assert finished.get_json()["data"]["task"]["closed_on"]
 
 
+def test_project_and_task_api_requires_project_access(app, client, db, monkeypatch) -> None:
+    app_row, owner, member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    base = f"/api/v1/apps/{app_id}/projects"
+    csrf = _csrf(client)
+    created = client.post(
+        base + "/projects",
+        json={"title": "API project", "description": "Visible to owner"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert created.status_code == 201
+    project = created.get_json()["data"]["project"]
+    milestone = client.post(
+        base + f"/projects/{project['id']}/milestones",
+        json={"title": "Beta", "due_on": "2027-01-15"},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert milestone.status_code == 201
+    task = client.post(
+        base + f"/projects/{project['id']}/tasks",
+        json={"title": "Ship API", "milestone_id": milestone.get_json()["data"]["milestone"]["id"]},
+        headers={"X-CSRF-Token": csrf},
+    )
+    assert task.status_code == 201
+    detail = client.get(base + f"/projects/{project['id']}")
+    assert detail.status_code == 200
+    assert len(detail.get_json()["data"]["tasks"]) == 1
+    with app.app_context(), transaction(db):
+        db.execute(
+            "INSERT INTO memberships (app_id, user_id, role, created_at, updated_at) VALUES (?, ?, 'member', 'now', 'now')",
+            (app_id, member["id"]),
+        )
+    member_client = app.test_client()
+    member_csrf = member_client.get("/api/v1/auth/csrf").get_json()["data"]["csrf_token"]
+    member_client.post(
+        "/api/v1/auth/login",
+        json={"email": "member@example.com", "password": "a long password"},
+        headers={"X-CSRF-Token": member_csrf},
+    )
+    assert member_client.get(base + "/projects").get_json()["data"]["projects"] == []
+    assert member_client.get(base + f"/projects/{project['id']}").status_code == 404
+
+
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:
     app_row, _owner, _member, _outsider = _setup(app, client, db, monkeypatch)
     app_id = app_row["id"]

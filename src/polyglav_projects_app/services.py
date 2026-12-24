@@ -13,6 +13,43 @@ ROLE_RANK = {role: index for index, role in enumerate(PROJECT_ROLES)}
 ADMIN_APP_ROLES = {"owner", "admin"}
 
 
+def list_projects(
+    connection: sqlite3.Connection, app_id: str, user_id: str, app_role: str = ""
+) -> list[dict[str, Any]]:
+    if app_role in ADMIN_APP_ROLES:
+        rows = connection.execute(
+            """
+            SELECT * FROM project_projects
+            WHERE app_id = ? AND deleted_at IS NULL
+            ORDER BY updated_at DESC, id
+            """,
+            (app_id,),
+        ).fetchall()
+    else:
+        rows = connection.execute(
+            """
+            SELECT DISTINCT p.*
+            FROM project_projects p
+            JOIN project_access_grants g
+              ON g.project_id = p.id AND g.app_id = p.app_id AND g.deleted_at IS NULL
+            WHERE p.app_id = ? AND p.deleted_at IS NULL
+              AND (
+                (g.subject_type = 'user' AND g.subject_id = ?)
+                OR (
+                  g.subject_type = 'team' AND EXISTS (
+                    SELECT 1 FROM project_team_members m
+                    WHERE m.app_id = g.app_id AND m.team_id = g.subject_id
+                      AND m.user_id = ? AND m.deleted_at IS NULL
+                  )
+                )
+              )
+            ORDER BY p.updated_at DESC, p.id
+            """,
+            (app_id, user_id, user_id),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def _project(connection: sqlite3.Connection, app_id: str, project_id: str) -> sqlite3.Row:
     row = connection.execute(
         "SELECT * FROM project_projects WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
@@ -88,6 +125,115 @@ def _upsert_grant(
         """,
         (new_id(), app_id, project_id, subject_type, subject_id, role, actor_id, now, now),
     )
+
+
+def update_project(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    *,
+    title: str | None = None,
+    description: str | None = None,
+    status: str | None = None,
+    planned_on: str | None = None,
+    app_role: str = "",
+) -> dict[str, Any]:
+    require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    current = _project(connection, app_id, project_id)
+    if status is not None and status not in {"open", "started", "finished", "canceled"}:
+        raise ApiError("validation_error", "Invalid project status", 422, {"field": "status"})
+    next_title = str(current["title"]) if title is None else title.strip()
+    if not next_title:
+        raise ApiError("validation_error", "Title is required", 422, {"field": "title"})
+    now = now_iso()
+    started_on = current["started_on"]
+    ended_on = current["ended_on"]
+    if status == "started" and not started_on:
+        started_on = now[:10]
+    elif status in {"finished", "canceled"} and not ended_on:
+        ended_on = now[:10]
+    connection.execute(
+        """
+        UPDATE project_projects
+        SET title = ?, description = ?, status = ?, planned_on = ?,
+            started_on = ?, ended_on = ?, updated_at = ?
+        WHERE id = ? AND app_id = ?
+        """,
+        (
+            next_title,
+            str(current["description"]) if description is None else description.strip(),
+            str(current["status"]) if status is None else status,
+            current["planned_on"] if planned_on is None else planned_on,
+            started_on,
+            ended_on,
+            now,
+            project_id,
+            app_id,
+        ),
+    )
+    return dict(_project(connection, app_id, project_id))
+
+
+def list_tasks(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    require_project_role(connection, app_id, project_id, user_id, "viewer", app_role)
+    return [dict(row) for row in _task_rows(connection, app_id, project_id)]
+
+
+def create_milestone(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    actor_id: str,
+    title: str,
+    *,
+    due_on: str | None = None,
+    app_role: str = "",
+) -> dict[str, Any]:
+    require_project_role(connection, app_id, project_id, actor_id, "editor", app_role)
+    title = title.strip()
+    if not title:
+        raise ApiError("validation_error", "Title is required", 422, {"field": "title"})
+    milestone_id = new_id()
+    now = now_iso()
+    connection.execute(
+        """
+        INSERT INTO project_milestones
+            (id, app_id, project_id, title, due_on, status, kind, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 'open', 'undefined', ?, ?, ?)
+        """,
+        (milestone_id, app_id, project_id, title, due_on, actor_id, now, now),
+    )
+    return dict(
+        connection.execute(
+            "SELECT * FROM project_milestones WHERE id = ?", (milestone_id,)
+        ).fetchone()
+    )
+
+
+def list_milestones(
+    connection: sqlite3.Connection,
+    app_id: str,
+    project_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    require_project_role(connection, app_id, project_id, user_id, "viewer", app_role)
+    rows = connection.execute(
+        """
+        SELECT * FROM project_milestones
+        WHERE app_id = ? AND project_id = ? AND deleted_at IS NULL
+        ORDER BY due_on IS NULL, due_on, title
+        """,
+        (app_id, project_id),
+    ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def grant_access(
