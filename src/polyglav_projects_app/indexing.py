@@ -56,6 +56,8 @@ def collect(connection: sqlite3.Connection, app_id: str) -> list[dict[str, Any]]
         """,
         (app_id,),
     ):
+        if not row["project_id"]:
+            continue
         documents.append(
             {
                 "source_type": "projects.protocol",
