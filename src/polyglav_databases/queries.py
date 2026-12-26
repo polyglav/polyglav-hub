@@ -262,7 +262,11 @@ def csv_cell(attribute: dict[str, Any] | None, value: Any, *, title: bool = Fals
     attr_type = str(attribute["type"])
     if attr_type == "checkbox":
         return "true" if bool(value) else "false"
-    if attr_type in {"number", "text", "date", "select"}:
+    if attr_type in {"number", "text", "date", "datetime", "select"}:
+        return _csv_text(value)
+    if attr_type in {"date_range", "datetime_range"}:
+        if isinstance(value, dict):
+            return f"{value.get('start', '')} / {value.get('end', '')}"
         return _csv_text(value)
     if attr_type == "multi_select":
         return "; ".join(_csv_text(item) for item in value)

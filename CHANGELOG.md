@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added datetime range database fields
 - Fixed task block link cleanup
 - Added task checklist block links
 - Added task block checkbox synchronization

@@ -18,6 +18,9 @@ ATTRIBUTE_TYPES = (
     "number",
     "checkbox",
     "date",
+    "datetime",
+    "date_range",
+    "datetime_range",
     "select",
     "multi_select",
     "relation",
@@ -442,6 +445,18 @@ def create_attribute(
     return attribute_dict(require_attribute(connection, app_id, database_id, attribute_id)) or {}
 
 
+def _validate_range_datetime(value: Any, field: str) -> str:
+    from datetime import datetime
+
+    try:
+        parsed = datetime.fromisoformat(str(value or ""))
+    except ValueError:
+        raise ApiError("validation_error", f"{field} must be ISO datetime", 422) from None
+    if parsed.tzinfo is None:
+        raise ApiError("validation_error", f"{field} requires a timezone", 422)
+    return parsed.isoformat()
+
+
 def _validate_scalar_value(attribute: dict[str, Any], value: Any) -> Any:
     attr_type = attribute["type"]
     if attr_type == "text":
@@ -462,6 +477,43 @@ def _validate_scalar_value(attribute: dict[str, Any], value: Any) -> Any:
         return value
     if attr_type == "date":
         return _clean_date(value, f"Field {attribute['name']}")
+    if attr_type == "datetime":
+        if value is None or value == "":
+            return None
+        from datetime import datetime
+
+        try:
+            parsed = datetime.fromisoformat(str(value))
+        except ValueError:
+            raise ApiError(
+                "validation_error", f"Field {attribute['name']} must be ISO datetime", 422
+            ) from None
+        if parsed.tzinfo is None:
+            raise ApiError(
+                "validation_error", f"Field {attribute['name']} requires a timezone", 422
+            )
+        return parsed.isoformat()
+    if attr_type in {"date_range", "datetime_range"}:
+        if value is None or value == "":
+            return None
+        if not isinstance(value, dict):
+            raise ApiError(
+                "validation_error", f"Field {attribute['name']} must have start and end", 422
+            )
+        if attr_type == "date_range":
+            start = _clean_date(value.get("start"), f"Field {attribute['name']} start")
+            end = _clean_date(value.get("end"), f"Field {attribute['name']} end")
+        else:
+            start = _validate_range_datetime(value.get("start"), f"Field {attribute['name']} start")
+            end = _validate_range_datetime(value.get("end"), f"Field {attribute['name']} end")
+        if not start or not end or end < start:
+            raise ApiError(
+                "validation_error", f"Field {attribute['name']} has an invalid range", 422
+            )
+        result: dict[str, str] = {"start": start, "end": end}
+        if value.get("timezone"):
+            result["timezone"] = str(value["timezone"])[:80]
+        return result
     if attr_type == "select":
         if value is None or value == "":
             return None
