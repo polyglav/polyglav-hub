@@ -38,9 +38,11 @@ def _record(connection: sqlite3.Connection, app_id: str, target_id: str, entity:
     else:
         row = connection.execute(
             """
-            SELECT p.id, p.title, pp.project_id
+            SELECT p.id, p.title,
+                   (SELECT pp.project_id FROM project_protocol_projects pp
+                    WHERE pp.protocol_id = p.id AND pp.app_id = p.app_id
+                    ORDER BY pp.created_at, pp.id LIMIT 1) AS project_id
             FROM project_protocols p
-            JOIN project_protocol_projects pp ON pp.protocol_id = p.id AND pp.app_id = p.app_id
             WHERE p.id = ? AND p.app_id = ? AND p.deleted_at IS NULL
             """,
             (target_id, app_id),
