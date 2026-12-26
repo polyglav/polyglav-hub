@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Fixed demo project navigation
 - Added Projects demo coverage
 - Fixed project agent permission checks
 - Added project agent tools
