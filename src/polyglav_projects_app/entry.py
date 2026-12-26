@@ -6,6 +6,7 @@ from polyglav_projects_app import indexing
 from polyglav_projects_app.api import projects_api
 from polyglav_projects_app.portability import HANDLER as EXPORT_HANDLER
 from polyglav_projects_app.targets import TARGETS
+from polyglav_projects_app.tools import project_tools
 from polyglav_projects_app.trash import HANDLER as TRASH_HANDLER
 from polyglav_projects_app.web import head, landing, projects_web, sidebar
 
@@ -24,3 +25,4 @@ def register(context) -> None:
         "projects", indexing.collect, key="projects-app.search"
     )
     context.add_trash_handler(TRASH_HANDLER, key="projects-app.trash")
+    context.add_export_handler(EXPORT_HANDLER, key="projects-app.portability")
