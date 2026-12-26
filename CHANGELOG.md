@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project search indexing
 - Fixed comment target links
 - Added project comments and files
 - Fixed calendar event timezone labels

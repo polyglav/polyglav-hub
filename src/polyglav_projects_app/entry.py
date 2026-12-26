@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from polyglav_projects_app import indexing
 from polyglav_projects_app.api import projects_api
 from polyglav_projects_app.targets import TARGETS
 from polyglav_projects_app.web import head, landing, projects_web, sidebar
@@ -15,3 +16,5 @@ def register(context) -> None:
     context.add_slot("app_landing", landing, key="projects-app.landing")
     context.add_slot("app_sidebar", sidebar, key="projects-app.sidebar")
     context.add_slot("app_head", head, key="projects-app.head")
+    for target in TARGETS:
+        context.add_comment_target(target)
