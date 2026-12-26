@@ -5,6 +5,7 @@ from pathlib import Path
 from polyglav_projects_app import indexing
 from polyglav_projects_app.api import projects_api
 from polyglav_projects_app.targets import TARGETS
+from polyglav_projects_app.trash import HANDLER as TRASH_HANDLER
 from polyglav_projects_app.web import head, landing, projects_web, sidebar
 
 
