@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Fixed custom field editor state
 - Added project custom fields
 - Added managed database schemas
 - Added rollup database fields

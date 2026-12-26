@@ -1109,7 +1109,12 @@ def set_custom_field_value(
         )
         return record
     record = databases.update_record(
-        connection, app_id, str(link["record_id"]), actor_id, values=values
+        connection,
+        app_id,
+        str(link["record_id"]),
+        actor_id,
+        title=str(entity["title"]),
+        values=values,
     )
     return record
 
