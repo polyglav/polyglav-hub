@@ -26,6 +26,8 @@ def _context(context: Any, permission: str) -> tuple[str, str, str]:
 def _args(arguments: Any) -> dict[str, Any]:
     if not isinstance(arguments, dict):
         raise ApiError("validation_error", "Tool arguments must be an object", 422)
+    if "app_id" in arguments or "user_id" in arguments:
+        raise ApiError("validation_error", "Tool arguments cannot override identity", 422)
     return arguments
 
 
