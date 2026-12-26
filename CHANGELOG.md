@@ -2,8 +2,9 @@
 
 Newest first. Each version groups code and behavior changes.
 
-## v0.14.0
+## v0.14.0 - 2026-12-26
 
+- Fixed catalog card action buttons
 - Fixed project protocol task links
 - Fixed project task progress refresh
 - Fixed demo project navigation

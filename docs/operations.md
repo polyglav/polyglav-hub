@@ -170,6 +170,10 @@ Application logs go to standard error with a consistent format and request id fi
 
 Monitor readiness failures for missing database or pending migrations after deployment. Correlate client-reported errors with `X-Request-ID` and `meta.request_id`.
 
+## Projects acceptance evidence
+
+The Projects app acceptance pass covers project access isolation, task hierarchy and progress calculations, task-block lookup and synchronization, protocol pages, documents and notes, calendar aggregation, comments and files targets, search indexing, notifications, trash handling, archive remapping, agent tools, custom fields through managed database schemas, and the demo route. Targeted Projects and Databases tests pass on 2026-12-26.
+
 ## Testing And Acceptance
 
 Local verification:

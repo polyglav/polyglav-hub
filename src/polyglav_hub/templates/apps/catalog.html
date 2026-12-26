@@ -42,7 +42,7 @@
               {% if can_hub('hub.apps.install') %}
               <form method="post" action="/apps/catalog/{{ item['key'] }}/install">
                 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-                <button class="button button-primary button-icon" type="submit" aria-label="{{ t('apps.install') }}" title="{{ t('apps.install') }}">{{ icon('plus') }}</button>
+                <button class="button button-primary" type="submit">{{ icon('plus') }}<span>{{ t('apps.install') }}</span></button>
               </form>
               {% else %}
               <span class="badge" title="{{ t('apps.install') }}" aria-label="{{ t('apps.install') }}">{{ icon('lock') }}</span>

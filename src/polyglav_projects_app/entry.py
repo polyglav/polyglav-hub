@@ -22,7 +22,10 @@ def register(context) -> None:
     for target in TARGETS:
         context.add_comment_target(target)
     context.add_search_indexer(
-        "projects", indexing.collect, key="projects-app.search"
+        {"key": "projects.documents", "collect": indexing.collect},
+        key="projects.documents",
     )
     context.add_trash_handler(TRASH_HANDLER, key="projects-app.trash")
     context.add_export_handler(EXPORT_HANDLER, key="projects-app.portability")
+    for tool in project_tools():
+        context.add_tool(tool, key=tool["key"])

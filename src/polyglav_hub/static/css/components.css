@@ -573,6 +573,15 @@ textarea:focus {
   width: 100%;
 }
 
+.app-card-action .button.button-icon {
+  width: 36px;
+  flex: 0 0 36px;
+}
+
+.app-card-action .row {
+  flex-wrap: wrap;
+}
+
 .app-card.is-locked {
   background: color-mix(in srgb, var(--surface-2) 65%, transparent);
   border-style: dashed;

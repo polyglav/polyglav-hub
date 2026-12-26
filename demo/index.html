@@ -1834,4 +1834,9 @@
       hydrateStatic();
       const auth = ["login", "register", "invite"].includes(route().name);
       document.getElementById("auth-root").hidden = !auth;
-      document.getElementById("a
+      document.getElementById("app-shell").hidden = auth;
+    }
+    window.addEventListener("load", () => { hydrateStatic(); render(); });
+  </script>
+</body>
+</html>
