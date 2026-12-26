@@ -283,6 +283,8 @@ def assign_task_person(
     ).fetchone()
     if person is None:
         raise ApiError("validation_error", "Person not found", 422)
+    if str(task["assignee_person_id"] or "") == person_id:
+        return dict(task)
     connection.execute(
         "UPDATE project_tasks SET assignee_person_id = ?, updated_at = ? WHERE id = ?",
         (person_id, now_iso(), task_id),
@@ -315,8 +317,22 @@ def grant_access(
     subject_id: str,
     role: str,
 ) -> None:
-    _project(connection, app_id, project_id)
+    project = _project(connection, app_id, project_id)
     _upsert_grant(connection, app_id, project_id, subject_type, subject_id, role, actor_id)
+    if subject_type == "user":
+        slug_row = connection.execute("SELECT slug FROM apps WHERE id = ?", (app_id,)).fetchone()
+        slug = str(slug_row["slug"]) if slug_row else ""
+        _notify(
+            connection,
+            app_id,
+            subject_id,
+            actor_id,
+            "projects.project_shared",
+            f"Shared project {project['title']}",
+            f"/a/{slug}/projects/{project_id}",
+            "projects.project",
+            project_id,
+        )
 
 
 def list_access_grants(
