@@ -94,6 +94,21 @@ async function openSuggestion(element, block) {
   positionSuggestion(element);
 }
 
+document.addEventListener("blocks:task-toggled", async (event) => {
+  const { block, checked } = event.detail || {};
+  if (!block?.id) return;
+  try {
+    const result = await request("GET", `/projects/task-blocks/${encodeURIComponent(block.id)}`);
+    const link = result.data.link;
+    if (!link || link.link_kind !== "reference") return;
+    await request("PUT", `/projects/tasks/${link.task_id}/status`, {
+      status: checked ? "finished" : "open",
+    });
+  } catch (error) {
+    // The block toggle remains saved even when the task link is unavailable.
+  }
+});
+
 document.addEventListener("blocks:created", (event) => {
   const { block, element } = event.detail || {};
   if (block?.type === "task" && element) openSuggestion(element, block);

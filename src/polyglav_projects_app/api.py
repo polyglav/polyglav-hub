@@ -291,6 +291,13 @@ def link_task_block(app_id: str) -> tuple[Response, int]:
     return success(result, 201)
 
 
+@projects_api.get("/api/v1/apps/<app_id>/projects/task-blocks/<block_id>")
+@app_required("content.read")
+def task_block(app_id: str, block_id: str) -> tuple[Response, int]:
+    link = services.task_block_link(get_db(), app_id, block_id, _user_id(), _app_role())
+    return success({"link": link})
+
+
 @projects_api.put("/api/v1/apps/<app_id>/projects/tasks/<task_id>/status")
 @app_required("content.write")
 def task_status(app_id: str, task_id: str) -> tuple[Response, int]:

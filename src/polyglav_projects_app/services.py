@@ -1151,6 +1151,28 @@ def list_directory(connection: sqlite3.Connection, app_id: str) -> dict[str, lis
     }
 
 
+def task_block_link(
+    connection: sqlite3.Connection,
+    app_id: str,
+    block_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> dict[str, Any] | None:
+    row = connection.execute(
+        """
+        SELECT l.*, t.project_id, t.status, t.title
+        FROM project_task_blocks l
+        JOIN project_tasks t ON t.id = l.task_id AND t.app_id = l.app_id
+        WHERE l.app_id = ? AND l.block_id = ? AND t.deleted_at IS NULL
+        """,
+        (app_id, block_id),
+    ).fetchone()
+    if row is None:
+        return None
+    require_project_role(connection, app_id, str(row["project_id"]), user_id, "viewer", app_role)
+    return dict(row)
+
+
 def project_progress(
     connection: sqlite3.Connection,
     app_id: str,
