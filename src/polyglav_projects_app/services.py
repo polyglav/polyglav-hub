@@ -236,6 +236,76 @@ def list_milestones(
     return [dict(row) for row in rows]
 
 
+def _notify(
+    connection: sqlite3.Connection,
+    app_id: str,
+    user_id: str,
+    actor_id: str,
+    kind: str,
+    title: str,
+    url: str,
+    entity_type: str,
+    entity_id: str,
+) -> None:
+    from polyglav_hub.domain.notifications import create_notification
+
+    create_notification(
+        connection,
+        user_id,
+        kind,
+        title,
+        app_id=app_id,
+        actor_id=actor_id,
+        url=url,
+        entity_type=entity_type,
+        entity_id=entity_id,
+    )
+
+
+def assign_task_person(
+    connection: sqlite3.Connection,
+    app_id: str,
+    task_id: str,
+    person_id: str,
+    actor_id: str,
+    app_role: str = "",
+) -> dict[str, Any]:
+    task = connection.execute(
+        "SELECT * FROM project_tasks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (task_id, app_id),
+    ).fetchone()
+    if task is None:
+        raise ApiError("not_found", "Task not found", 404)
+    require_project_role(connection, app_id, str(task["project_id"]), actor_id, "editor", app_role)
+    person = connection.execute(
+        "SELECT * FROM project_people WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (person_id, app_id),
+    ).fetchone()
+    if person is None:
+        raise ApiError("validation_error", "Person not found", 422)
+    connection.execute(
+        "UPDATE project_tasks SET assignee_person_id = ?, updated_at = ? WHERE id = ?",
+        (person_id, now_iso(), task_id),
+    )
+    if person["user_id"]:
+        slug_row = connection.execute("SELECT slug FROM apps WHERE id = ?", (app_id,)).fetchone()
+        slug = str(slug_row["slug"]) if slug_row else ""
+        _notify(
+            connection,
+            app_id,
+            str(person["user_id"]),
+            actor_id,
+            "projects.task_assigned",
+            f"Assigned to {task['title']}",
+            f"/a/{slug}/projects/{task['project_id']}",
+            "projects.task",
+            task_id,
+        )
+    return dict(
+        connection.execute("SELECT * FROM project_tasks WHERE id = ?", (task_id,)).fetchone()
+    )
+
+
 def grant_access(
     connection: sqlite3.Connection,
     app_id: str,

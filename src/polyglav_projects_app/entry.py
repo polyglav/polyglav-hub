@@ -18,3 +18,6 @@ def register(context) -> None:
     context.add_slot("app_head", head, key="projects-app.head")
     for target in TARGETS:
         context.add_comment_target(target)
+    context.add_search_indexer(
+        "projects", indexing.collect, key="projects-app.search"
+    )

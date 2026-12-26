@@ -187,6 +187,23 @@ def create_protocol(app_id: str, project_id: str) -> tuple[Response, int]:
     return success({"protocol": protocol}, 201)
 
 
+@projects_api.put("/api/v1/apps/<app_id>/projects/tasks/<task_id>/assignee")
+@app_required("content.write")
+def assign_task(app_id: str, task_id: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        task = services.assign_task_person(
+            connection,
+            app_id,
+            task_id,
+            str(payload.get("person_id") or ""),
+            _user_id(),
+            app_role=_app_role(),
+        )
+    return success({"task": task})
+
+
 @projects_api.get("/api/v1/apps/<app_id>/projects/custom-fields/<entity_type>")
 @app_required("content.read")
 def list_custom_fields(app_id: str, entity_type: str) -> tuple[Response, int]:

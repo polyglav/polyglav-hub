@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project notification events
 - Fixed search result links
 - Added project search indexing
 - Fixed comment target links
