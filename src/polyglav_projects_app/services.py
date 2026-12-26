@@ -1163,7 +1163,9 @@ def task_block_link(
         SELECT l.*, t.project_id, t.status, t.title
         FROM project_task_blocks l
         JOIN project_tasks t ON t.id = l.task_id AND t.app_id = l.app_id
-        WHERE l.app_id = ? AND l.block_id = ? AND t.deleted_at IS NULL
+        JOIN blocks b ON b.id = l.block_id AND b.app_id = l.app_id
+        WHERE l.app_id = ? AND l.block_id = ?
+          AND t.deleted_at IS NULL AND b.deleted_at IS NULL
         """,
         (app_id, block_id),
     ).fetchone()
