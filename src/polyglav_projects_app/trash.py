@@ -55,28 +55,17 @@ def restore_project_trash(connection: sqlite3.Connection, entry: dict[str, Any])
 def purge_project_trash(connection: sqlite3.Connection, entry: dict[str, Any]) -> None:
     app_id = str(entry["app_id"])
     project_id = str(entry["entity_id"])
-    for table in (
-        "project_task_blocks",
-        "project_task_links",
-        "project_task_people",
-        "project_task_protocols",
-        "project_access_grants",
-        "project_tasks",
-        "project_milestones",
-        "project_protocol_projects",
-        "project_projects",
-    ):
-        column = "project_id" if table not in {"project_tasks", "project_protocol_projects"} else "project_id"
-        if table == "project_task_blocks":
-            connection.execute(
-                "DELETE FROM project_task_blocks WHERE app_id = ? AND task_id IN (SELECT id FROM project_tasks WHERE project_id = ?)",
-                (app_id, project_id),
-            )
-        else:
-            connection.execute(
-                f"DELETE FROM {table} WHERE app_id = ? AND {column} = ?",
-                (app_id, project_id),
-            )
+    task_subquery = "SELECT id FROM project_tasks WHERE project_id = ?"
+    for table in ("project_task_blocks", "project_task_links", "project_task_people", "project_task_protocols"):
+        connection.execute(
+            f"DELETE FROM {table} WHERE app_id = ? AND task_id IN ({task_subquery})",
+            (app_id, project_id),
+        )
+    for table in ("project_access_grants", "project_tasks", "project_milestones", "project_protocol_projects", "project_projects"):
+        connection.execute(
+            f"DELETE FROM {table} WHERE app_id = ? AND project_id = ?",
+            (app_id, project_id),
+        )
 
 
 HANDLER = {
