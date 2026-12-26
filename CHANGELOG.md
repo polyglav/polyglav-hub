@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added Projects demo coverage
 - Fixed project agent permission checks
 - Added project agent tools
 - Fixed archive reference remapping
