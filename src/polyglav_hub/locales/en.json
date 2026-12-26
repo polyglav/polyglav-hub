@@ -468,6 +468,7 @@
   "databases.type_datetime_range": "Date and time range",
   "databases.type_page_reference": "Page reference",
   "databases.type_rollup": "Rollup",
+  "databases.managed_schema": "Managed schema",
   "databases.field_options": "Options",
   "databases.options_hint": "One option per line",
   "databases.relation_target": "Related database",

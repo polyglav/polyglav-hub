@@ -100,6 +100,7 @@ def database_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
         "deleted_at": row["deleted_at"],
+        "schema_locked": bool(row["schema_locked"]) if "schema_locked" in row.keys() else False,
     }
     keys = row.keys()
     for count_key in ("record_count", "attribute_count", "view_count"):
@@ -185,6 +186,7 @@ def create_database(
     *,
     icon: Any = "database",
     description: Any = "",
+    schema_locked: bool = False,
 ) -> dict[str, Any]:
     require_app(connection, app_id)
     clean_title = _clean_text(title, "title", max_length=120, required=True)
@@ -195,10 +197,13 @@ def create_database(
     connection.execute(
         """
         INSERT INTO databases
-            (id, app_id, title, icon, description, created_by, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (id, app_id, title, icon, description, schema_locked, created_by, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (database_id, app_id, clean_title, clean_icon, clean_description, actor_id, now, now),
+        (
+            database_id, app_id, clean_title, clean_icon, clean_description,
+            1 if schema_locked else 0, actor_id, now, now,
+        ),
     )
     connection.execute(
         """
@@ -401,6 +406,15 @@ def _derive_key(connection: sqlite3.Connection, app_id: str, database_id: str, n
     return candidate
 
 
+def _require_schema_editable(
+    connection: sqlite3.Connection, app_id: str, database_id: str
+) -> sqlite3.Row:
+    row = require_database(connection, app_id, database_id)
+    if bool(row["schema_locked"]):
+        raise ApiError("conflict", "Database schema is managed and cannot be changed", 409)
+    return row
+
+
 def create_attribute(
     connection: sqlite3.Connection,
     app_id: str,
@@ -412,7 +426,7 @@ def create_attribute(
     config: Any = None,
     position: int | None = None,
 ) -> dict[str, Any]:
-    require_database(connection, app_id, database_id)
+    _require_schema_editable(connection, app_id, database_id)
     clean_name = _clean_text(name, "name", max_length=80, required=True)
     clean_type = str(attribute_type or "").strip()
     clean_config = _validate_attribute_config(
@@ -572,6 +586,7 @@ def update_attribute(
     config: Any = None,
     position: Any = None,
 ) -> dict[str, Any]:
+    _require_schema_editable(connection, app_id, database_id)
     row = require_attribute(connection, app_id, database_id, attribute_id)
     current = attribute_dict(row) or {}
     clean_name = (
@@ -678,6 +693,7 @@ def update_attribute(
 def delete_attribute(
     connection: sqlite3.Connection, app_id: str, database_id: str, attribute_id: str
 ) -> dict[str, Any]:
+    _require_schema_editable(connection, app_id, database_id)
     row = require_attribute(connection, app_id, database_id, attribute_id)
     data = attribute_dict(row) or {}
     key = str(row["key"])

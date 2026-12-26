@@ -1,0 +1,1 @@
+ALTER TABLE databases ADD COLUMN schema_locked INTEGER NOT NULL DEFAULT 0;
