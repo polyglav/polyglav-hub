@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Fixed archive reference remapping
 - Added project archive export import
 - Fixed project trash restore cleanup
 - Added project revisions and trash

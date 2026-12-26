@@ -92,6 +92,14 @@ def import_data(
                 actor, item.get("created_at") or now, now,
             ),
         )
+    for item in data.get("tasks") or []:
+        parent_id = mapping["tasks"].get(str(item.get("parent_id") or ""))
+        task_id = mapping["tasks"].get(str(item["id"]))
+        if parent_id and task_id:
+            connection.execute(
+                "UPDATE project_tasks SET parent_id = ? WHERE id = ? AND app_id = ?",
+                (parent_id, task_id, app_id),
+            )
     return mapping
 
 
