@@ -1363,11 +1363,23 @@ def calendar_events(
             """,
             (app_id, project_id),
         ):
+            from datetime import datetime
+            from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+            try:
+                zone = ZoneInfo(str(protocol["timezone"]))
+            except ZoneInfoNotFoundError:
+                zone = None
+            start = datetime.fromisoformat(str(protocol["starts_at"]))
+            end = datetime.fromisoformat(str(protocol["ends_at"]))
+            if zone is not None:
+                start = start.astimezone(zone)
+                end = end.astimezone(zone)
             events.append(
                 {
                     "kind": "protocol",
-                    "date": str(protocol["starts_at"])[:10],
-                    "end": str(protocol["ends_at"])[:10],
+                    "date": start.date().isoformat(),
+                    "end": end.date().isoformat(),
                     "title": protocol["title"],
                     "project_id": project_id,
                     "project_title": project["title"],
