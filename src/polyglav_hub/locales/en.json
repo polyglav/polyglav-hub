@@ -754,6 +754,7 @@
   "projects.toggle_task": "Toggle task status",
   "projects.task_suggestion": "Link this block to a task",
   "projects.create_task": "Create task",
+  "projects.add_checklist": "Checklist",
   "projects.ignore": "Ignore",
   "projects.request_failed": "Request failed",
   "projects.protocols": "Protocols",

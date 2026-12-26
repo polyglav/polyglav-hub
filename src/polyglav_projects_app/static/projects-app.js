@@ -50,12 +50,13 @@ function addButton(label, handler) {
   return button;
 }
 
-async function createOrLink(projectId, blockId, taskId) {
+async function createOrLink(projectId, blockId, taskId, linkKind = "reference") {
   const protocolId = document.querySelector(".projects-project")?.dataset.protocolId || "";
   const result = await request("POST", "/projects/task-blocks", {
     project_id: projectId,
     block_id: blockId,
     ...(taskId ? { task_id: taskId } : {}),
+    link_kind: linkKind,
     ...(protocolId ? { protocol_id: protocolId } : {}),
   });
   if (activeElement) activeElement.dataset.linkedTaskId = result.data.task.id;
