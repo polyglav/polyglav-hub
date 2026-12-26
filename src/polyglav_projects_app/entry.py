@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from polyglav_projects_app.api import projects_api
+from polyglav_projects_app.targets import TARGETS
 from polyglav_projects_app.web import head, landing, projects_web, sidebar
 
 

@@ -184,6 +184,8 @@ Routes validate authentication, app membership, module enablement, and permissio
 
 Package static assets live only under the package root `static` directory. `/packages/<package_key>/static/<path>` is authenticated and checks active package or module state. `/a/<slug>/packages/<package_key>/static/<path>` additionally checks app membership and verifies that the app definition or captured module dependencies use that package. Path traversal or missing files return 404.
 
+Projects registers comment targets for projects, tasks, milestones, and protocols. Target access checks project membership through the stored project grants before comments or files are returned.
+
 ## UI Contract
 
 Modules and apps contribute server-rendered Jinja templates, plain CSS using the design tokens, and small ES modules. No build step or CDN assets are allowed.
