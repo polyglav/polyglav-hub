@@ -63,11 +63,16 @@ def project_detail(app_id: str, project_id: str) -> tuple[Response, int]:
         connection, app_id, project_id, _user_id(), "viewer", _app_role()
     )
     project = services._project(connection, app_id, project_id)
+    tasks = services.list_tasks(connection, app_id, project_id, _user_id(), _app_role())
+    progress = services.task_progress_map(connection, app_id, project_id)
+    for task in tasks:
+        task["progress"] = progress.get(task["id"])
     return success(
         {
             "project": dict(project),
             "role": role,
-            "tasks": services.list_tasks(connection, app_id, project_id, _user_id(), _app_role()),
+            "tasks": tasks,
+            "progress": services.project_progress(connection, app_id, project_id),
             "milestones": services.list_milestones(
                 connection, app_id, project_id, _user_id(), _app_role()
             ),
