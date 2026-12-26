@@ -25,6 +25,7 @@ ATTRIBUTE_TYPES = (
     "multi_select",
     "relation",
     "page_reference",
+    "rollup",
 )
 VIEW_TYPES = ("table", "board", "calendar", "gallery", "list")
 OPEN_MODES = ("side", "center", "full")
@@ -367,6 +368,20 @@ def _validate_attribute_config(
         return {"database_id": target_id, "multiple": bool(raw.get("multiple", False))}
     if attribute_type == "page_reference":
         return {"multiple": bool(raw.get("multiple", False))}
+    if attribute_type == "rollup":
+        relation_field = str(raw.get("relation_field") or "").strip()
+        aggregation = str(raw.get("aggregation") or "count")
+        if not relation_field:
+            raise ApiError(
+                "validation_error", "Rollup requires a relation field", 422, {"field": "relation_field"}
+            )
+        if aggregation not in {"count", "finished_percent"}:
+            raise ApiError("validation_error", "Unsupported rollup aggregation", 422)
+        return {
+            "relation_field": relation_field,
+            "target_field": str(raw.get("target_field") or "").strip(),
+            "aggregation": aggregation,
+        }
     return {}
 
 
@@ -1223,6 +1238,8 @@ def _normalize_values(
                     seen.add(pair)
                     clean_pages.append(ref)
             pages[str(key)] = clean_pages
+        elif attr_type == "rollup":
+            continue
         else:
             scalar[str(key)] = _validate_scalar_value(attr, raw_value)
     return scalar, relations, pages
@@ -1341,6 +1358,30 @@ def serialize_record(
             else:
                 resolved.append({"id": target_id, "unavailable": True})
         values[key] = resolved
+    for key, attr in attr_by_key.items():
+        if attr["type"] != "rollup":
+            continue
+        config = attr.get("config") or {}
+        relation_field = str(config.get("relation_field") or "")
+        target_field = str(config.get("target_field") or "")
+        target_ids = raw["relations"].get(relation_field, [])
+        aggregation = str(config.get("aggregation") or "count")
+        if aggregation == "count":
+            values[key] = len(target_ids)
+            continue
+        completed = 0
+        for target_id in target_ids:
+            target = connection.execute(
+                "SELECT values_json FROM database_records WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+                (target_id, app_id),
+            ).fetchone()
+            if target is None:
+                continue
+            target_values = _json_object(target["values_json"])
+            value = target_values.get(target_field)
+            if value in {"finished", True, 1, "done"}:
+                completed += 1
+        values[key] = round(completed / len(target_ids), 4) if target_ids else 0
     for key, refs in raw["page_references"].items():
         if key not in attr_by_key:
             continue

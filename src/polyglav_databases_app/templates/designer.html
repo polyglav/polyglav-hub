@@ -22,7 +22,7 @@
             <div class="field"><label for="new-field-name">{{ t('databases.field_name') }}</label><input class="input" id="new-field-name" name="name" type="text" required maxlength="80"></div>
             <div class="field"><label for="new-field-type">{{ t('databases.field_type') }}</label>
               <select class="input" id="new-field-type" name="type" data-attribute-type>
-                {% for type in ['text', 'number', 'checkbox', 'date', 'datetime', 'date_range', 'datetime_range', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                {% for type in ['text', 'number', 'checkbox', 'date', 'datetime', 'date_range', 'datetime_range', 'select', 'multi_select', 'relation', 'page_reference', 'rollup'] %}<option value="{{ type }}">{{ t('databases.type_' ~ type) }}</option>{% endfor %}
               </select>
             </div>
             <div class="field db-config-options" data-config-for="select multi_select" hidden><label for="new-field-options">{{ t('databases.field_options') }}</label><textarea class="input" id="new-field-options" name="options" rows="3" placeholder="{{ t('databases.options_hint') }}"></textarea></div>
@@ -44,7 +44,7 @@
               <div class="field"><label for="field-name-{{ attr['id'] }}">{{ t('databases.field_name') }}</label><input class="input" id="field-name-{{ attr['id'] }}" name="name" type="text" required maxlength="80" value="{{ attr['name'] }}"></div>
               <div class="field"><label for="field-type-{{ attr['id'] }}">{{ t('databases.field_type') }}</label>
                 <select class="input" id="field-type-{{ attr['id'] }}" name="type" data-attribute-type>
-                  {% for type in ['text', 'number', 'checkbox', 'date', 'datetime', 'date_range', 'datetime_range', 'select', 'multi_select', 'relation', 'page_reference'] %}<option value="{{ type }}"{% if attr['type'] == type %} selected{% endif %}>{{ t('databases.type_' ~ type) }}</option>{% endfor %}
+                  {% for type in ['text', 'number', 'checkbox', 'date', 'datetime', 'date_range', 'datetime_range', 'select', 'multi_select', 'relation', 'page_reference', 'rollup'] %}<option value="{{ type }}"{% if attr['type'] == type %} selected{% endif %}>{{ t('databases.type_' ~ type) }}</option>{% endfor %}
                 </select>
               </div>
               <div class="field db-config-options" data-config-for="select multi_select"{% if attr['type'] not in ['select', 'multi_select'] %} hidden{% endif %}><label for="field-options-{{ attr['id'] }}">{{ t('databases.field_options') }}</label><textarea class="input" id="field-options-{{ attr['id'] }}" name="options" rows="2">{{ (attr['config'].get('options') or [])|join('\n') }}</textarea></div>
