@@ -989,6 +989,131 @@ def require_project_page(
     return dict(row)
 
 
+CUSTOM_ENTITY_TABLES = {
+    "project": "project_projects",
+    "task": "project_tasks",
+    "milestone": "project_milestones",
+    "protocol": "project_protocols",
+    "person": "project_people",
+    "company": "project_companies",
+}
+
+
+def add_custom_field(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    entity_type: str,
+    name: str,
+    field_type: str = "text",
+    *,
+    options: list[str] | None = None,
+) -> dict[str, Any]:
+    from polyglav_databases import services as databases
+
+    if entity_type not in CUSTOM_ENTITY_TABLES:
+        raise ApiError("validation_error", "Unsupported custom field entity", 422)
+    schema = connection.execute(
+        "SELECT * FROM project_custom_schemas WHERE app_id = ? AND entity_type = ?",
+        (app_id, entity_type),
+    ).fetchone()
+    if schema is None:
+        database = databases.create_database(
+            connection, app_id, actor_id, f"{entity_type.title()} fields",
+            description="Managed custom fields for Projects records.",
+        )
+        database_id = database["id"]
+        connection.execute(
+            """
+            INSERT INTO project_custom_schemas
+                (id, app_id, entity_type, database_id, created_by, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (new_id(), app_id, entity_type, database_id, actor_id, now_iso()),
+        )
+    else:
+        database_id = str(schema["database_id"])
+    config = {"options": options} if field_type in {"select", "multi_select"} and options else None
+    if schema is not None:
+        connection.execute(
+            "UPDATE databases SET schema_locked = 0 WHERE id = ? AND app_id = ?",
+            (database_id, app_id),
+        )
+    attribute = databases.create_attribute(
+        connection, app_id, database_id, name, field_type, config=config
+    )
+    connection.execute(
+        "UPDATE databases SET schema_locked = 1, updated_at = ? WHERE id = ? AND app_id = ?",
+        (now_iso(), database_id, app_id),
+    )
+    return attribute
+
+
+def list_custom_fields(
+    connection: sqlite3.Connection, app_id: str, entity_type: str
+) -> list[dict[str, Any]]:
+    from polyglav_databases import services as databases
+
+    if entity_type not in CUSTOM_ENTITY_TABLES:
+        raise ApiError("validation_error", "Unsupported custom field entity", 422)
+    schema = connection.execute(
+        "SELECT * FROM project_custom_schemas WHERE app_id = ? AND entity_type = ?",
+        (app_id, entity_type),
+    ).fetchone()
+    if schema is None:
+        return []
+    return databases.list_attributes(connection, app_id, str(schema["database_id"]))
+
+
+def set_custom_field_value(
+    connection: sqlite3.Connection,
+    app_id: str,
+    actor_id: str,
+    entity_type: str,
+    entity_id: str,
+    values: dict[str, Any],
+) -> dict[str, Any]:
+    from polyglav_databases import services as databases
+
+    table = CUSTOM_ENTITY_TABLES.get(entity_type)
+    if table is None:
+        raise ApiError("validation_error", "Unsupported custom field entity", 422)
+    entity = connection.execute(
+        f"SELECT id, title FROM {table} WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
+        (entity_id, app_id),
+    ).fetchone()
+    if entity is None:
+        raise ApiError("not_found", "Project record not found", 404)
+    schema = connection.execute(
+        "SELECT * FROM project_custom_schemas WHERE app_id = ? AND entity_type = ?",
+        (app_id, entity_type),
+    ).fetchone()
+    if schema is None:
+        raise ApiError("not_found", "Custom fields are not defined", 404)
+    link = connection.execute(
+        "SELECT * FROM project_custom_links WHERE app_id = ? AND entity_type = ? AND entity_id = ?",
+        (app_id, entity_type, entity_id),
+    ).fetchone()
+    database_id = str(schema["database_id"])
+    if link is None:
+        record = databases.create_record(
+            connection, app_id, database_id, actor_id, str(entity["title"]), values=values
+        )
+        connection.execute(
+            """
+            INSERT INTO project_custom_links
+                (id, app_id, entity_type, entity_id, record_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (new_id(), app_id, entity_type, entity_id, record["id"], now_iso()),
+        )
+        return record
+    record = databases.update_record(
+        connection, app_id, str(link["record_id"]), actor_id, values=values
+    )
+    return record
+
+
 def create_company(
     connection: sqlite3.Connection,
     app_id: str,

@@ -80,9 +80,23 @@ async function openSuggestion(element, block) {
     const query = new URLSearchParams({ project_id: projectId, q: title });
     const result = await request("GET", `/projects/tasks/lookup?${query}`);
     for (const task of result.data.tasks) {
-      addButton(task.title, () => {
+      const row = document.createElement("div");
+      row.className = "row projects-task-suggestion-row";
+      const link = document.createElement("button");
+      link.type = "button";
+      link.textContent = task.title;
+      link.addEventListener("click", () => {
         createOrLink(projectId, block.id, task.id).catch(() => closeSuggestion());
       });
+      const checklist = document.createElement("button");
+      checklist.type = "button";
+      checklist.textContent = `+ ${t("projects.add_checklist")}`;
+      checklist.title = t("projects.add_checklist");
+      checklist.addEventListener("click", () => {
+        createOrLink(projectId, block.id, task.id, "checklist").catch(() => closeSuggestion());
+      });
+      row.append(link, checklist);
+      popover.append(row);
     }
   } catch (error) {
     // Keep creation and ignore available when lookup fails.

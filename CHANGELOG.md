@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project custom fields
 - Added managed database schemas
 - Added rollup database fields
 - Added datetime range database fields

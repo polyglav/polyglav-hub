@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 import polyglav_blocks
+import polyglav_databases
 import polyglav_pages
 import polyglav_projects_app
 from polyglav_hub.db import transaction
@@ -26,6 +27,7 @@ def _setup(app, client, db, monkeypatch):
         [
             str(Path(polyglav_blocks.__file__).parent),
             str(Path(polyglav_pages.__file__).parent),
+            str(Path(polyglav_databases.__file__).parent),
             str(Path(polyglav_projects_app.__file__).parent),
         ],
         kernel_version="0.14.0",
@@ -378,6 +380,24 @@ def test_project_access_screen_grants_and_revokes_members(app, client, db, monke
         headers={"X-CSRF-Token": member_csrf},
     )
     assert member_client.get(f"/a/projects/projects/{project['id']}").status_code == 200
+
+
+def test_project_custom_fields_use_a_managed_database_schema(app, client, db, monkeypatch) -> None:
+    app_row, owner, _member, _outsider = _setup(app, client, db, monkeypatch)
+    app_id = app_row["id"]
+    with app.app_context(), transaction(db):
+        project = services.create_project(db, app_id, owner["id"], "Customized")
+        field = services.add_custom_field(db, app_id, owner["id"], "project", "Risk", "select", options=["Low", "High"])
+        record = services.set_custom_field_value(
+            db, app_id, owner["id"], "project", project["id"], {field["key"]: "High"}
+        )
+        assert record["values"][field["key"]] == "High"
+        schema = db.execute(
+            "SELECT database_id FROM project_custom_schemas WHERE app_id = ? AND entity_type = 'project'",
+            (app_id,),
+        ).fetchone()
+        database = db.execute("SELECT schema_locked FROM databases WHERE id = ?", (schema["database_id"],)).fetchone()
+        assert database["schema_locked"] == 1
 
 
 def test_directory_keeps_external_people_separate_from_users(app, client, db, monkeypatch) -> None:

@@ -19,7 +19,8 @@
       "join_policy": "invite_only",
       "depends_on": {
         "blocks": ">=0.1.0",
-        "pages": ">=0.1.0"
+        "pages": ">=0.1.0",
+        "databases": ">=0.1.0"
       },
       "permissions": [
         "content.read",

@@ -187,6 +187,47 @@ def create_protocol(app_id: str, project_id: str) -> tuple[Response, int]:
     return success({"protocol": protocol}, 201)
 
 
+@projects_api.get("/api/v1/apps/<app_id>/projects/custom-fields/<entity_type>")
+@app_required("content.read")
+def list_custom_fields(app_id: str, entity_type: str) -> tuple[Response, int]:
+    return success(
+        {"fields": services.list_custom_fields(get_db(), app_id, entity_type)}
+    )
+
+
+@projects_api.post("/api/v1/apps/<app_id>/projects/custom-fields/<entity_type>")
+@app_required("content.write")
+def add_custom_field(app_id: str, entity_type: str) -> tuple[Response, int]:
+    payload = _body()
+    connection = get_db()
+    with transaction(connection):
+        field = services.add_custom_field(
+            connection,
+            app_id,
+            _user_id(),
+            entity_type,
+            str(payload.get("name") or ""),
+            str(payload.get("type") or "text"),
+            options=payload.get("options") if isinstance(payload.get("options"), list) else None,
+        )
+    return success({"field": field}, 201)
+
+
+@projects_api.put("/api/v1/apps/<app_id>/projects/custom-fields/<entity_type>/<entity_id>")
+@app_required("content.write")
+def set_custom_field_values(app_id: str, entity_type: str, entity_id: str) -> tuple[Response, int]:
+    payload = _body()
+    values = payload.get("values")
+    if not isinstance(values, dict):
+        raise ApiError("validation_error", "values must be an object", 422)
+    connection = get_db()
+    with transaction(connection):
+        record = services.set_custom_field_value(
+            connection, app_id, _user_id(), entity_type, entity_id, values
+        )
+    return success({"record": record})
+
+
 @projects_api.get("/api/v1/apps/<app_id>/projects/directory")
 @app_required("content.read")
 def directory(app_id: str) -> tuple[Response, int]:
