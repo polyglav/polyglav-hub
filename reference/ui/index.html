@@ -1,0 +1,1570 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted app platform with Polyglav as the agent runtime">
+      
+      
+      
+        <link rel="canonical" href="https://polyglav.github.io/polyglav-hub/reference/ui/">
+      
+      
+        <link rel="prev" href="../api/">
+      
+      
+        <link rel="next" href="../operations/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>UI - Polyglav Hub</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#user-interface" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Polyglav Hub" class="md-header__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Polyglav Hub
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              UI
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Polyglav Hub" class="md-nav__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Polyglav Hub
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../polyglav/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polyglav
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#visual-language" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual Language
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shell-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shell Layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Shell Layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sidebar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topbar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hub-level-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub-Level Pages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screens
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Screens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hub-home" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub Home
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#home-widget-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Home Widget Editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#app-landing-and-sidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Landing And Sidebar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#app-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assistant-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant Surfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accessibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accessibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsive-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsive Behavior
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dates-and-times" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates And Times
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#centralized-strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Centralized Strings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#blocks-editor-primitives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocks Editor Primitives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#databases-app-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Databases App Screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#visual-language" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Visual Language
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shell-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shell Layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Shell Layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sidebar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#topbar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topbar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hub-level-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub-Level Pages
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Screens
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Screens">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#auth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auth
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hub-home" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub Home
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#home-widget-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Home Widget Editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#app-landing-and-sidebar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Landing And Sidebar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#app-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assistant-surfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assistant Surfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Components
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#accessibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accessibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#responsive-behavior" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Responsive Behavior
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dates-and-times" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dates And Times
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#centralized-strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Centralized Strings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#blocks-editor-primitives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocks Editor Primitives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#databases-app-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Databases App Screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="user-interface">User Interface<a class="headerlink" href="#user-interface" title="Permanent link">&para;</a></h1>
+<p>Status: design system, shell, and screen specification. v0.5.0 implements notifications, search, trash, archive export/import, and safe uninstall controls alongside the v0.4.0 shell. v0.6.0 adds reusable Blocks editor primitives and updated comment-panel controls. v0.7.0 implements the Pages app tree, editor, slash picker, links, files/images, comments, history, backlinks, settings, and page kind screens. v0.8.0 adds reusable Databases query/export contracts and v0.9.0 adds the Databases product screens: index, table, board, calendar, gallery, list, record side/dialog/full modes, filters/sorts, designer, comments, history, CSV, and trash actions.  v0.11.0 refines search and comment controls, adds the shared inline title, editable block canvas, database field management, board movement, revision versioning and history previews, app-persistent sidebars, notification scopes, and the interactive product demo. v0.12.0 adds hub role and user management screens, app install hide/manage actions, the floating Polyglav assistant, and the Polyglav chat app.</p>
+<h2 id="visual-language">Visual Language<a class="headerlink" href="#visual-language" title="Permanent link">&para;</a></h2>
+<p>The interface is monochrome, calm, and content-first.</p>
+<ul>
+<li>Light and dark themes are driven by CSS custom properties on <code>:root</code> and <code>[data-theme="dark"]</code>.</li>
+<li>Surfaces use neutral backgrounds, thin borders, and subtle elevation. Avoid brand colors, gradients, and decorative illustrations.</li>
+<li>One high-contrast accent is derived from the foreground color for primary buttons and active emphasis.</li>
+<li>Semantic colors are reserved for destructive actions, errors, success states, and warnings.</li>
+<li>Typography uses a system font stack with a monospace stack for ids, code, and technical metadata.</li>
+<li>Icons are inline SVG paths from a shared icon set with consistent stroke width and sizes of 14, 16, 20, and 24.</li>
+<li>Spacing, radius, typography, shadow, sidebar width, topbar height, and z-index values use design tokens.</li>
+<li>Reduced motion preference disables transitions and animations.</li>
+<li>A small no-flash theme bootstrap reads the stored theme from local storage before first paint.</li>
+</ul>
+<p>Token groups defined in <code>tokens.css</code>:</p>
+<ul>
+<li>Colors: background, surface, surface variants, text, muted, faint, border, border strong, accent, accent foreground, danger, success, warning, and paired backgrounds.</li>
+<li>Typography: system sans and monospace stacks plus extra small, small, base, large, extra large, and display sizes.</li>
+<li>Spacing: 4, 8, 12, 16, 20, 24, 32, and 40 pixel steps.</li>
+<li>Radii: small, medium, and large.</li>
+<li>Shadows: small and medium elevation.</li>
+<li>Layout: sidebar width 264, topbar height 56, dropdown, dialog, and toast z-index layers.</li>
+</ul>
+<h2 id="shell-layout">Shell Layout<a class="headerlink" href="#shell-layout" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>+----------------------+---------------------------------------------------+
+| sidebar              | topbar: breadcrumbs, theme, search, notifications |
+| header               +---------------------------------------------------+
+| app switcher         |                                                   |
+| app navigation       | main page content                                 |
+| app sidebar content  |                                                   |
+|                      |                                         assistant |
+| user menu            |                                              FAB  |
++----------------------+---------------------------------------------------+
+</code></pre></div>
+<h3 id="sidebar">Sidebar<a class="headerlink" href="#sidebar" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Header: Polyglav logo mark and name, plus icon buttons for hub Home and Apps.</li>
+<li>When an app is active, a floating popover app switcher lists accessible apps with icon, name, short metadata, and role. Selecting an app opens its landing route. A separator links to all apps.</li>
+<li>The sidebar navigation and sidebar content show only app-specific items. Hub-level items such as Overview, Members, Settings, and Apps are not repeated in the sidebar.</li>
+<li>Apps supply discrete sidebar content through slots. Examples include a session list with search and new action, a page tree with expand and collapse, or a records list. The active app sidebar stays rendered on app-scoped full-page screens such as settings, access, packages, trash, search, and notifications; only the main content area changes. The app navigation element is only rendered when it has content so empty navigation does not shift the sidebar section rule line.</li>
+<li>Apps with sidebar content place a compact section header with title, neutral icon-only add action, and an overflow menu. The overflow menu contains app settings, access, and packages. Trash appears when the trash service is available.</li>
+<li>Footer: user summary with avatar, name, and email opens a popover with Profile, Settings when the user has hub settings or user management access, and after a separator Sign out.</li>
+<li>On narrow screens the sidebar collapses behind a toggle and a backdrop.</li>
+</ul>
+<h3 id="topbar">Topbar<a class="headerlink" href="#topbar" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Breadcrumbs reflect the route hierarchy: Home, Apps, app name, then page or record context. Breadcrumbs stay on one line with truncation.</li>
+<li>Actions in order: theme toggle, search, and notifications. Search opens a popover with a composer-style growing textarea and a bottom row of right-aligned shared icon-only scope controls for This app, All apps, and Web plus an icon-only magnifier submit. The magnifier is disabled while the query is empty; when enabled it uses a round dark background matching the comment send button. The popup border is the only field boundary; icon buttons use transparent backgrounds with color-only hover and selected states. Search scope controls act as pressed switches. This app appears only inside an app; hub pages offer All apps and Web. The selected scope is submitted with the query. Submitting opens the search results page. Notification actions open the notification popover.</li>
+<li>No inline shell actions for app administration live in the topbar.</li>
+</ul>
+<h3 id="hub-level-pages">Hub-Level Pages<a class="headerlink" href="#hub-level-pages" title="Permanent link">&para;</a></h3>
+<p>On hub-level routes such as Home, Apps, Notifications, Search outside an app, Profile, and Settings:</p>
+<ul>
+<li>App context is empty.</li>
+<li>The app switcher is hidden.</li>
+<li>App sidebar content is empty.</li>
+<li>Breadcrumbs and page links point to hub routes.</li>
+</ul>
+<h2 id="screens">Screens<a class="headerlink" href="#screens" title="Permanent link">&para;</a></h2>
+<h3 id="auth">Auth<a class="headerlink" href="#auth" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Centered card with inline logo and brand name link, title, and form. No theme toggle on auth screens.</li>
+<li>Sign in fields: email and password with demo-free empty defaults and autocomplete hints.</li>
+<li>Register fields: display name, email, password, confirmation, and password hint text.</li>
+<li>Login and register forms switch through separate routes. Errors render in alert regions.</li>
+<li>Invite acceptance uses the same card with the inviting app name and prefilled email when available.</li>
+</ul>
+<h3 id="hub-home">Hub Home<a class="headerlink" href="#hub-home" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Header: title Home, short description, All apps button, and Edit widgets button.</li>
+<li>Content is a full-width 12-column responsive dashboard grid of user-selected widgets.</li>
+<li>Built-in widgets use real available data: Needs attention combines pending access requests and unread notifications with app tags, and Open comments lists open top-level threads with app tags. Widgets from other modules such as chat are registered when those modules are active.</li>
+<li>Widgets support enabled state and width spans of one third, half, or full width.</li>
+<li>Empty state when no widgets are enabled links to widget editing.</li>
+</ul>
+<h3 id="home-widget-editor">Home Widget Editor<a class="headerlink" href="#home-widget-editor" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Header with Cancel link.</li>
+<li>Compact table with enabled, widget, order, and width columns.</li>
+<li>Save action returns to Home with a toast. Reset action appears when a custom layout exists.</li>
+</ul>
+<h3 id="apps">Apps<a class="headerlink" href="#apps" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Header: title Apps, description, Import archive action, and primary Install app button linking to the catalog screen.</li>
+<li>Section "Your apps" with count and a responsive card grid shared with the install catalog. Each card shows a plain icon inline with the name, a corner version tag in <code>vX.Y.Z</code> form, description, role, member count, and opens the app landing route. Cards in a row stretch equally and actions stay at the bottom.</li>
+<li>Section "Not available to you" lists installed apps the user cannot access with the shared card, showing the slug and version tag, access state, and either Join for open apps or Request access for locked apps, with a pending indicator after request submission.</li>
+<li>A Disabled apps section lists disabled apps the user can manage with a real Re-enable action.</li>
+<li>Install app screen lists catalog app definitions with the same shared card element, version corner tag, description, installed state, and bottom-aligned Install or Open action. Installed cards use icon-only actions for Open, per-user Hide or Show, and Manage app settings, with accessible labels and titles. Installation requires the hub app install permission and is hidden otherwise. Installing derives the app name and slug from the definition and creates at most one instance.</li>
+<li>There is no blank-app creation form and no user-selected module or slug configuration.</li>
+<li>Catalog screen lists installable definitions with package and diagnostic state.</li>
+<li>Import archive screen uploads an archive and explains exclusions, definition-version matching, and installed-definition conflicts.</li>
+</ul>
+<h3 id="app-landing-and-sidebar">App Landing And Sidebar<a class="headerlink" href="#app-landing-and-sidebar" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Each app definition supplies a landing route, sidebar content, and package styles through UI slots. Slot providers render only for packages in the active app dependency closure; hub chrome stays consistent.</li>
+<li>App landing headers show a version-only package tag in <code>vX.Y.Z</code> form consistent with app cards.</li>
+<li>The shell renders one app section header with the app title, package-provided primary create actions, and the shared app overflow menu. Package sidebar templates render content only and do not repeat headings or create controls.</li>
+<li>App navigation items use icon and label with an active state on the matching route; apps with their own content-first sidebar do not duplicate navigation links.</li>
+<li>App overflow menus and settings links are app-specific.</li>
+<li>Reusable editing surfaces such as block drag-and-drop come from module UI components and are composed by product apps.</li>
+</ul>
+<h3 id="app-settings">App Settings<a class="headerlink" href="#app-settings" title="Permanent link">&para;</a></h3>
+<p>Tabs: General, Access, Packages.</p>
+<ul>
+<li>General: declared description, join policy, and definition-declared typed settings. App name and slug are fixed by the definition. The danger zone offers Export archive, disable/re-enable, and owner-only uninstall requiring the exact slug and archive-export confirmation. No rename or immediate unlink occurs.</li>
+<li>Access: header with member count and Invite button. A secondary tab row switches People, Pending invitations, and Requests. People table lists name, email, role, and actions including role change, remove, and leave where permitted. Pending invitations list email, role, expiry, and revoke action. Invite creates a link-only invitation and displays the generated URL once for copying. Requests lists pending access requests with approve and deny actions. No email is sent by the kernel.</li>
+<li>Packages: read-only view of the app definition package, required modules with installed versions and constraints, reverse dependents, package health, and diagnostics. Modules are hub capabilities and are not configured or toggled per app. Package lifecycle and updates link to hub-level package administration.</li>
+<li>Shared module UI such as the Blocks drag-and-drop editor appears here through module components rather than app-owned duplicate controls.</li>
+</ul>
+<h3 id="notifications">Notifications<a class="headerlink" href="#notifications" title="Permanent link">&para;</a></h3>
+<p>Notifications include header unread count, recent popover, Local/Global scope and an unread-only toggle, app or hub badges, mark read, and mark all read.</p>
+<ul>
+<li>Header with unread count and Mark all read action.</li>
+<li>Scope tabs Local, shown only inside an app, and Global for all accessible app and hub notifications, plus an Unread toggle.</li>
+<li>List of notifications with title, body, app or hub badge, timestamp, link to target, and read state.</li>
+<li>Empty states for no notifications and no unread notifications without an All button.</li>
+</ul>
+<h3 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h3>
+<p>Search is implemented in v0.5.0 with hub and app-scoped screens, app/global/configured web scopes, escaped highlighted snippets, app badges, and topbar search links.</p>
+<ul>
+<li>Search form with inline query input and Search button; scope tabs switch This app, All apps, and Web.</li>
+<li>Scope buttons: This app when inside an app, All apps, and Web when configured.</li>
+<li>Results list with target title, app badge, safe highlighted snippet, and link.</li>
+<li>Empty and no-result states. Web scope explains when web search is not configured.</li>
+</ul>
+<h3 id="trash">Trash<a class="headerlink" href="#trash" title="Permanent link">&para;</a></h3>
+<p>Trash is implemented in v0.5.0 with the app overflow link, entry list, restore, permanent purge confirmation, and administrator-only actions.</p>
+<ul>
+<li>App-scoped Trash reachable from the app section overflow menu.</li>
+<li>List of soft-deleted items with entity label, title, deletion time, restore action, and permanent purge action with confirmation.</li>
+<li>Purge is restricted to users with admin permissions.</li>
+</ul>
+<h3 id="profile">Profile<a class="headerlink" href="#profile" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Account details form with display name and email.</li>
+<li>Change password form with current, new, and confirmation fields and password hint.</li>
+<li>Flash messages and temporary action feedback render as dismissible top-right toasts below the topbar. Errors stay announced as alerts; persistent form validation stays inline.</li>
+</ul>
+<h3 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Tabs: Info, System, Roles, and Users, visible per hub permission.</li>
+<li>Info shows hub version and the non-secret deployment configuration table.</li>
+<li>System contains the instance settings form with allow registration, invitation lifetime, minimum password length, session lifetime, maximum upload size, and base URL fields.</li>
+<li>Roles lists hub roles with icon-only edit and delete actions on custom roles only. Actions stay in one horizontal row in a compact non-wrapping column. Create and edit use dedicated role editor pages with name, description, permission checkboxes, and save or cancel actions. System roles are read-only and show no edit control.</li>
+<li>Users lists current and soft-deleted accounts with hub roles, account state, and icon-only edit, disable or enable, soft delete, and restore actions. Edit opens a dedicated user page with one role checkbox form and one Save action.</li>
+</ul>
+<h3 id="assistant-surfaces">Assistant Surfaces<a class="headerlink" href="#assistant-surfaces" title="Permanent link">&para;</a></h3>
+<p>These surfaces are provided by the Chat module.</p>
+<ul>
+<li>A floating assistant button appears on hub pages and non-Polyglav app pages and is hidden on auth routes and throughout the Polyglav app.</li>
+<li>The assistant opens as a floating card anchored above the bottom-right button with header showing Polyglav, current context label, a box-arrow-up-right link to the Polyglav app chat or apps window, and close button. The button stays visible while open and acts as a toggle. Clicking outside the floating card or pressing Escape closes it.</li>
+<li>The composer remains pinned to the bottom of the card. Scope controls use the shared search-popup icon control styling with transparent selected state, but behave as a radio group: This app inside an app, All apps everywhere, and Web only. Clicking the selected option clears it, leaving no context selected so the turn uses only the model knowledge pool. Switching scope clears transient turns and attachments.</li>
+<li>Empty state shows a context title, copy, and vertically stacked suggestion actions above the input.</li>
+<li>Turns show user prompt and safe assistant answer in a live region.</li>
+<li>Composer has an auto-growing textarea, attachment picker, attachment chips with remove actions, context radio controls on the left, and attachment, stop, and send actions on the right. Enter sends and Shift+Enter inserts a newline. The send button matches the comments composer round style: transparent when disabled or empty and accent-filled when ready. Status feedback appears above the action row.</li>
+<li>Context follows the current hub, app, page, record, or module route. Changing context resets transient turns and files.</li>
+<li>The Polyglav app provides full-page chat with a session sidebar, search, a plus-button new chat action beside the app sidebar menu, inline session title editing through the shared inline title component, export Markdown or JSON under the session actions menu, delete and restore, streaming output, thinking and tool activity, permission prompts, error retry, and copy actions. Its settings panel is composed into app settings and never shows stored secrets.</li>
+</ul>
+<h2 id="shared-components">Shared Components<a class="headerlink" href="#shared-components" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p>Shared inline title components render a title as heading text, activate a full-width input on click or keyboard by hiding the heading while editing, save on Enter or blur, cancel on Escape, and keep title typography consistent across Pages and Databases.</p>
+</li>
+<li>
+<p>Icon selectors use a reusable popup icon picker with a trigger, icon grid, selected state, hidden form field, outside-click close, and keyboard focus return.</p>
+</li>
+<li>
+<p>Buttons: default, primary, ghost, danger, small, disabled, and icon-only.</p>
+</li>
+<li>Form controls: text, email, password, search, select, textarea, checkbox, radio, file, field label, hint, and error text.</li>
+<li>Cards, widgets, list items, tables, badges, avatars, tabs, toolbars, search tabs, and code spans.</li>
+<li>Menus and popovers use one shared component built on native details elements with right alignment where needed, outside-click close, one open popover at a time, and Escape focus return. Cascading database menus share the same submenu styling.</li>
+<li>Dialog for confirmations and permission prompts with focus trap behavior.</li>
+<li>Toast stack with live region announcements.</li>
+<li>Alerts for error, success, and warning messages.</li>
+<li>Empty states with short explanation and primary action.</li>
+<li>Comment panel uses one shared borderless layout: author avatar, relative timestamp, status, body, anchor label, indented replies, attachment chips, and one compact composer with actions revealed on focus or content. Reply, Resolve, Edit, and Delete are icon-only buttons with accessible labels on the author line; Reply selects a reply target, inserts or preserves an author mention in the single composer, and shows a removable reply indicator.</li>
+<li>Markdown content styles limited to safe headings, paragraphs, lists, blockquotes, code, and preformatted blocks.</li>
+</ul>
+<h2 id="accessibility">Accessibility<a class="headerlink" href="#accessibility" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Target practical WCAG AA contrast in both themes.</li>
+<li>Provide a skip link to main content, one main landmark, labeled navigation regions, and labeled forms.</li>
+<li>Use visible focus outlines with offset and never remove focus indication without replacement.</li>
+<li>Menus, popovers, dialogs, and assistant sheets support keyboard navigation, Escape close, and focus return.</li>
+<li>Announce dynamic errors, toasts, and streaming status through appropriate live regions.</li>
+<li>Use native buttons for actions and links for navigation. No click handlers on generic containers.</li>
+<li>Respect reduced motion, support keyboard resizing, and keep touch targets usable on small screens.</li>
+<li>Decorative icons are hidden from assistive technology. Icon-only buttons require accessible names.</li>
+<li>Escape all user content. Agent Markdown renders through a safe subset without raw HTML.</li>
+</ul>
+<h2 id="responsive-behavior">Responsive Behavior<a class="headerlink" href="#responsive-behavior" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Above 1040 pixels: two or three column dashboard cards and full sidebar.</li>
+<li>Below 1040 pixels: dashboard widgets collapse to usable spans and grids reduce columns.</li>
+<li>Below 900 pixels: sidebar becomes an off-canvas panel with backdrop and topbar toggle. Main content padding reduces.</li>
+<li>Below 700 pixels: assistant sheet uses available width, tables become horizontally scrollable containers, and comment controls stay reachable.</li>
+<li>Below 600 pixels: page headers stack actions below copy, cards use single column, and auth cards reduce padding.</li>
+</ul>
+<h2 id="dates-and-times">Dates And Times<a class="headerlink" href="#dates-and-times" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Server-rendered and client-updated timestamps use semantic <code>&lt;time&gt;</code> elements with an ISO value and readable title.</li>
+<li>Display defaults to localized relative time such as <code>just now</code>, <code>1 hour ago</code>, or <code>2 days ago</code>; locale catalogs define relative strings and the absolute date format.</li>
+</ul>
+<h2 id="centralized-strings">Centralized Strings<a class="headerlink" href="#centralized-strings" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Kernel Python and shared JavaScript read user-facing messages from the centralized locale catalog.</li>
+<li>Templates pass translated strings for labels and messages where server rendering is used.</li>
+<li>Bundled package scripts load the same catalog through the shared i18n module instead of embedding user-facing English status, error, or confirmation strings.</li>
+<li>English is the initial locale. Layouts tolerate longer translations without clipping controls.</li>
+</ul>
+<h2 id="blocks-editor-primitives">Blocks Editor Primitives<a class="headerlink" href="#blocks-editor-primitives" title="Permanent link">&para;</a></h2>
+<p>The Blocks package supplies a reusable document-style editor macro, stylesheet, and ES module. Blocks render as a styled content area with a gutter for insert-below and drag handles, aside comment and action menus, task checkboxes, headings by level, list markers, quote, callout, code, divider, page-link, file, and image rendering. An empty writable editor shows an editable canvas with a placeholder instead of a separate empty panel; typing creates the first block, typing slash opens the block picker without leaving the slash character beside the placeholder, and Enter starts a new block. The status live region collapses completely while empty so it does not create spacing above the first block. Slash filtering state is held by the picker while the block remains empty and the placeholder is hidden during slash selection. Backgrounds stay contained inside block boundaries on hover and focus. The insert plus opens the block picker at the insertion point. The block menu includes Turn into choices, move, duplicate, and delete, and Backspace at a block start merges or removes blocks. Inline text saves debounce through the block API; Enter creates the next block, markdown shortcuts convert block types, Alt+ArrowUp and Alt+ArrowDown move blocks, and drag-and-drop uses before/after indicators. The slash picker is anchored to the active block with filtering, keyboard selection, page-link picking, and file or image upload. Controls are app-scoped, avoid inline event handlers, announce status through a live region, and respect reduced motion.</p>
+<p>The reusable comments panel includes auto-growing composers with attach buttons, optional mention popovers for people and pages, file chips with removal before upload, disabled send state, edit forms with expanded-state controls, delete and resolve/reopen actions, moderation visibility, attachment detach controls, and a polite live status region. Comment actions share the author line. Reply selects a parent comment for the single panel composer, adds or preserves the author mention, and exposes a removable reply indicator instead of rendering per-comment reply forms. All user content remains escaped and actions call the existing comment APIs.</p>
+<p>The Pages app landing shows real pages as a card grid with icon, title, update time, and nesting state, with an empty state that creates an untitled page directly. The Pages app adds an icon-bearing nested sidebar tree using native expandable details and a page-centric workspace inside a bordered page card. There is no duplicate page index screen; page management lives in the editor and page settings. Tree markup uses package templates and preserves escaping and keyboard-operable controls.</p>
+<p>The Pages app editor composes the shared Blocks editor with inline title and icon autosave, a paging menu for backlinks, history, settings, and page kinds, updated/version metadata, and a polite save-status live region. Title and icon edits update the page and coalesced snapshot through module APIs without reloading the document.</p>
+<p>The Pages app composes the Blocks editor without duplicating block controls. Pointer drag starts from the gutter handle, keyboard moves preserve focus, task toggles persist, and live status messages report saves and errors.</p>
+<p>The Pages app editor provides the anchored slash block picker listing every active block type including heading levels, page link, file, and image. It supports type filtering, ArrowUp/ArrowDown selection, Enter insertion, Escape close with focus return, a searchable page picker for page links, and polite live announcements.</p>
+<p>The Pages app renders page-link blocks as links with missing-page states, file blocks with named download links, and image blocks with previews and downloads. Choosing file or image from the block slash picker uploads through the Files API and updates the block in place, with explicit missing-file states after deletion.</p>
+<p>The Pages app editor embeds the reusable comments panel for page-level threads and shows block comments in a popover anchored to each block comment bubble with a count indicator. Both use the core API-backed reply, edit, resolve, delete, moderation, mention, chip, and attachment controls with live status and escaped content.</p>
+<p>The Pages app provides compact Backlinks, History, and Page settings subviews with back-to-page controls. Backlinks list active source pages. History lists versions with semver-style labels, Major and Minor badges, change summaries against the previous version, and an icon-only box-arrow-up-right link to a full read-only version page with a back link to the list and confirmed restore action. The current minor version has a Mark major popover with an optional label input. Page settings edit title, icon, and parent with placement, kind, and metadata fields in an advanced section, and expose confirmed recursive subtree delete to app Trash.</p>
+<p>The Pages app page kind management screen lists per-app kinds and edits field rows with key, label, type, and required state. It validates schemas through module services, exposes kinds in page settings, and does not seed pages or kinds beyond on-demand defaults.</p>
+<h2 id="databases-app-screens">Databases App Screens<a class="headerlink" href="#databases-app-screens" title="Permanent link">&para;</a></h2>
+<p>The Databases app landing shows real databases as a card grid with icon, title, description, and record, field, and view counts, with an empty state that creates an untitled database directly. The Databases app uses app-scoped package assets and a sidebar database list. There is no duplicate database index screen; the database heading uses the shared inline title component and icon picker, activating inline editing on click and keyboard activation. The database heading omits a redundant database-type badge. The database overflow menu includes Fields and views, Open as, Export CSV, and confirmed Archive database actions, with recovery through app Trash. Each database page provides view tabs with a visible compact plus button to add a view and real table, board, calendar, gallery, and list projections from persisted records. Table columns use vertical separators, and table headers include a dedicated trailing cell with a centered compact plus button to add a column. Quick add-view and add-column popovers anchor directly below their trigger. Compact create actions use neutral icon buttons and page-level create actions use primary buttons with a plus icon and label.</p>
+<p>The record editor supports side panel, centered dialog, and full-page routes, with typed controls, relation record pickers, accessible page-reference pickers, unavailable-reference states that omit target identifiers, saves, deletions, comments, and history restoration. Record history lists semver-style Major and Minor versions with change summaries, Mark major controls for the current version, icon-only links to full read-only version pages, and restore actions. The side record panel is a fixed right-side overlay with a backdrop and never narrows the table or other view content. Side and centered record headers keep a box-arrow-up-right full-page action beside close for saved records. Filters and multiple sorts persist in view configuration through module APIs; their toolbar triggers show active-count badges, each popup has one heading, and CSV exports the active filtered and sorted view. Database interaction errors appear inline in forms or as shared toasts instead of browser alerts. Table views include a trailing field-manager button that opens a left-aligned popup aligned to the trigger, with a stable width, left-aligned field names, drag handles, eye visibility toggles, and a separate inline edit view opened from the pencil action. Nested menu icon buttons keep their compact widths instead of inheriting full-width menu-item styling. Popup buttons retain normal button styling inside menus, including Add view, Add field, and Save. All field header and data cells render in the table with hidden state applied to invisible columns, so toggling visibility updates immediately without reloading. Newly created fields are appended to the active view order and shown by default. Field visibility and order persist per view in view configuration while Title remains the fixed first column. Board cards can be dragged between columns or moved with a per-card group selector; edits persist through the record API with optimistic movement and error rollback. Calendar view defaults to the month of the latest dated record, uses the selected record date when one is open or requested, highlights the focused day, and scrolls that day into view. The Fields and views designer and quick add popups edit typed fields, select options, relation targets, page-reference multiplicity, and view configurations with inline error feedback and a live status region. Board view creation selects a compatible select group field, calendar view creation selects a date field, and quick add-column forms expose the field type and type-specific configuration.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.top", "toc.follow", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

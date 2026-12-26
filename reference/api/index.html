@@ -1,0 +1,2944 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted app platform with Polyglav as the agent runtime">
+      
+      
+      
+        <link rel="canonical" href="https://polyglav.github.io/polyglav-hub/reference/api/">
+      
+      
+        <link rel="prev" href="../polyglav/">
+      
+      
+        <link rel="next" href="../ui/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>API - Polyglav Hub</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#api" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Polyglav Hub" class="md-header__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Polyglav Hub
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              API
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Polyglav Hub" class="md-nav__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Polyglav Hub
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../polyglav/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polyglav
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#base-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Base Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#envelopes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Envelopes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-ids-and-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request IDs And Logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-headers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Headers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#foundation-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foundation Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#identity-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identity Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installed-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installed Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-definitions-and-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Definitions And Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-enablement-and-visibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Enablement And Visibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-package-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Package Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instance-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instance Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#access-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access Requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memberships-and-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memberships And Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hub-roles-and-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub Roles And Users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-packages-and-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extension Packages And Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-routes-and-static-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Routes And Static Assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archive-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archive Export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archive-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archive Import
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safe-app-uninstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe App Uninstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resource-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resource Conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-resource-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Resource Shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-streaming-and-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Streaming And Chat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-chat-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Chat APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conventions-for-modules-and-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conventions For Modules And Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#block-types-and-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block Types and Blocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages-and-page-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages and Page Kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#databases-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Databases APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#base-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Base Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#envelopes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Envelopes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#error-codes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Error Codes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-ids-and-logging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request IDs And Logging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-headers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security Headers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#foundation-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Foundation Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#identity-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Identity Endpoints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installed-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installed Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-definitions-and-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Definitions And Installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-enablement-and-visibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Enablement And Visibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-package-diagnostics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Package Diagnostics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instance-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instance Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#invitations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Invitations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#access-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access Requests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#memberships-and-roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Memberships And Roles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hub-roles-and-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub Roles And Users
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-packages-and-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extension Packages And Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-routes-and-static-assets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Routes And Static Assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dashboard
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#revisions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revisions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trash
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archive-export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archive Export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#archive-import" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Archive Import
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#safe-app-uninstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Safe App Uninstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resource-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resource Conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-resource-shape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Resource Shape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-streaming-and-chat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Streaming And Chat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#app-chat-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        App Chat APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conventions-for-modules-and-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conventions For Modules And Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#block-types-and-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Block Types and Blocks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages-and-page-kinds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages and Page Kinds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#databases-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Databases APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h1>
+<p>Status: v0.12.0 adds hub role and user management APIs, app install permission enforcement, app-scoped chat session and profile APIs, and hub-wide assistant turns with SSE events. Databases APIs remain under app-scoped prefixes and require the app to declare the <code>databases</code> module dependency.</p>
+<h2 id="base-path">Base Path<a class="headerlink" href="#base-path" title="Permanent link">&para;</a></h2>
+<p>All JSON resources live under <code>/api/v1</code>. Health probes live at root paths <code>/healthz</code> and <code>/readyz</code> so deployment tooling does not depend on API versioning.</p>
+<h2 id="envelopes">Envelopes<a class="headerlink" href="#envelopes" title="Permanent link">&para;</a></h2>
+<p>Every <code>/api/v1</code> response uses one of two envelopes.</p>
+<p>Success:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"request_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>List resources place items in <code>data</code> with pagination metadata in <code>meta</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"request_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="p">,</span><span class="w"> </span><span class="nt">"offset"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Error:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"validation_error"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Name is required"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"details"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"field"</span><span class="p">:</span><span class="w"> </span><span class="s2">"name"</span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"request_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>meta.request_id</code> is always present and matches the <code>X-Request-ID</code> response header.</li>
+<li>A supplied <code>X-Request-ID</code> is echoed when it matches <code>[A-Za-z0-9._-]{1,128}</code>. Otherwise the server generates a new id.</li>
+<li>Error responses set <code>Cache-Control: no-store</code>.</li>
+<li><code>details</code> is optional and omitted when absent.</li>
+<li>Health probes return plain JSON objects without envelopes because they are deployment endpoints outside <code>/api/v1</code>.</li>
+</ul>
+<h2 id="error-codes">Error Codes<a class="headerlink" href="#error-codes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>HTTP</th>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>400</td>
+<td><code>bad_request</code></td>
+<td>Malformed request</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>unauthorized</code></td>
+<td>Missing or expired credentials</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>forbidden</code></td>
+<td>Authenticated but not allowed</td>
+</tr>
+<tr>
+<td>404</td>
+<td><code>not_found</code></td>
+<td>Resource does not exist in scope</td>
+</tr>
+<tr>
+<td>405</td>
+<td><code>method_not_allowed</code></td>
+<td>Method not supported</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>conflict</code></td>
+<td>Unique or state conflict</td>
+</tr>
+<tr>
+<td>413</td>
+<td><code>payload_too_large</code></td>
+<td>Upload or body exceeds limit</td>
+</tr>
+<tr>
+<td>415</td>
+<td><code>unsupported_media_type</code></td>
+<td>Unsupported content type</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>validation_error</code></td>
+<td>Semantic validation failed</td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>rate_limited</code></td>
+<td>Rate limit reached</td>
+</tr>
+<tr>
+<td>500</td>
+<td><code>internal_error</code></td>
+<td>Unhandled server error</td>
+</tr>
+<tr>
+<td>502</td>
+<td><code>upstream_error</code></td>
+<td>External provider or service failure</td>
+</tr>
+</tbody>
+</table>
+<p>Application code raises <code>ApiError(code, message, status, details)</code> or returns explicit errors. Unexpected exceptions log with the request id and return <code>internal_error</code> without leaking internals. Mutating cookie-authenticated requests without a matching CSRF token return <code>403 csrf_failed</code>.</p>
+<h2 id="authentication">Authentication<a class="headerlink" href="#authentication" title="Permanent link">&para;</a></h2>
+<p>Two credential types are supported:</p>
+<ul>
+<li>Browser cookie sessions. Cookies are HttpOnly, SameSite Lax, and Secure in production. Session lifetime is configurable. Mutating requests require a CSRF token sent as the <code>X-CSRF-Token</code> header for JSON requests or <code>_csrf</code> form field for HTML forms.</li>
+<li>Bearer API tokens for automation, with explicit scopes and revocation.</li>
+</ul>
+<p>The CSRF endpoint returns a token bound to the current session. Unauthenticated requests to protected resources return <code>401 unauthorized</code>. Authenticated requests without permission return <code>403 forbidden</code>.</p>
+<p>Rate limits cover login and registration by client address and account identifier. Rate-limited responses return <code>429 rate_limited</code> with retry metadata in <code>details</code>.</p>
+<h2 id="request-ids-and-logging">Request IDs And Logging<a class="headerlink" href="#request-ids-and-logging" title="Permanent link">&para;</a></h2>
+<p>Middleware assigns a request id to every request before routing and attaches it to the response and log filter context. Log lines include timestamp, level, logger name, request id, and message. The request id is safe to expose to clients and is used to correlate error reports.</p>
+<h2 id="security-headers">Security Headers<a class="headerlink" href="#security-headers" title="Permanent link">&para;</a></h2>
+<p>Responses include:</p>
+<ul>
+<li><code>X-Content-Type-Options: nosniff</code></li>
+<li><code>X-Frame-Options: DENY</code></li>
+<li><code>Referrer-Policy: no-referrer</code></li>
+<li><code>Permissions-Policy: camera=(), geolocation=(), microphone=()</code></li>
+<li><code>Content-Security-Policy</code> allowing same-origin scripts, styles, connections, forms, images, and data images, with frame ancestors denied.</li>
+<li><code>Strict-Transport-Security</code> when secure URLs are preferred and the request is secure.</li>
+</ul>
+<p>Health and API responses set <code>Cache-Control: no-store</code>.</p>
+<h2 id="foundation-endpoints">Foundation Endpoints<a class="headerlink" href="#foundation-endpoints" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/healthz</code></td>
+<td>Process liveness with status and version</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/readyz</code></td>
+<td>Database existence and migration readiness</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/meta</code></td>
+<td>API name, version, API version, and implemented capabilities</td>
+</tr>
+</tbody>
+</table>
+<p><code>/readyz</code> returns <code>503</code> with <code>status</code> set to <code>not_ready</code> and a reason or pending and mismatched migration lists when not ready. <code>/api/v1/meta</code> returns <code>data</code> with <code>name</code>, <code>version</code>, <code>api_version</code>, and <code>capabilities</code>.</p>
+<h2 id="identity-endpoints">Identity Endpoints<a class="headerlink" href="#identity-endpoints" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/auth/csrf</code></td>
+<td>Issue a signed CSRF token and cookie</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/register</code></td>
+<td>Register an account when registration is allowed. The first account receives the built-in administrator hub role and a session cookie is set</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/login</code></td>
+<td>Authenticate with email and password, apply rate limits, set a session cookie, and audit the login</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/logout</code></td>
+<td>Revoke the current session, audit logout, and clear the session cookie</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/auth/session</code></td>
+<td>Return the current user, authentication method, and cookie session metadata</td>
+</tr>
+</tbody>
+</table>
+<p>Registration accepts <code>email</code>, <code>display_name</code>, and <code>password</code>. Login accepts <code>email</code> and <code>password</code>. Successful registration returns <code>201</code>; login and session return <code>200</code> with <code>data.user</code> and <code>data.session</code> where applicable. Users never include password hashes. Mutating cookie requests require the <code>X-CSRF-Token</code> header or <code>_csrf</code> form field matching the CSRF cookie.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/me</code></td>
+<td>Return the authenticated user</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/me</code></td>
+<td>Update display name and email with uniqueness checks and audit</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/me/password</code></td>
+<td>Verify current password, update hash, revoke other sessions, audit</td>
+</tr>
+</tbody>
+</table>
+<p>Profile updates accept <code>display_name</code> and <code>email</code>. Password change accepts <code>current_password</code> and <code>new_password</code> and returns <code>422 validation_error</code> with field details when the current password is wrong or the new password violates policy.</p>
+<h2 id="installed-apps">Installed Apps<a class="headerlink" href="#installed-apps" title="Permanent link">&para;</a></h2>
+<p>Apps are created only by installing a packaged catalog definition or restoring an archive. There is no blank-app creation endpoint, no rename or slug change, and no immediate delete endpoint. App name and slug come from the definition.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps</code></td>
+<td>List installed accessible apps and unavailable installed app summaries for the current user</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;</code></td>
+<td>Return an installed app and the current membership</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;</code></td>
+<td>Update declared description and join policy; identity and module fields are rejected</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/join</code></td>
+<td>Join an installed open app as a member</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests</code></td>
+<td>Request access to an installed invite-only app</td>
+</tr>
+</tbody>
+</table>
+<p><code>unavailable_apps</code> entries include public app-card fields and join policy but omit owner and installation details. Attempts to change <code>name</code>, <code>slug</code>, <code>definition_key</code>, or <code>install_origin</code> return <code>422 validation_error</code>. Open apps reject access requests and invite-only apps reject direct joins.</p>
+<h2 id="app-definitions-and-installation">App Definitions And Installation<a class="headerlink" href="#app-definitions-and-installation" title="Permanent link">&para;</a></h2>
+<p>Signed-in users can list packaged app definitions. Installing requires <code>hub.apps.install</code>, which only the administrator role has by default. Installation derives the app name, slug, description, join policy, version, and dependency snapshot entirely from the definition. There is no blank-app creation endpoint and no user-supplied definition or slug parameter.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/app-definitions</code></td>
+<td>List catalog definitions with version, dependencies, installed state, installability, and structured diagnostics</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/app-definitions/&lt;definition_key&gt;/install</code></td>
+<td>Install the definition as one app instance owned by the caller; requires <code>hub.apps.install</code></td>
+</tr>
+</tbody>
+</table>
+<p>Installing checks the owning package, every required module version, the one-instance-per-definition rule, and package migration readiness. Dependency failures return <code>409 conflict</code> with <code>details.diagnostics</code>. Installing when the definition already has an instance returns <code>409 conflict</code> with <code>details.field = definition_key</code>. Successful installation returns <code>201</code>, stores the definition version, snapshots dependency constraints for the installed app, creates the owner membership, and audits <code>app.installed</code>.</p>
+<h2 id="app-settings">App Settings<a class="headerlink" href="#app-settings" title="Permanent link">&para;</a></h2>
+<p>Installed apps expose only settings declared by their app definition. Effective values include manifest defaults and stored overrides. Unknown keys and wrong types return <code>422 validation_error</code> with the setting key in <code>details.field</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/settings</code></td>
+<td>Return effective settings and declared setting metadata</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/settings</code></td>
+<td>Validate and persist declared setting overrides with audit</td>
+</tr>
+</tbody>
+</table>
+<p>Both require <code>app.settings.manage</code>. Settings never change module dependencies or module implementations.</p>
+<h2 id="app-enablement-and-visibility">App Enablement And Visibility<a class="headerlink" href="#app-enablement-and-visibility" title="Permanent link">&para;</a></h2>
+<p>Disabling an installed app hides it from lists and blocks direct app routes without deleting memberships, settings, dependency snapshots, or module data. An owner or administrator can re-enable it. Per-user visibility hides an app from that user's app lists and denies direct use while preserving owner and administrator access to settings for restoration.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/disable</code></td>
+<td>Disable an active installed app and audit the change</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/enable</code></td>
+<td>Re-enable a disabled app for a member with <code>app.settings.manage</code></td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/visibility/&lt;user_id&gt;</code></td>
+<td>Set per-user visibility with <code>{"visible": true|false}</code> and audit</td>
+</tr>
+</tbody>
+</table>
+<p>Disabled apps are excluded from accessible and unavailable app summaries and from open joining. Visibility false is also excluded from those summaries. A hidden member receives <code>404 not_found</code> on direct access; owners and administrators retain settings access.</p>
+<h2 id="app-package-diagnostics">App Package Diagnostics<a class="headerlink" href="#app-package-diagnostics" title="Permanent link">&para;</a></h2>
+<p>App members with <code>app.read</code> can inspect read-only package health for an installed app. The response exposes the installed and catalog app versions, owning package metadata, required modules with available versions and constraints, filtered reverse dependents, and installed-app diagnostics. Filesystem paths, executable entries, secrets, and other installed apps' identifiers are never returned.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/packages</code></td>
+<td>Return read-only package dependency and health diagnostics for an installed app</td>
+</tr>
+</tbody>
+</table>
+<p>Reverse dependents are limited to catalog modules and app definitions plus the current app instance. Package and module lifecycle changes remain hub-level operations gated by hub permissions.</p>
+<h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
+<p>Files are app-scoped, validated, stored locally under the data directory, and identified by UUID. API metadata omits storage paths. Uploads use multipart form data and enforce configured size and content-type validation.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/files</code></td>
+<td>List active files for the app</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/files</code></td>
+<td>Upload <code>file</code> with size, name, and content-type checks</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/files/&lt;file_id&gt;</code></td>
+<td>Download the file with a safe Content-Disposition header</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/files/&lt;file_id&gt;</code></td>
+<td>Soft delete file metadata and audit the action</td>
+</tr>
+</tbody>
+</table>
+<p>Read endpoints require <code>content.read</code> and writes require <code>content.write</code>.</p>
+<h2 id="comments">Comments<a class="headerlink" href="#comments" title="Permanent link">&para;</a></h2>
+<p>Comments use registered active target handlers with existence, access, anchor validation, title, and URL hooks. Lists include author metadata and attachment summaries. Replies must match the parent target, mentions notify app members, and replies notify the parent author.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments?target_type=&amp;target_id=</code></td>
+<td>List active comments and replies for a target</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments</code></td>
+<td>Create a comment or reply with opaque anchor, body, optional parent, and attachment IDs</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments/&lt;comment_id&gt;</code></td>
+<td>Edit the author's comment; owners and admins can moderate</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments/&lt;comment_id&gt;/resolve</code></td>
+<td>Resolve or reopen a thread with <code>resolved</code> boolean</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments/&lt;comment_id&gt;</code></td>
+<td>Soft delete the author's comment; owners and admins can moderate</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments/&lt;comment_id&gt;/attachments</code></td>
+<td>Attach an existing same-app file by <code>file_id</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/comments/&lt;comment_id&gt;/attachments/&lt;file_id&gt;</code></td>
+<td>Detach a file from the comment</td>
+</tr>
+</tbody>
+</table>
+<p>Comment writes require <code>comments.write</code>; reads require <code>content.read</code>. The reusable <code>comments_panel</code> macro renders threaded comments, status badges, attachment chips, and a composer.</p>
+<h2 id="notifications">Notifications<a class="headerlink" href="#notifications" title="Permanent link">&para;</a></h2>
+<p>Notifications are user-scoped inbox rows with optional app context. Creation suppresses self-notifications, deduplicates by actor, type, app, entity, and window, and dispatches only active registered delivery channels in isolation.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/notifications</code></td>
+<td>List the current user's notifications with <code>app_id</code>, <code>unread</code>, <code>limit</code>, and <code>offset</code> filters plus totals</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/notifications/unread-count</code></td>
+<td>Return unread count with optional <code>app_id</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/notifications/&lt;notification_id&gt;/read</code></td>
+<td>Mark one owned notification read</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/notifications/read-all</code></td>
+<td>Mark all owned unread notifications read with optional <code>app_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>All endpoints require authentication. A notification owned by another user is reported as <code>404 not_found</code>.</p>
+<h2 id="api-tokens">API Tokens<a class="headerlink" href="#api-tokens" title="Permanent link">&para;</a></h2>
+<p>Bearer API tokens authenticate automation without cookies or CSRF. Tokens use the <code>pgh_</code> marker prefix, are stored only as SHA-256 hashes, and reveal the raw token once at creation. Scopes are stored as metadata and validated against lowercase dotted or dashed identifiers; the default scope is <code>*</code>. Expired or revoked tokens are rejected with <code>401 unauthorized</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/tokens</code></td>
+<td>List active tokens for the current user without secrets</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/tokens</code></td>
+<td>Create a token from <code>name</code>, optional <code>scopes</code>, and optional future <code>expires_at</code>; returns the raw token once</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/tokens/&lt;token_id&gt;</code></td>
+<td>Revoke a token owned by the current user</td>
+</tr>
+</tbody>
+</table>
+<p>Session responses include <code>api_token</code> when authenticated by bearer token and <code>session</code> when authenticated by cookie.</p>
+<h2 id="instance-settings">Instance Settings<a class="headerlink" href="#instance-settings" title="Permanent link">&para;</a></h2>
+<p>Hub users with settings read or manage permission can read or update editable runtime settings. Deployment configuration values are shown without secrets; <code>SECRET_KEY</code> and <code>WEB_SEARCH_TOKEN</code> report only <code>set</code> or <code>unset</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instance/settings</code></td>
+<td>Return editable settings and non-secret deployment summary</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/instance/settings</code></td>
+<td>Validate and persist updates with audit</td>
+</tr>
+</tbody>
+</table>
+<p>Editable keys: <code>ALLOW_REGISTRATION</code> boolean, <code>BASE_URL</code> HTTP or HTTPS URL, <code>INVITATION_LIFETIME_DAYS</code> 1 to 365, <code>MAX_UPLOAD_BYTES</code> at least 1048576, <code>PASSWORD_MIN_LENGTH</code> 8 to 128, and <code>SESSION_LIFETIME_DAYS</code> 1 to 365. Stored values override deployment defaults at request time.</p>
+<h2 id="invitations">Invitations<a class="headerlink" href="#invitations" title="Permanent link">&para;</a></h2>
+<p>Invitations are link-only and never send email. The kernel stores only token hashes and returns the generated URL once at creation. Roles are <code>admin</code>, <code>member</code>, or <code>guest</code>; invitations cannot grant <code>owner</code>. Pending duplicates and existing member emails conflict.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/invitations</code></td>
+<td>Create an invitation for <code>email</code> and <code>role</code>, returning <code>invitation</code> and <code>invite_url</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/invitations</code></td>
+<td>List invitations with computed <code>pending</code>, <code>accepted</code>, <code>revoked</code>, or <code>expired</code> status; <code>pending=1</code> filters pending only</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/invitations/&lt;invitation_id&gt;</code></td>
+<td>Revoke an unaccepted invitation</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/invitations/&lt;token&gt;</code></td>
+<td>Publicly preview app name, invited email, role, status, and expiry without exposing invitation identifiers</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/invitations/&lt;token&gt;/accept</code></td>
+<td>Accept an invitation as the signed-in user whose email matches the invitation</td>
+</tr>
+</tbody>
+</table>
+<p>Creation and revocation require <code>app.invite</code>. Listing requires <code>app.members.read</code>. Acceptance requires authentication, a matching normalized email, an unexpired unrevoked token, and no existing membership. Expiry defaults to <code>INVITATION_LIFETIME_DAYS</code> and generated URLs use <code>BASE_URL</code>.</p>
+<h2 id="access-requests">Access Requests<a class="headerlink" href="#access-requests" title="Permanent link">&para;</a></h2>
+<p>Installed invite-only apps accept access requests from authenticated non-members. Requests create no membership until an authorized app administrator approves them. Open apps reject access requests in favor of direct joining.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/me/access-requests</code></td>
+<td>List the current user's access requests and statuses</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests</code></td>
+<td>Request access to an installed invite-only app with an optional message</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests</code></td>
+<td>List app access requests; <code>status=pending</code> filters pending requests</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests/&lt;request_id&gt;/approve</code></td>
+<td>Approve a pending request and create a member membership</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests/&lt;request_id&gt;/deny</code></td>
+<td>Deny a pending request</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/access-requests/&lt;request_id&gt;/cancel</code></td>
+<td>Cancel the requester's own pending request</td>
+</tr>
+</tbody>
+</table>
+<p>Listing requires <code>app.members.read</code>. Approval and denial require <code>app.members.manage</code>. Only the requester can cancel a pending request. A user can have one pending request per app.</p>
+<h2 id="memberships-and-roles">Memberships And Roles<a class="headerlink" href="#memberships-and-roles" title="Permanent link">&para;</a></h2>
+<p>App memberships use the <code>owner</code>, <code>admin</code>, <code>member</code>, and <code>guest</code> roles. Only owners can grant, change, or remove owner roles, and the last owner cannot leave or be removed. Users cannot change their own role or remove themselves through member administration.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/members</code></td>
+<td>List app members with user summary and role</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/members/&lt;user_id&gt;</code></td>
+<td>Change a member role with owner and last-owner protections</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/members/&lt;user_id&gt;</code></td>
+<td>Remove another member where permitted</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/leave</code></td>
+<td>Leave an app unless the caller is the last owner</td>
+</tr>
+</tbody>
+</table>
+<p>Member listing requires <code>app.members.read</code>. Role changes and removals require <code>app.members.manage</code>.</p>
+<h2 id="hub-roles-and-users">Hub Roles And Users<a class="headerlink" href="#hub-roles-and-users" title="Permanent link">&para;</a></h2>
+<p>Hub-wide permissions are separate from app roles. Built-in <code>administrator</code> has every hub permission and <code>member</code> has none. Custom roles may grant any subset of <code>hub.settings.read</code>, <code>hub.settings.manage</code>, <code>hub.users.read</code>, <code>hub.users.manage</code>, <code>hub.roles.read</code>, <code>hub.roles.manage</code>, <code>hub.packages.read</code>, <code>hub.packages.manage</code>, and <code>hub.apps.install</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instance/roles</code></td>
+<td>List hub roles with permissions</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/instance/roles</code></td>
+<td>Create a custom hub role</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instance/roles/&lt;role_id&gt;</code></td>
+<td>Show one hub role</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/instance/roles/&lt;role_id&gt;</code></td>
+<td>Update a custom role</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/instance/roles/&lt;role_id&gt;</code></td>
+<td>Delete an unassigned custom role</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instance/users</code></td>
+<td>List users with roles, optional <code>q</code>, <code>status</code> (<code>active</code> or <code>deleted</code>), <code>limit</code>, and <code>offset</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;</code></td>
+<td>Show one user with hub roles</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;/roles</code></td>
+<td>Replace hub roles using role keys</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;/disable</code></td>
+<td>Disable an account and revoke sessions</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;/enable</code></td>
+<td>Re-enable a disabled account</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;</code></td>
+<td>Soft delete an account and revoke sessions</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/instance/users/&lt;user_id&gt;/restore</code></td>
+<td>Restore a soft-deleted account</td>
+</tr>
+</tbody>
+</table>
+<p>System roles cannot be changed or deleted. Assigned roles cannot be deleted. The last active user with user or role management permissions cannot be demoted or disabled.</p>
+<h2 id="extension-packages-and-modules">Extension Packages And Modules<a class="headerlink" href="#extension-packages-and-modules" title="Permanent link">&para;</a></h2>
+<p>Package, module, and app-definition catalog entries are managed by hub permissions <code>hub.packages.read</code> and <code>hub.packages.manage</code>. Package and module lifecycle changes are hub-level operations and never happen per app. The catalog response omits executable entry paths and filesystem manifest paths.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/extensions/packages</code></td>
+<td>List packages, modules, app definitions, and persisted dependency edges</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/extensions/packages/&lt;key&gt;/enable</code></td>
+<td>Enable a package and audit the change</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/extensions/packages/&lt;key&gt;/disable</code></td>
+<td>Disable a package when no installed app or active module depends on it</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/extensions/modules/&lt;key&gt;/enable</code></td>
+<td>Enable a module after checking its package and dependency constraints</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/extensions/modules/&lt;key&gt;/disable</code></td>
+<td>Disable a module when no active module or installed app depends on it</td>
+</tr>
+</tbody>
+</table>
+<p>Unsafe disables return <code>409 conflict</code> with <code>details.dependents</code>. Modules with missing, disabled, or incompatible dependencies remain disabled and return <code>details.diagnostics</code>. Changes are audit logged.</p>
+<h2 id="package-routes-and-static-assets">Package Routes And Static Assets<a class="headerlink" href="#package-routes-and-static-assets" title="Permanent link">&para;</a></h2>
+<p>Package entry points register trusted blueprints with kernel context. Their package ownership is recorded so requests to disabled packages, disabled modules, or app packages without an enabled installed instance return <code>404 not_found</code>. App-package blueprints must resolve an installed app from a <code>slug</code> or <code>app_id</code> route parameter; missing authentication returns <code>401</code>, non-members return <code>403</code>, and missing or mismatched apps return <code>404</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/packages/&lt;package_key&gt;/static/&lt;path&gt;</code></td>
+<td>Serve an authenticated module package static asset when the package is active</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/a/&lt;slug&gt;/packages/&lt;package_key&gt;/static/&lt;path&gt;</code></td>
+<td>Serve an app-scoped static asset only to app members or authorized users whose app uses that package</td>
+</tr>
+</tbody>
+</table>
+<p>Static serving rejects path traversal and missing files with <code>404</code>. Package assets never expose manifest entry paths.</p>
+<h2 id="dashboard">Dashboard<a class="headerlink" href="#dashboard" title="Permanent link">&para;</a></h2>
+<p>Each user has an editable hub widget layout. Built-in widgets cover pending access requests and unread notifications for the Needs attention widget, and open comment threads for the Open comments widget. Active extension widgets registered through <code>add_widget</code> are merged into available choices. Widgets requiring unavailable modules are not listed.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/dashboard</code></td>
+<td>Return the effective widget layout and whether it is customized</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/dashboard</code></td>
+<td>Validate and save widget order, enabled state, and widths of 4, 6, or 12 columns</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/dashboard</code></td>
+<td>Reset the current user's layout to defaults</td>
+</tr>
+</tbody>
+</table>
+<p>Layouts are scoped per user and audit logged on change.</p>
+<h2 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h2>
+<p>Search is access-filtered per user. Global scope returns only documents from installed apps the user can access and see. App scope requires membership and the app id. Web scope uses the configured endpoint and reports whether one exists.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/search?q=&amp;scope=global|app|web&amp;app_id=&amp;limit=&amp;offset=</code></td>
+<td>Return query, scope, paginated local results, optional web results, and configuration state</td>
+</tr>
+</tbody>
+</table>
+<p>Queries are tokenized to safe terms before FTS matching. Snippets are plain text; UI highlighting escapes content and inserts <code>&lt;mark&gt;</code> around matched tokens. Results link only to local paths or HTTP(S) URLs.</p>
+<h2 id="revisions">Revisions<a class="headerlink" href="#revisions" title="Permanent link">&para;</a></h2>
+<p>Revisions are generic numbered snapshots for targets with active revision handlers. Recording requires target existence and optional access checks; restoring invokes the active handler.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/revisions?target_type=&amp;target_id=&amp;limit=&amp;offset=</code></td>
+<td>List revisions newest first with pagination</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/revisions</code></td>
+<td>Record a snapshot with target type, target id, JSON data, and optional reason</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/revisions/&lt;revision_id&gt;</code></td>
+<td>Show one snapshot in app scope</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/revisions/&lt;revision_id&gt;/restore</code></td>
+<td>Restore a snapshot through its active handler</td>
+</tr>
+</tbody>
+</table>
+<p>Read endpoints require <code>content.read</code>; writes require <code>content.write</code>. Unknown or inactive handlers return <code>422</code>, missing targets return <code>404</code>, and inaccessible targets return <code>403</code>.</p>
+<h2 id="trash">Trash<a class="headerlink" href="#trash" title="Permanent link">&para;</a></h2>
+<p>Trash entries reference active registered handlers and remain app scoped. Restore and purge invoke the registered handler in the current transaction.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/trash?limit=&amp;offset=</code></td>
+<td>List soft-deleted entries newest first</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/trash/&lt;entry_id&gt;/restore</code></td>
+<td>Restore an entry through its active handler</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/trash/&lt;entry_id&gt;</code></td>
+<td>Permanently purge an entry through its active handler</td>
+</tr>
+</tbody>
+</table>
+<p>Listing requires <code>app.read</code>; restore and purge require app administrator settings permission. Unknown or inactive handlers return <code>422</code>, and missing or cross-app entries return <code>404</code>. The app Trash screen is linked from the app overflow menu and exposes actions only to administrators.</p>
+<h2 id="archive-export">Archive Export<a class="headerlink" href="#archive-export" title="Permanent link">&para;</a></h2>
+<p>Archive export requires <code>app.export</code>, is bound to an installed app definition, and excludes secrets, sessions, API tokens, notifications, invitations, audit logs, and trash entries. Active export hooks are included only when their package owns the app or supplies a module in the app dependency closure. Stored files are verified against their SHA-256 checksums before export.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/export</code></td>
+<td>Download a ZIP archive with manifest, app data, and verified file blobs</td>
+</tr>
+</tbody>
+</table>
+<p>The web General settings screen exposes the same archive download. Operators can use <code>polyglav-hub export --app APP_ID --out ARCHIVE.zip</code>.</p>
+<h2 id="archive-import">Archive Import<a class="headerlink" href="#archive-import" title="Permanent link">&para;</a></h2>
+<p>Archive import restores active app data when the packaged definition is available, compatible, not installed, and matches the archived definition key and version exactly. Name, slug, and dependencies come from the catalog definition; there is no slug override.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/import</code></td>
+<td>Upload <code>file</code> multipart archive and restore an app instance</td>
+</tr>
+</tbody>
+</table>
+<p>Import validates archive size, uncompressed limits, duplicate/path traversal entries, required sections, file metadata and SHA-256 hashes, and exact definition version. Files are written atomically and removed on failure. Memberships and user references map by email; missing users are reported in <code>unresolved_users</code>. Core comments, attachments, revisions, anchors, snapshot data, access requests, settings, visibility, and extension ID mappings are remapped to new UUIDs. Search is rebuilt and the import is audited. The web <code>/apps/import</code> screen and <code>polyglav-hub import ARCHIVE.zip --owner USER_EMAIL</code> use the same service.</p>
+<h2 id="safe-app-uninstall">Safe App Uninstall<a class="headerlink" href="#safe-app-uninstall" title="Permanent link">&para;</a></h2>
+<p>Uninstall is owner-only (<code>app.delete</code>) and separate from archive export. It requires both the exact app slug and an explicit <code>archive_confirmed: true</code> acknowledgement. Uninstall runs active cleanup hooks scoped to the app owning package and its module dependency packages, removes kernel app rows including comments, revisions, trash, notifications, settings, access state, files metadata, and search documents, then deletes file blobs after the transaction commits. The package definition remains in the catalog for later install or archive import.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/uninstall</code></td>
+<td>Validate slug and archive acknowledgement, run cleanup hooks, and remove the installed app</td>
+</tr>
+</tbody>
+</table>
+<p>Missing or mismatched confirmation returns <code>422 validation_error</code>. Cleanup hook errors return <code>502 upstream_error</code> and roll back. The web General danger zone exposes the same form only to owners.</p>
+<h2 id="resource-conventions">Resource Conventions<a class="headerlink" href="#resource-conventions" title="Permanent link">&para;</a></h2>
+<p>Planned resource endpoints follow these conventions:</p>
+<ul>
+<li>Plural lowercase path segments such as <code>/api/v1/apps</code>, <code>/api/v1/invitations</code>, <code>/api/v1/notifications</code>.</li>
+<li>UUIDv4 identifiers as opaque strings.</li>
+<li>Timestamps as UTC ISO-8601 strings with timezone information.</li>
+<li>JSON request and response bodies use snake_case field names.</li>
+<li>Validation errors return <code>422 validation_error</code> with field details.</li>
+<li>Duplicate keys and state conflicts return <code>409 conflict</code>.</li>
+<li>List endpoints support <code>limit</code> and <code>offset</code> with bounded limits and stable ordering.</li>
+<li>App-scoped resources verify installed app state, membership, role permissions, and app visibility.</li>
+<li>Module and app endpoints are registered through extension runtime conventions so app-scoped routes cannot bypass app checks.</li>
+<li>App creation happens only by installing a packaged app definition or restoring an archive. Name and slug come from the definition.</li>
+<li>Cross-app references carry source and target app identifiers and require access to both apps when resolved.</li>
+<li>Deleting records is soft delete when the module or app supports trash. Regular lists hide deleted rows.</li>
+<li>Secrets are never returned in API responses.</li>
+</ul>
+<h2 id="core-resource-shape">Core Resource Shape<a class="headerlink" href="#core-resource-shape" title="Permanent link">&para;</a></h2>
+<p>The shell work package establishes the resource families below. Exact fields live with implementation tests and this document updates as each resource lands.</p>
+<ul>
+<li>Identity: register, login, logout, current session, CSRF token, password change, profile, API tokens, invitations and acceptance.</li>
+<li>Apps: list installed accessible and locked app summaries, show app, update declared description and join policy, join an open installed app, request access to a locked app, memberships, roles, invitations. There are no blank app creation, rename, slug change, or per-app module configuration endpoints.</li>
+<li>Catalog: list package app definitions, dependency versions and constraints, installed state, diagnostics, and install an app definition with at most one instance per definition. Package and module lifecycle operations are hub-level.</li>
+<li>Archive: export an app archive and import an archive to restore an app when its definition is not installed. Import rejects an already installed definition without overwriting data.</li>
+<li>Instance: editable instance settings, hub roles and permissions, users with soft deletion, package and module lifecycle, and deployment configuration summary without secrets.</li>
+<li>Dashboard: effective widgets, available widgets, save layout, reset layout.</li>
+<li>Notifications: list with unread filter and app context, unread count, mark read, mark all read, recent header items.</li>
+<li>Search: app scope, global scope, configured web scope, reindex operations under admin control.</li>
+<li>Trash: list soft-deleted handlers for an app, restore entry, purge entry with confirmation.</li>
+<li>Portability: export app archive download, import archive upload with validation errors.</li>
+</ul>
+<h2 id="agent-streaming-and-chat">Agent Streaming And Chat<a class="headerlink" href="#agent-streaming-and-chat" title="Permanent link">&para;</a></h2>
+<p>Chat turns stream over SSE with JSON event payloads and sequence ids. Event types are <code>turn.started</code>, <code>token</code>, <code>thinking</code>, <code>tool.started</code>, <code>tool.updated</code>, <code>tool.finished</code>, <code>permission.requested</code>, <code>permission.resolved</code>, <code>status</code>, <code>usage</code>, <code>footer</code>, <code>error</code>, <code>turn.cancelled</code>, and <code>turn.finished</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/chat/assistant/turns</code></td>
+<td>Start an assistant turn with <code>prompt</code>, <code>scope</code> (<code>app</code>, <code>all</code>, <code>web</code>, <code>none</code>), and <code>app_id</code> for app scope</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/chat/assistant/turns/&lt;turn_id&gt;</code></td>
+<td>Read current turn status and accumulated output</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/chat/assistant/turns/&lt;turn_id&gt;/events</code></td>
+<td>Stream SSE events, optional <code>after</code> sequence replay</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/chat/assistant/turns/&lt;turn_id&gt;/cancel</code></td>
+<td>Cancel one owned running turn</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/chat/assistant/turns/&lt;turn_id&gt;/decisions/&lt;request_id&gt;</code></td>
+<td>Allow, deny, or answer a pending permission or ask request</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/chat/tools?scope=&amp;app_id=</code></td>
+<td>List hub and app tools visible to the scope</td>
+</tr>
+</tbody>
+</table>
+<h2 id="app-chat-apis">App Chat APIs<a class="headerlink" href="#app-chat-apis" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions</code></td>
+<td>List the caller's sessions with optional search</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions</code></td>
+<td>Create a session with title, scope, and optional context app</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;</code></td>
+<td>Read a session and its turns</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;</code></td>
+<td>Rename a session</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;</code></td>
+<td>Soft delete a session into trash</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;/restore</code></td>
+<td>Restore a soft deleted session</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;/export?format=json\|md</code></td>
+<td>Export a transcript without secrets</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/sessions/&lt;session_id&gt;/turns</code></td>
+<td>Start a persisted app chat turn</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/turns/&lt;turn_id&gt;/events</code></td>
+<td>Stream app chat turn SSE events</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/turns/&lt;turn_id&gt;/cancel</code></td>
+<td>Cancel an app chat turn</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/turns/&lt;turn_id&gt;/decisions/&lt;request_id&gt;</code></td>
+<td>Resolve a pending permission or ask request</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile</code></td>
+<td>Read agent profile metadata and secret configured state</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile</code></td>
+<td>Update agent profile with <code>app.settings.manage</code></td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile/secret</code></td>
+<td>Store a provider API key outside the database with mode 0600</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile/secret</code></td>
+<td>Remove stored provider credentials</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile/connect</code></td>
+<td>Probe a provider, save credentials only on success, and return discovered models</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile/models</code></td>
+<td>Refresh provider models using stored credentials</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/chat/profile/test</code></td>
+<td>Probe the stored profile provider connection</td>
+</tr>
+</tbody>
+</table>
+<p>Assistant app scope requires app access and can use only tools from the current app's package closure. Global scope can address only apps the user can access and rechecks permissions per tool call. Web-only scope exposes no hub or app tools. No-context scope exposes no tools and answers only from model knowledge. Secrets are never returned by APIs or included in exports.</p>
+<h2 id="conventions-for-modules-and-apps">Conventions For Modules And Apps<a class="headerlink" href="#conventions-for-modules-and-apps" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Module and app API blueprints are registered by package entry points with kernel context.</li>
+<li>API responses use <code>api.responses.success</code> and <code>errors.json_error</code>.</li>
+<li>Services enforce app scope and permissions. Routes do not trust model or client supplied app ids beyond membership resolution.</li>
+<li>Every tenant table query filters by <code>app_id</code>.</li>
+<li>New resources add tests for success envelopes, error envelopes, validation, permissions, and cross-app isolation.</li>
+<li>Document changed endpoints and behaviors in this file in the same commit as code changes.</li>
+</ul>
+<h2 id="block-types-and-blocks">Block Types and Blocks<a class="headerlink" href="#block-types-and-blocks" title="Permanent link">&para;</a></h2>
+<p>Any app declaring the Blocks module can list active block types and read or mutate blocks through app-scoped endpoints; apps without that dependency receive <code>404 not_found</code>. Container handlers enforce container existence and access. Mutations and atomic reorders require <code>content.write</code>; reads require <code>content.read</code>. Unknown or inactive types and containers return <code>422 validation_error</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/block-types</code></td>
+<td>List active block types</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/blocks/&lt;container_type&gt;/&lt;container_id&gt;</code></td>
+<td>List active blocks in a container</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/blocks/&lt;container_type&gt;/&lt;container_id&gt;</code></td>
+<td>Create a block</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/blocks/item/&lt;block_id&gt;</code></td>
+<td>Update block type, text, or properties</td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/blocks/item/&lt;block_id&gt;</code></td>
+<td>Soft-delete a block</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/blocks/&lt;container_type&gt;/&lt;container_id&gt;/reorder</code></td>
+<td>Atomically reorder all active blocks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pages-and-page-kinds">Pages and Page Kinds<a class="headerlink" href="#pages-and-page-kinds" title="Permanent link">&para;</a></h2>
+<p>Apps declaring the Pages module dependency can manage tree pages and per-app page kinds; other apps receive <code>404 not_found</code>. Reads require <code>content.read</code>; tree mutations require <code>content.write</code>; kind management requires <code>app.settings.manage</code>. Page metadata is validated against the selected kind schema. Invalid moves and cycles return <code>409 conflict</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages</code></td>
+<td>List active pages</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages</code></td>
+<td>Create a page</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;</code></td>
+<td>Read a page</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;</code></td>
+<td>Update title, icon, kind, metadata, or parent</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;/move</code></td>
+<td>Move a page in the tree</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/pages/reorder</code></td>
+<td>Reorder sibling pages</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/page-kinds</code></td>
+<td>List page kinds</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/page-kinds</code></td>
+<td>Create a page kind</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/page-kinds/&lt;kind_key&gt;</code></td>
+<td>Update a page kind schema</td>
+</tr>
+</tbody>
+</table>
+<p><code>GET /api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;/backlinks</code> lists active source pages and block ids linking to the target page.</p>
+<p><code>POST /api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;/snapshot</code> records a coalesced page snapshot by default; pass <code>coalesce: false</code> for a distinct entry. <code>GET /api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;/history</code> lists page revisions. Core revision restore endpoints apply the registered page handler.</p>
+<p><code>DELETE /api/v1/apps/&lt;app_id&gt;/pages/&lt;page_id&gt;</code> soft-deletes the page subtree into app Trash. Restore and purge use the core trash endpoints with the registered <code>pages.page</code> handler.</p>
+<p>App archives owned by apps using Pages include the active <code>pages.data</code> extension payload. Import requires an active matching hook and remaps page and block identifiers in comments, revisions, and file/image block properties. Trash entries remain excluded.</p>
+<h2 id="databases-apis">Databases APIs<a class="headerlink" href="#databases-apis" title="Permanent link">&para;</a></h2>
+<p>All Databases endpoints require the app to declare the <code>databases</code> module dependency. Reads require <code>content.read</code>; schema, view, record, and delete mutations require <code>content.write</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases</code></td>
+<td>List or create databases</td>
+</tr>
+<tr>
+<td>GET/PATCH/DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;</code></td>
+<td>Read details, update metadata, or move to Trash</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/attributes</code></td>
+<td>List or create typed fields</td>
+</tr>
+<tr>
+<td>PATCH/DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/attributes/&lt;attribute_id&gt;</code></td>
+<td>Update or remove a field</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/views</code></td>
+<td>List or create table/board/calendar/gallery/list views</td>
+</tr>
+<tr>
+<td>PATCH/DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/views/&lt;view_id&gt;</code></td>
+<td>Update or remove a view</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/records</code></td>
+<td>Query records with a view or filters/sorts, or create a record</td>
+</tr>
+<tr>
+<td>GET/PATCH/DELETE</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/records/&lt;record_id&gt;</code></td>
+<td>Read, update, or move a record to Trash</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/records/&lt;record_id&gt;/snapshot</code></td>
+<td>Capture a revision snapshot</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/records/&lt;record_id&gt;/history</code></td>
+<td>List record revisions</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/&lt;database_id&gt;/export.csv</code></td>
+<td>Export filtered and sorted records as CSV</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/databases/page-references</code></td>
+<td>List accessible target pages for cross-app page fields</td>
+</tr>
+</tbody>
+</table>
+<p>Revision records include <code>kind</code> (<code>minor</code> for automatic snapshots or <code>major</code> for user-marked versions) and an optional <code>label</code>. Snapshot endpoints accept <code>kind</code> and <code>label</code>; major versions are never coalesced. Revision responses include semver-style <code>version_label</code> values: automatic minors progress as <code>1.1</code>, <code>1.2</code>, and marking the current version major changes it to <code>2.0</code>, with later automatic versions using <code>2.1</code>, <code>2.2</code>, and so on. Page and record history screens show version labels, major/minor badges, change summaries, current-version Mark major controls, and icon links to full-page read-only version previews with restore actions.</p>
+<p>Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return <code>{"unavailable": true}</code> only. Archive import/export uses the scoped <code>databases.data</code> hook.</p>
+<p>View configuration accepts <code>fields</code> as the ordered visible field list, <code>field_order</code> as the ordered full attribute list, <code>filters</code>, <code>sorts</code>, <code>open_mode</code>, and board or calendar settings. A <code>fields</code> list containing only the <code>title</code> sentinel displays only the fixed title column; an empty <code>fields</code> list keeps the default of showing all attributes. <code>field_order</code> preserves ordering for fields currently hidden from the view.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.top", "toc.follow", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

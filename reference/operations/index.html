@@ -1,0 +1,1331 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted app platform with Polyglav as the agent runtime">
+      
+      
+      
+        <link rel="canonical" href="https://polyglav.github.io/polyglav-hub/reference/operations/">
+      
+      
+        <link rel="prev" href="../ui/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Operations - Polyglav Hub</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#operations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Polyglav Hub" class="md-header__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Polyglav Hub
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Operations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Polyglav Hub" class="md-nav__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Polyglav Hub
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../polyglav/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polyglav
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-and-migrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database And Migrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#packages-and-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages And Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running The Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse Proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-and-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logging And Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-and-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing And Acceptance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup And Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#postgresql-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#database-and-migrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Database And Migrations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#packages-and-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Packages And Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running The Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reverse-proxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reverse Proxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Security
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-and-monitoring" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logging And Monitoring
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#testing-and-acceptance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Testing And Acceptance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#backup-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Backup And Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#postgresql-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PostgreSQL Path
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="operations">Operations<a class="headerlink" href="#operations" title="Permanent link">&para;</a></h1>
+<p>Status: operational guidance for v0.12.0 on top of v0.11.0. Identity, hub RBAC roles and user management, app catalog and shell, core services, Blocks and Pages modules and apps, the Databases module and app, archive flows, the Chat module with embedded Polyglav runtime and assistant scopes, and the Polyglav app are available. The interactive product demo is available at <code>demo/index.html</code>.</p>
+<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
+<p>Configuration resolves in this order:</p>
+<ol>
+<li>Built-in defaults in <code>src/polyglav_hub/config.py</code>.</li>
+<li>TOML values from the configuration file. The default path is <code>config.toml</code> in the working directory. Override it with <code>POLYGLAV_HUB_CONFIG</code> or the <code>--config</code> CLI argument where supported.</li>
+<li>Environment variables prefixed <code>POLYGLAV_HUB_</code> using uppercase configuration keys.</li>
+</ol>
+<p>Keys in TOML are lowercase. Environment variables use uppercase after the prefix. Booleans accept true, yes, on, and 1 or false, no, off, 0, and empty values. Invalid booleans raise a clear configuration error during startup.</p>
+<p>Core keys:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HOST</code></td>
+<td><code>127.0.0.1</code></td>
+<td>Bind address</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td><code>8080</code></td>
+<td>Bind port</td>
+</tr>
+<tr>
+<td><code>DEBUG</code></td>
+<td><code>false</code></td>
+<td>Development debug mode</td>
+</tr>
+<tr>
+<td><code>LOG_LEVEL</code></td>
+<td><code>INFO</code></td>
+<td>Application log level</td>
+</tr>
+<tr>
+<td><code>DATA_DIR</code></td>
+<td><code>data</code></td>
+<td>Runtime data directory</td>
+</tr>
+<tr>
+<td><code>DATABASE</code></td>
+<td><code>&lt;DATA_DIR&gt;/hub.sqlite3</code></td>
+<td>SQLite database path</td>
+</tr>
+<tr>
+<td><code>BASE_URL</code></td>
+<td><code>http://127.0.0.1:8080</code></td>
+<td>Public base URL used in links</td>
+</tr>
+<tr>
+<td><code>SECRET_KEY</code></td>
+<td>development placeholder</td>
+<td>Session and token signing secret</td>
+</tr>
+<tr>
+<td><code>ALLOW_REGISTRATION</code></td>
+<td><code>true</code></td>
+<td>Whether open registration is allowed</td>
+</tr>
+<tr>
+<td><code>TRUST_PROXY_HEADERS</code></td>
+<td><code>false</code></td>
+<td>Trust one reverse proxy hop</td>
+</tr>
+<tr>
+<td><code>SESSION_COOKIE_SECURE</code></td>
+<td><code>false</code></td>
+<td>Secure session cookie flag</td>
+</tr>
+<tr>
+<td><code>PREFER_SECURE_URLS</code></td>
+<td><code>false</code></td>
+<td>Prefer HTTPS URLs and HSTS</td>
+</tr>
+<tr>
+<td><code>WEB_SEARCH_URL</code></td>
+<td>empty</td>
+<td>Optional web search endpoint</td>
+</tr>
+<tr>
+<td><code>WEB_SEARCH_TOKEN</code></td>
+<td>empty</td>
+<td>Optional web search bearer token</td>
+</tr>
+<tr>
+<td><code>PACKAGES_DIRS</code></td>
+<td>empty</td>
+<td>Optional explicit local package directories for development; installed distributions are discovered through entry points</td>
+</tr>
+</tbody>
+</table>
+<p><code>config.toml</code> is ignored by git. Commit <code>config.example.toml</code> changes when adding keys. Never commit real secrets.</p>
+<h2 id="database-and-migrations">Database And Migrations<a class="headerlink" href="#database-and-migrations" title="Permanent link">&para;</a></h2>
+<p>SQLite is used for development and tests. The database path is resolved to an absolute path at startup. The data directory is created when missing.</p>
+<p>Explicit CLI commands:</p>
+<div class="highlight"><pre><span></span><code>polyglav-hub<span class="w"> </span>db<span class="w"> </span>upgrade
+polyglav-hub<span class="w"> </span>db<span class="w"> </span>status
+</code></pre></div>
+<p><code>db upgrade</code> applies pending forward-only migrations and prints each applied version. <code>db status</code> prints applied, pending, and mismatched migrations. A checksum mismatch stops migration and requires investigation. Never edit an applied migration; add a new forward-only migration.</p>
+<p>Runtime database pragmas enable foreign keys, WAL journal mode, normal synchronous mode, busy timeout, and trusted schema off. Transactions use <code>BEGIN IMMEDIATE</code> for writes. Keep transactions short. Do not run multiple writers against one SQLite file and do not treat SQLite as a multi-node production database.</p>
+<h2 id="packages-and-updates">Packages And Updates<a class="headerlink" href="#packages-and-updates" title="Permanent link">&para;</a></h2>
+<p>Reusable modules and product apps are independently versioned packages. Bundled and externally installed Python packages use the same manifest and dependency contract.</p>
+<ul>
+<li>Operators install trusted packages through deployment or package tooling, never through browser uploads.</li>
+<li>Discovery uses installed Python distribution metadata. Explicit local package directories exist only for development.</li>
+<li>Before updating a module or package, inspect its dependents, their required version constraints, and its migrations.</li>
+<li>An update that violates an installed app or module constraint is blocked with a diagnostic. Do not force an update around a dependency constraint.</li>
+<li>Synchronize the catalog and apply package migrations with <code>polyglav-hub packages sync</code>. The command prints package keys and, when migrations were applied, a separate applied package migrations section. Incompatible updates to existing dependents are blocked with structured diagnostics before catalog changes are stored.</li>
+<li>App package views are read-only. Enable, disable, and update operations happen at hub level.</li>
+</ul>
+<h2 id="running-the-server">Running The Server<a class="headerlink" href="#running-the-server" title="Permanent link">&para;</a></h2>
+<p>Development:</p>
+<div class="highlight"><pre><span></span><code>polyglav-hub<span class="w"> </span>db<span class="w"> </span>upgrade
+polyglav-hub<span class="w"> </span>serve<span class="w"> </span>--host<span class="w"> </span><span class="m">127</span>.0.0.1<span class="w"> </span>--port<span class="w"> </span><span class="m">8080</span>
+</code></pre></div>
+<p>Production with WSGI:</p>
+<div class="highlight"><pre><span></span><code>polyglav-hub<span class="w"> </span>db<span class="w"> </span>upgrade
+gunicorn<span class="w"> </span>--bind<span class="w"> </span><span class="m">0</span>.0.0.0:8080<span class="w"> </span>--workers<span class="w"> </span><span class="m">1</span><span class="w"> </span>--threads<span class="w"> </span><span class="m">8</span><span class="w"> </span>polyglav_hub.wsgi:app
+</code></pre></div>
+<p>The health endpoint is <code>/healthz</code>. The readiness endpoint <code>/readyz</code> reports whether the database exists and migrations are current. Both set no-store caching.</p>
+<p>Request logs include timestamp, level, logger name, request id, and message. Clients can send a safe <code>X-Request-ID</code> matching letters, digits, dot, underscore, or dash up to 128 characters and receive it back on responses.</p>
+<h2 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h2>
+<p>Build:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>polyglav-hub<span class="w"> </span>.
+</code></pre></div>
+<p>Run:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>polyglav-hub<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:8080:8080<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">POLYGLAV_HUB_SECRET_KEY</span><span class="o">=</span>change-me<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/data:/data"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>polyglav-hub
+</code></pre></div>
+<p>The image runs as a non-root user, stores data under <code>/data</code>, applies migrations on startup through the entrypoint, and runs gunicorn with one worker and threads. The container exposes port 8080 and defines a health check against <code>/healthz</code>. Compose example is in <code>docker-compose.yml.example</code>.</p>
+<h2 id="reverse-proxy">Reverse Proxy<a class="headerlink" href="#reverse-proxy" title="Permanent link">&para;</a></h2>
+<p>The hub binds loopback by default. A reverse proxy is the intended network entry point.</p>
+<ul>
+<li>Proxy to <code>127.0.0.1:8080</code> and keep the bind host unchanged.</li>
+<li>Raise <code>client_max_body_size</code> above the configured maximum upload size so uploads and future archive imports are not rejected.</li>
+<li>Raise <code>proxy_read_timeout</code> for long agent turns and disable buffering for event streams.</li>
+<li>Overwrite <code>X-Forwarded-For</code> with the client address. Do not append untrusted client-supplied values when the hub trusts the first entry.</li>
+<li>Keep the hub port closed in the firewall and expose only the proxy port.</li>
+<li>Set <code>BASE_URL</code> to the public address used in invitation links.</li>
+<li>Set <code>SESSION_COOKIE_SECURE</code> and <code>PREFER_SECURE_URLS</code> once the proxy terminates TLS.</li>
+<li>Set <code>TRUST_PROXY_HEADERS=true</code> only when a trusted proxy is in front of the hub.</li>
+</ul>
+<p>Example nginx server block:</p>
+<div class="highlight"><pre><span></span><code><span class="k">server</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kn">listen</span><span class="w"> </span><span class="mi">80</span><span class="p">;</span>
+<span class="w">    </span><span class="kn">server_name</span><span class="w"> </span><span class="s">hub.example.com</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kn">client_max_body_size</span><span class="w"> </span><span class="mi">512m</span><span class="p">;</span>
+
+<span class="w">    </span><span class="kn">location</span><span class="w"> </span><span class="s">/</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kn">proxy_pass</span><span class="w"> </span><span class="s">http://127.0.0.1:8080</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Real-IP</span><span class="w"> </span><span class="nv">$remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-For</span><span class="w"> </span><span class="nv">$remote_addr</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Proto</span><span class="w"> </span><span class="nv">$scheme</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_set_header</span><span class="w"> </span><span class="s">X-Forwarded-Host</span><span class="w"> </span><span class="nv">$host</span><span class="p">;</span>
+
+<span class="w">        </span><span class="kn">proxy_connect_timeout</span><span class="w"> </span><span class="s">10s</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_read_timeout</span><span class="w"> </span><span class="s">3600s</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_send_timeout</span><span class="w"> </span><span class="s">3600s</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_buffering</span><span class="w"> </span><span class="no">off</span><span class="p">;</span>
+<span class="w">        </span><span class="kn">proxy_request_buffering</span><span class="w"> </span><span class="no">off</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Validate and reload:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>nginx<span class="w"> </span>-t
+sudo<span class="w"> </span>systemctl<span class="w"> </span>reload<span class="w"> </span>nginx
+</code></pre></div>
+<h2 id="security">Security<a class="headerlink" href="#security" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Keep secrets in configuration or environment, never in the database or committed files.</li>
+<li>Keep app-scoped credential files mode 0600 outside the database and exports.</li>
+<li>Serve production traffic over HTTPS behind a reverse proxy and enable secure cookies and HSTS.</li>
+<li>Keep CSP, frame denial, referrer policy, and permissions policy active.</li>
+<li>Rate limit authentication and agent chat endpoints.</li>
+<li>Validate uploads, paths, sizes, and content types.</li>
+<li>Escape all user content and render agent Markdown through a safe subset.</li>
+<li>Test tenant isolation for every resource.</li>
+<li>Audit admin and security-sensitive actions.</li>
+<li>Treat installed package code as trusted. Do not allow browser uploads of executable packages.</li>
+<li>Never display deployment secrets on settings screens or return them in APIs.</li>
+<li>Do not log prompt content, tokens, or secrets in request logs.</li>
+</ul>
+<h2 id="logging-and-monitoring">Logging And Monitoring<a class="headerlink" href="#logging-and-monitoring" title="Permanent link">&para;</a></h2>
+<p>Application logs go to standard error with a consistent format and request id filter. Container deployments collect stderr. Health probes:</p>
+<ul>
+<li><code>/healthz</code> checks process liveness and version.</li>
+<li><code>/readyz</code> checks database presence and migration readiness.</li>
+</ul>
+<p>Monitor readiness failures for missing database or pending migrations after deployment. Correlate client-reported errors with <code>X-Request-ID</code> and <code>meta.request_id</code>.</p>
+<h2 id="testing-and-acceptance">Testing And Acceptance<a class="headerlink" href="#testing-and-acceptance" title="Permanent link">&para;</a></h2>
+<p>Local verification:</p>
+<div class="highlight"><pre><span></span><code>pytest<span class="w"> </span>-q
+ruff<span class="w"> </span>check<span class="w"> </span>src<span class="w"> </span>tests<span class="w"> </span>scripts
+python<span class="w"> </span>-m<span class="w"> </span>compileall<span class="w"> </span>-q<span class="w"> </span>src<span class="w"> </span>scripts
+mypy<span class="w"> </span>src/polyglav_hub/auth.py<span class="w"> </span>src/polyglav_hub/config.py<span class="w"> </span>src/polyglav_hub/csrf.py<span class="w"> </span>src/polyglav_hub/db.py<span class="w"> </span>src/polyglav_hub/errors.py<span class="w"> </span>src/polyglav_hub/i18n.py<span class="w"> </span>src/polyglav_hub/middleware.py<span class="w"> </span>src/polyglav_hub/migrations.py<span class="w"> </span>src/polyglav_hub/security.py
+coverage<span class="w"> </span>run<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q
+coverage<span class="w"> </span>report
+python<span class="w"> </span>scripts/smoke.py
+</code></pre></div>
+<p>CI runs the test suite on Python 3.11 through 3.14, separate lint, type, coverage, package, smoke, and Docker checks. The <code>dev</code> extra includes pytest, ruff, mypy, and coverage. The build check builds the wheel and source distribution, validates metadata, and confirms package data is present in the wheel.</p>
+<p>The smoke script uses a temporary data directory, applies migrations through the CLI, starts a real server on a free loopback port, and checks health, readiness, and the API envelope. It does not use a real provider network.</p>
+<p>Acceptance evidence for a work package records the exact commands run and outcomes in the final work commit. Release evidence covers full pytest, ruff, compileall, smoke, container checks where available, and documentation matching code.</p>
+<p>v0.11.0 acceptance evidence (2026-12-20):</p>
+<ul>
+<li><code>pytest -q</code>: <code>265 passed in 328.06s (0:05:28)</code>.</li>
+<li><code>ruff check src tests scripts</code>: all checks passed.</li>
+<li><code>python -m compileall -q src scripts</code>: passed.</li>
+<li><code>python scripts/smoke.py</code>: passed all checks through logout.</li>
+</ul>
+<p>v0.12.0 acceptance evidence (2026-12-21):</p>
+<ul>
+<li><code>pytest -q</code>: <code>287 passed in 386.98s (0:06:26)</code>.</li>
+<li><code>ruff check src tests scripts</code>: all checks passed.</li>
+<li><code>python -m compileall -q src scripts</code>: passed.</li>
+<li><code>python scripts/smoke.py</code>: passed all checks through logout.</li>
+</ul>
+<h2 id="backup-and-recovery">Backup And Recovery<a class="headerlink" href="#backup-and-recovery" title="Permanent link">&para;</a></h2>
+<p>For SQLite development or single-node use:</p>
+<ol>
+<li>Stop the service or use SQLite backup tooling that accounts for WAL state.</li>
+<li>Copy the database file together with any WAL and shared-memory files when copying live, or run a checkpoint and copy a consistent snapshot.</li>
+<li>Copy the data directory containing uploads and future app secret directories according to backup policy. Secrets are backed up separately and excluded from app exports.</li>
+<li>Verify restoration into a temporary directory and run <code>polyglav-hub db status</code> before returning to service.</li>
+</ol>
+<p>App-level export and import exclude secrets, sessions, tokens, and notifications.</p>
+<h2 id="postgresql-path">PostgreSQL Path<a class="headerlink" href="#postgresql-path" title="Permanent link">&para;</a></h2>
+<p>The storage boundary keeps domain code independent of SQLite specifics where practical. A PostgreSQL path requires:</p>
+<ul>
+<li>A PostgreSQL migration track for kernel and package migrations.</li>
+<li>A PostgreSQL connection and transaction implementation behind the storage boundary.</li>
+<li>A PostgreSQL search backend replacing FTS5 behind the search interface.</li>
+<li>A job and event runner for agent turns replacing in-process execution.</li>
+<li>Deployment configuration for pooled connections.</li>
+<li>Integration tests against PostgreSQL before documenting it as supported.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process exits during startup with file not found for config</td>
+<td><code>POLYGLAV_HUB_CONFIG</code> or <code>--config</code> path and file existence</td>
+</tr>
+<tr>
+<td>Readiness returns not_ready database_missing</td>
+<td><code>DATA_DIR</code> and <code>DATABASE</code> paths and volume mounts</td>
+</tr>
+<tr>
+<td>Readiness returns pending migrations</td>
+<td>Run <code>polyglav-hub db upgrade</code> with the same configuration</td>
+</tr>
+<tr>
+<td>Migration checksum mismatch</td>
+<td>Do not edit applied migrations. Add a new forward-only migration and investigate local drift</td>
+</tr>
+<tr>
+<td>Invalid boolean configuration error</td>
+<td>Environment variable spelling and allowed true or false values</td>
+</tr>
+<tr>
+<td>Unreachable from another machine</td>
+<td>Hub binds loopback. Configure a reverse proxy and firewall rather than exposing port 8080</td>
+</tr>
+<tr>
+<td>Upload or archive rejected with 413</td>
+<td>Proxy <code>client_max_body_size</code> and configured upload limits</td>
+</tr>
+<tr>
+<td>Streaming absent</td>
+<td>Select embedded runtime where available and check proxy buffering for event streams</td>
+</tr>
+<tr>
+<td>Stale theme or missing assets</td>
+<td>Static asset paths and CSP headers allow same-origin assets</td>
+</tr>
+<tr>
+<td>CSRF errors on writes</td>
+<td>Send the session cookie and matching CSRF token, and verify proxy preserves headers and host</td>
+</tr>
+</tbody>
+</table>
+<p>Pages app coverage exercises the complete product flow: nested tree, shared blocks, links, file/image uploads, page and block comments with notifications, history restore, subtree trash restore, search, trusted tool context, archive export/import remapping, uninstall cleanup, and rendered accessibility states.</p>
+<p>Databases module and app coverage exercises typed fields, relations, cross-app page references with both-app access checks, all five view types, filters and sorting, CSV, comments, revisions, database and record trash, search, tools, archive remapping, uninstall cleanup, and rendered accessibility states. Real-server smoke verifies the full Databases product flow.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.top", "toc.follow", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

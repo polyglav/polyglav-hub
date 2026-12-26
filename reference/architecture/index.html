@@ -1,0 +1,1594 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted app platform with Polyglav as the agent runtime">
+      
+      
+      
+        <link rel="canonical" href="https://polyglav.github.io/polyglav-hub/reference/architecture/">
+      
+      
+        <link rel="prev" href="../../changelog/">
+      
+      
+        <link rel="next" href="../modules/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Architecture - Polyglav Hub</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Polyglav Hub" class="md-header__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Polyglav Hub
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Polyglav Hub" class="md-nav__button md-logo" aria-label="Polyglav Hub" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Polyglav Hub
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Install
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../backlog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backlog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#platform-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Platform Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-dependencies-and-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Dependencies And Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-module-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Module Ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tenancy-and-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tenancy And Identity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage Boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extension Runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-cutting-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-Cutting Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cross-Cutting Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#revisions-and-trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revisions And Trash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#portability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#product-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Product Demo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#future-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Future Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../polyglav/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Polyglav
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#purpose" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Purpose
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-layers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Layers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#platform-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Platform Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#package-dependencies-and-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Package Dependencies And Updates
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#shared-module-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shared Module Ownership
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request Lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tenancy-and-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tenancy And Identity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Data Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#storage-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage Boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extension-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extension Runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#agent-runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent Runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cross-cutting-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-Cutting Services
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cross-Cutting Services">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notifications" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notifications
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#revisions-and-trash" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Revisions And Trash
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#portability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portability
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Audit
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#product-demo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Product Demo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#future-apps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Future Apps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h1>
+<p>Status: platform architecture. v0.1.0 implements the foundation layer. v0.2.0 adds identity, sessions, CSRF, tokens, instance settings and administrators, installed apps, memberships, invitations, access requests, roles, permissions, audit, and isolation coverage. v0.3.0 adds extension manifests, distribution discovery, catalog storage, dependency diagnostics, package migrations, guarded routes, lifecycle safeguards, and runtime registries. v0.4.0 adds the server-rendered shell and administrative screens. v0.5.0 adds files, comments, notifications, search, revisions, trash, export/import, and uninstall cleanup. v0.6.0 adds Blocks and Pages modules. v0.7.0 adds the Pages app. v0.8.0 adds the Databases module. v0.9.0 adds the Databases app. v0.10.0 and v0.11.0 refine shell screens, database controls, revisions, notifications, and add the interactive product demo. v0.12.0 adds hub RBAC roles, permissions, user management, app install permission, per-user hide and manage actions, the Chat module with embedded Polyglav runtime, streaming events, permission broker, tool bridge, app-scoped profiles and secrets, assistant scopes, and the Polyglav app.</p>
+<h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
+<p>Polyglav Hub is a self-hosted, app-agnostic application platform. The kernel provides identity, installed apps, membership, invitations, request access, RBAC, settings, package and module registries, audit, an API, and a monochrome UI shell. Modules provide shared capabilities, tables, services, and UI primitives. Apps provide domain products and data. Polyglav is the central agent runtime.</p>
+<p>Apps can be added as trusted packages without kernel branches. Apps depend on modules instead of reimplementing shared capabilities, and modules are never configured per app.</p>
+<h2 id="runtime-layers">Runtime Layers<a class="headerlink" href="#runtime-layers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>Browser
+  Jinja server-rendered shell and ES modules
+  /api/v1 and SSE
+Flask application
+  web routes
+  api resources
+  kernel services
+  module services
+  app services
+  extension runtime
+Storage boundary
+  SQLite for development and test
+  PostgreSQL path for production
+External systems
+  Polyglav providers
+  optional web search endpoint
+  future SMTP delivery
+</code></pre></div>
+<ul>
+<li><code>src/polyglav_hub/</code>: kernel Python package.</li>
+<li><code>src/polyglav_hub/app.py</code>: Flask application factory.</li>
+<li><code>src/polyglav_hub/config.py</code>: defaults, TOML, environment.</li>
+<li><code>src/polyglav_hub/db.py</code>: DB-API boundary, transactions, row mapping.</li>
+<li><code>src/polyglav_hub/migrations.py</code>: forward-only migration runner and status.</li>
+<li><code>src/polyglav_hub/domain/</code>: kernel domain services.</li>
+<li><code>src/polyglav_hub/api/</code>: JSON resources and envelopes.</li>
+<li><code>src/polyglav_hub/web/</code>: server-rendered routes.</li>
+<li><code>src/polyglav_hub/templates/</code>: Jinja shell and components.</li>
+<li><code>src/polyglav_hub/static/</code>: design tokens, CSS, and ES modules.</li>
+<li><code>src/polyglav_hub/extensions/</code>: package, module, and app registries and runtime.</li>
+<li>Installed Python distributions or <code>packages/</code>: trusted packages with manifests, modules, app definitions, migrations, templates, and static assets.</li>
+<li><code>demo/index.html</code>: separate self-contained product demo with simulated data.</li>
+</ul>
+<h2 id="platform-model">Platform Model<a class="headerlink" href="#platform-model" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kernel</td>
+<td>Identity, installed apps, membership, invitations, request access, RBAC, settings, package and module registries, UI shell, API, audit, extension runtime, and agent runtime bridge</td>
+</tr>
+<tr>
+<td>Package</td>
+<td>Independently versioned trusted deployable bundle with manifest, entry, migrations, code, templates, static assets, and declared modules or app definitions</td>
+</tr>
+<tr>
+<td>Module</td>
+<td>Shared hub capability with a manifest, migrations, services, routes, tables, templates, reusable UI primitives, API, and tools</td>
+</tr>
+<tr>
+<td>App definition</td>
+<td>Installable product shape declared by a package with required modules, routes, navigation, permissions, settings, widgets, and tools</td>
+</tr>
+<tr>
+<td>App instance</td>
+<td>Installed app in a hub with slug, name, members, declared settings, sidebar, routes, and app-scoped data</td>
+</tr>
+</tbody>
+</table>
+<p>Rules:</p>
+<ul>
+<li>Packages are trusted code installed by deployment or command line. Browser uploads are never executed.</li>
+<li>Reusable modules and product apps have separate package boundaries. A package may declare a module or an app definition, not a user-composed combination.</li>
+<li>Package and component versions are independent of the hub version. Every dependency uses a version constraint.</li>
+<li>Bundled packages ship with the deployed application. External packages are installed as Python distributions. Both are discovered through installed distribution metadata or explicit entry points. Configured local directories are explicit development overrides.</li>
+<li>Modules are enabled for the hub. They declare versions, API compatibility, migrations, and contracts.</li>
+<li>App definitions declare versioned module dependencies with <code>depends_on</code>.</li>
+<li>Installing or enabling an app checks that required modules are enabled and compatible. Missing or incompatible dependencies block installation with clear diagnostics.</li>
+<li>Modules are not configured per app and cannot be swapped differently for one app instance.</li>
+<li>Users install apps from the catalog or restore them from archives. There is no blank app creation path.</li>
+<li>Each app definition has at most one installed instance in a hub.</li>
+<li>App names and slugs come from the definition. Eligible app settings are declared by the definition.</li>
+<li>Disabling an app or module hides routes and navigation and never deletes data. Installed app disablement preserves memberships, settings, dependencies, and module rows so it can be re-enabled. Per-user visibility hides app cards and direct use for that user.</li>
+<li>Archiving exports all app data. Export, import, and uninstall hooks are scoped to the app package and its module dependency closure. Import restores an app only when its definition is not installed and rejects conflicts without overwriting data. Cross-app page references are explicit <code>{app_id, page_id}</code> links and resolve only when the viewer can access both apps.</li>
+<li>Kernel services expose generic registries. Kernel code must not import app packages or contain app-specific branches.</li>
+<li>Module and app data carries <code>app_id</code>. Shared module tables are namespaced with their owning module or app key.</li>
+<li>Every app instance is a workspace and tenancy unit. There is no nested workspace concept.</li>
+</ul>
+<h2 id="package-dependencies-and-updates">Package Dependencies And Updates<a class="headerlink" href="#package-dependencies-and-updates" title="Permanent link">&para;</a></h2>
+<p>The extension runtime records packages, provided modules, app definitions, installed versions, package source, and dependency edges with constraints.</p>
+<ul>
+<li>A module package declares dependencies on other modules with version constraints.</li>
+<li>An app package declares direct module dependencies with version constraints.</li>
+<li>Transitive dependencies are resolved and displayed with their owning packages and versions.</li>
+<li>Reverse dependents are computed before any module update.</li>
+<li>An update that would violate an installed app or module constraint is blocked with a diagnostic naming the dependent, its constraint, and the available version.</li>
+<li>Module and app migrations run with the owning package version and remain forward-only.</li>
+<li>An app Packages tab is a read-only health and dependency view. Hub-level operations change package and module lifecycle.</li>
+</ul>
+<h2 id="shared-module-ownership">Shared Module Ownership<a class="headerlink" href="#shared-module-ownership" title="Permanent link">&para;</a></h2>
+<p>Shared tables and capabilities belong to modules, not to the first app that uses them.</p>
+<ul>
+<li>The Blocks package owns generic block tables, block types, ordering, validation, services, and the reusable drag-and-drop editor UI.</li>
+<li>The Pages package owns page trees, page kinds, links, and backlinks. It depends on Blocks version constraints and composes the Blocks editor instead of implementing another block model.</li>
+<li>The Pages app package owns product navigation and screens. It depends directly on the Pages and Blocks modules it consumes and loads their assets through app-scoped package routes.</li>
+<li>Future apps that need block content depend on Blocks directly and reuse its data and editor contracts.</li>
+<li>The Databases package owns schema definitions, typed records, relations, views, queries, exports, and associated handlers. The Databases app package owns product screens.</li>
+<li>A module exposes read and write services for its tables. Apps call module services rather than duplicating module tables or UI behavior.</li>
+</ul>
+<h2 id="request-lifecycle">Request Lifecycle<a class="headerlink" href="#request-lifecycle" title="Permanent link">&para;</a></h2>
+<ol>
+<li>The request passes security headers and request id middleware.</li>
+<li>Configuration and logging are active.</li>
+<li>Authentication resolves a cookie session or bearer token.</li>
+<li>App resolution resolves installed app context, membership, role, and visibility when the route is app-scoped.</li>
+<li>The route or API handler validates input.</li>
+<li>Kernel, module, and app services apply permissions and app filters.</li>
+<li>Module APIs verify that the app declares the module dependency, and portability or cleanup hooks are limited to the app owning package and its module dependency closure.</li>
+<li>The storage boundary opens a connection and runs a transaction when needed.</li>
+<li>The response renders as HTML or a JSON envelope.</li>
+<li>Audit, notification, revision, search, and trash hooks run when the action requires them.</li>
+</ol>
+<h2 id="tenancy-and-identity">Tenancy And Identity<a class="headerlink" href="#tenancy-and-identity" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every tenant record carries <code>app_id</code>.</li>
+<li>Every app instance has a unique slug, name, app definition reference, description, join policy, lifecycle state, and declared settings. Name and slug are derived from the definition and cannot be changed by a free-form editor.</li>
+<li>Users register with email and password or accept an invite link.</li>
+<li>Installed apps have open, invite-only, or locked access. Open installed apps can be joined. Locked apps require an access request approved by an owner or administrator.</li>
+<li>Request access creates no membership until approval. Pending requests are visible only to authorized app administrators and the requester.</li>
+<li>Roles are owner, admin, member, and guest with a permission matrix per app. Owners have every permission including archive and uninstall controls. Admins manage app settings, members, invitations, access requests, export, and content but not removal. Members use the app and content and write comments. Guests read app content only.</li>
+<li>Hub administration uses hub roles separate from app roles. The built-in administrator role grants every hub permission, and the first registered user receives it. The users.is_admin field is kept synchronized as a compatibility flag.</li>
+<li>Editable instance settings are stored in <code>instance_settings</code> and override deployment configuration at request time. Secrets stay in deployment configuration and are never stored or shown by settings screens.</li>
+<li>Cookie sessions use HttpOnly, SameSite, Secure in production, CSRF tokens, and rate limits.</li>
+<li>API tokens support automation and carry scoped permissions.</li>
+<li>Passwords use a current password hash from Werkzeug.</li>
+<li>Audit logs cover login, membership, app, permission, export, admin, request access, and module schema changes.</li>
+</ul>
+<p>A schema invariant test enumerates tenant tables and exceptions are explicit: global identity tables, app registry tables, migration tables, and global reference tables.</p>
+<h2 id="data-model">Data Model<a class="headerlink" href="#data-model" title="Permanent link">&para;</a></h2>
+<p>Kernel tables:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>users</code></td>
+<td>Accounts, administrator compatibility flag, disabled state, and soft deletion</td>
+</tr>
+<tr>
+<td><code>instance_settings</code></td>
+<td>Runtime overrides for editable settings</td>
+</tr>
+<tr>
+<td><code>user_sessions</code></td>
+<td>Browser sessions</td>
+</tr>
+<tr>
+<td><code>api_tokens</code></td>
+<td>Automation tokens</td>
+</tr>
+<tr>
+<td><code>apps</code></td>
+<td>Installed app instances, definition key and installed version, join policy, and lifecycle state</td>
+</tr>
+<tr>
+<td><code>memberships</code></td>
+<td>User roles per app</td>
+</tr>
+<tr>
+<td><code>invitations</code></td>
+<td>Invite links, roles, expiry, and acceptance</td>
+</tr>
+<tr>
+<td><code>app_access_requests</code></td>
+<td>Pending requests for locked installed apps</td>
+</tr>
+<tr>
+<td><code>packages</code></td>
+<td>Package catalog with versions and installation source</td>
+</tr>
+<tr>
+<td><code>modules</code></td>
+<td>Module catalog discovered from package manifests</td>
+</tr>
+<tr>
+<td><code>app_definitions</code></td>
+<td>Installable app definitions declared by packages</td>
+</tr>
+<tr>
+<td><code>extension_dependencies</code></td>
+<td>Module, app-definition, and installed-app dependency constraints and reverse-dependency queries</td>
+</tr>
+<tr>
+<td><code>app_settings</code></td>
+<td>Declared per-app setting overrides</td>
+</tr>
+<tr>
+<td><code>app_visibility</code></td>
+<td>Per-user visibility overrides for installed apps</td>
+</tr>
+<tr>
+<td><code>dashboard_layouts</code></td>
+<td>User dashboard widget layout and spans</td>
+</tr>
+<tr>
+<td><code>hub_roles</code></td>
+<td>Hub roles and built-in administrator and member roles</td>
+</tr>
+<tr>
+<td><code>hub_role_permissions</code></td>
+<td>Hub role permission assignments</td>
+</tr>
+<tr>
+<td><code>user_hub_roles</code></td>
+<td>Hub role assignments per user</td>
+</tr>
+<tr>
+<td><code>chat_agent_profiles</code></td>
+<td>App-scoped agent configuration without secrets</td>
+</tr>
+<tr>
+<td><code>chat_sessions</code></td>
+<td>User-owned chat sessions with scope and app context</td>
+</tr>
+<tr>
+<td><code>chat_turns</code></td>
+<td>Persisted chat prompts, answers, tools, usage, cost, and status</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td>Generic comment rows with registered target type and id</td>
+</tr>
+<tr>
+<td><code>comment_attachments</code></td>
+<td>File references attached to comments</td>
+</tr>
+<tr>
+<td><code>notifications</code></td>
+<td>In-app inbox rows</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td>File metadata and storage references</td>
+</tr>
+<tr>
+<td><code>revisions</code></td>
+<td>Generic snapshots for registered targets</td>
+</tr>
+<tr>
+<td><code>search_documents</code></td>
+<td>Search projection rows populated by indexers</td>
+</tr>
+<tr>
+<td><code>audit_log</code></td>
+<td>Security and admin audit</td>
+</tr>
+<tr>
+<td><code>schema_migrations</code></td>
+<td>Kernel migration state</td>
+</tr>
+<tr>
+<td><code>package_migrations</code></td>
+<td>Namespaced package, module, and app migration state</td>
+</tr>
+<tr>
+<td><code>system_metadata</code></td>
+<td>Kernel metadata key and value</td>
+</tr>
+</tbody>
+</table>
+<p>Module and app tables are registered through migrations in their packages. They use explicit tables or JSON documents with schema metadata. Relations use join tables. No universal entity, attribute, value core exists.</p>
+<p>All app-owned rows carry <code>app_id</code>. Shared module tables carry <code>app_id</code> and <code>app_key</code> when multiple apps can store records in the same table. Child rows inherit scope through their parent. Soft deletion uses <code>deleted_at</code> and <code>deleted_by</code>.</p>
+<p>Cross-app references are explicit. They store the source app and target app. A reader must have access to both apps; otherwise the reference renders as unavailable without exposing target content. Exports preserve unresolved references only when the archive includes a mapping or reports them explicitly.</p>
+<h2 id="storage-boundary">Storage Boundary<a class="headerlink" href="#storage-boundary" title="Permanent link">&para;</a></h2>
+<p>SQLite is the development and test backend. It is not the production concurrency story.</p>
+<ul>
+<li>Use a small <code>Database</code> boundary for connections, transactions, parameters, and row mapping.</li>
+<li>Keep domain services free of SQLite-specific behavior.</li>
+<li>Use FTS5 behind a search backend interface.</li>
+<li>Keep migrations per dialect. Start with SQLite. Add PostgreSQL when needed.</li>
+<li>Use WAL, foreign keys, short transactions, and one writer in development.</li>
+<li>Do not build a database-backed job queue or polling lock table.</li>
+<li>Agent turns use an in-process executor and an in-memory event bus.</li>
+<li>A process restart marks running turns as interrupted.</li>
+<li>For production concurrency, use PostgreSQL and a real task runner.</li>
+</ul>
+<p>The PostgreSQL path requires:</p>
+<ul>
+<li>A PostgreSQL migration track.</li>
+<li>A PostgreSQL search backend.</li>
+<li>A job and event runner for agent turns.</li>
+<li>Connection pooling and deployment configuration.</li>
+</ul>
+<h2 id="extension-runtime">Extension Runtime<a class="headerlink" href="#extension-runtime" title="Permanent link">&para;</a></h2>
+<p>Packages are discovered from installed distribution metadata during deployment or <code>polyglav-hub packages sync</code>. Explicit local directories may be configured for development. The registry validates manifests, checks kernel compatibility, records packages, modules, app definitions, dependencies, and applies namespaced migrations.</p>
+<p>Registries exposed by the kernel:</p>
+<ul>
+<li>UI slots and template blocks for app navigation, sidebar content, app landing pages, settings tabs, home widgets, and shared UI primitives.</li>
+<li>Home widget providers with key, title, icon, description, span support, and context rendering.</li>
+<li>Settings panels for instance and app settings.</li>
+<li>Comment target handlers with existence, permission, title, URL, and anchor validation.</li>
+<li>Search indexers that project app content into <code>search_documents</code> and support scoped reindexing.</li>
+<li>Revision handlers for targets that need snapshots and restore.</li>
+<li>Trash handlers for soft-deleted entity types and restore or purge actions.</li>
+<li>Portability hooks for export and import snapshots with ID remapping and file hashing.</li>
+<li>Agent tools with schema metadata and handlers that receive kernel-supplied context.</li>
+<li>Notification delivery channels behind a common interface.</li>
+<li>Module UI components and editor primitives that apps compose through slots.</li>
+</ul>
+<p>Detailed author contracts live in <code>docs/modules.md</code>.</p>
+<h2 id="agent-runtime">Agent Runtime<a class="headerlink" href="#agent-runtime" title="Permanent link">&para;</a></h2>
+<p>Polyglav is a core integration. The kernel owns app agent profiles, sessions, streaming events, permission prompts, cancellation, and the tool bridge.</p>
+<ul>
+<li>Embedded runtime is the default and acceptance path. It runs the Polyglav engine in process behind an isolated adapter.</li>
+<li>The Polyglav dependency is pinned to a tested 0.60 line. Its event schema v1, TurnHandle cancellation, permission broker, sessions, workspaces, providers, and workspace-scoped credentials are used through the isolated adapter. The remote HTTP path supports streaming turns, decisions, sessions, and provider configuration through the serve API. Hub and app tools over remote HTTP require an MCP bridge; embedded mode is the complete acceptance path.</li>
+<li>A custom UI sink converts runtime events into token, thinking, tool, status, footer, and error events.</li>
+<li>SSE streams events to the browser through the chat module.</li>
+<li>A pending permission broker holds write-class tool calls until the browser grants or denies them.</li>
+<li>A cancellation token wraps the provider stream so stopping a turn is immediate.</li>
+<li>Agent profiles reference providers, models, mode, system prompt, web search, and tool permissions without storing raw credentials in the database.</li>
+<li>Provider credentials live in app-scoped 0600 files outside the database and exports.</li>
+<li>The default plugin profile is conservative: read mode, host filesystem, shell, git, edit, and development tools disabled, and handoff or catalog permissions kept narrow.</li>
+<li>Tool calls always receive kernel context with the current app, user, permissions, and request id. Model-provided app or user identifiers are ignored.</li>
+</ul>
+<p>Detailed integration rules live in <code>docs/polyglav.md</code>.</p>
+<h2 id="cross-cutting-services">Cross-Cutting Services<a class="headerlink" href="#cross-cutting-services" title="Permanent link">&para;</a></h2>
+<h3 id="comments">Comments<a class="headerlink" href="#comments" title="Permanent link">&para;</a></h3>
+<p>Comments are generic rows tied to a registered target type and id plus an opaque JSON anchor validated by the target. Threads, replies, mentions, resolution, edit, moderation, attachments, and soft delete use the same schema for every target. Mentions and replies create notifications.</p>
+<h3 id="notifications">Notifications<a class="headerlink" href="#notifications" title="Permanent link">&para;</a></h3>
+<p>Notifications are an in-app inbox with unread counts, read and unread filters, app links, and optional delivery channels. The initial delivery implementation is in-app only. Email is a future module behind the delivery interface. Deduplication uses actor, app, entity, and type within a short window and never notifies the author about their own action. Invitation acceptance, access requests and decisions, membership changes, and app setting or lifecycle changes notify affected app users.</p>
+<h3 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h3>
+<p>Files store validated metadata, content type, size, checksum, and owner. Uploads validate size, path, name, and type. App exports include files with hashes and exclude secrets, sessions, tokens, and notifications.</p>
+<h3 id="search">Search<a class="headerlink" href="#search" title="Permanent link">&para;</a></h3>
+<p>Search has local app scope, global hub scope, and optional web search. Indexers register with the kernel and project titles, snippets, and URLs into <code>search_documents</code>. FTS5 is the initial backend behind a search interface.</p>
+<h3 id="revisions-and-trash">Revisions And Trash<a class="headerlink" href="#revisions-and-trash" title="Permanent link">&para;</a></h3>
+<p>Revisions are generic snapshots for targets that register a revision handler. Trash uses soft deletion and registered trash handlers for restore and permanent purge. Disabling an app never purges data.</p>
+<h3 id="portability">Portability<a class="headerlink" href="#portability" title="Permanent link">&para;</a></h3>
+<p>An app archive contains manifest metadata, package and definition identity, selected app settings, kernel rows for the app, module rows, and files with hashes. Archives exclude secrets, sessions, tokens, and notifications. Import validates structure and limits, verifies the app definition exists, rejects an already installed definition without overwriting data, remaps identifiers, verifies file hashes, rebuilds search, and supports user mapping.</p>
+<h3 id="audit">Audit<a class="headerlink" href="#audit" title="Permanent link">&para;</a></h3>
+<p>Audit rows record security and admin actions with actor, action, entity, entity id, details, IP address, user agent, and timestamp. Sensitive values are never stored in audit details.</p>
+<h2 id="product-demo">Product Demo<a class="headerlink" href="#product-demo" title="Permanent link">&para;</a></h2>
+<p><code>demo/index.html</code> is a self-contained interactive product demo with clearly simulated data. It uses hash routing, inline styles, an inline browser script, and inline SVG icons without network requests, external assets, a build step, or a server. The initial demo covers the shell, apps, Pages tree and editor with blocks and comments, Databases views, filters, sorts, record overlays, field management, search, notifications, and the current UI controls. It is separate from the running hub and never creates production seed data. Hosting it on a dedicated page is a later deployment step.</p>
+<h2 id="future-apps">Future Apps<a class="headerlink" href="#future-apps" title="Permanent link">&para;</a></h2>
+<p>Future apps are documented in <code>VISION.md</code>. They must use the extension contract without kernel edits. They own explicit tables or JSON documents with schema metadata, reuse module tables and UI through versioned dependencies, use registered comment targets, search indexers, revision and trash handlers, and agent tools.</p>
+<p>Pages module tools (<code>pages.search</code>, <code>pages.get</code>, <code>pages.create</code>, <code>pages.update</code>, <code>pages.create_block</code>, <code>pages.update_block</code>) receive connection, app id, user id, and request id from the kernel. Arguments are bounded and validated, and permissions are checked before service calls.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.top", "toc.follow", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
