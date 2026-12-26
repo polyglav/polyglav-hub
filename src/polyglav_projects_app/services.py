@@ -776,6 +776,15 @@ def link_task_block(
             "SELECT * FROM project_tasks WHERE id = ? AND app_id = ? AND deleted_at IS NULL",
             (existing["task_id"], app_id),
         ).fetchone()
+        if task is not None and protocol_id:
+            connection.execute(
+                """
+                INSERT OR IGNORE INTO project_task_protocols
+                    (id, app_id, task_id, protocol_id, created_at)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (new_id(), app_id, task["id"], protocol_id, now_iso()),
+            )
         return {"link": dict(existing), "task": dict(task) if task else None}
     if task_id is not None:
         task = connection.execute(
