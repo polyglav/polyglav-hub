@@ -783,5 +783,7 @@
   "projects.member": "Member",
   "projects.role": "Role",
   "projects.grant": "Grant access",
-  "projects.revoke": "Revoke"
+  "projects.revoke": "Revoke",
+  "projects.calendar": "Calendar",
+  "projects.no_events": "No scheduled work yet"
 }

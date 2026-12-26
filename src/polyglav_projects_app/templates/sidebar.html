@@ -1,6 +1,7 @@
 {% from "components/icons.html" import icon %}
 <nav class="kb-sidebar projects-sidebar" aria-label="{{ t('projects.navigation') }}">
   <a class="projects-sidebar-link{% if request_path == '/a/' ~ app['slug'] %} is-active{% endif %}" href="/a/{{ app['slug'] }}">{{ icon('briefcase', 14) }}<span>{{ t('projects.title') }}</span></a>
+  <a class="projects-sidebar-link{% if request_path == '/a/' ~ app['slug'] ~ '/calendar' %} is-active{% endif %}" href="/a/{{ app['slug'] }}/calendar">{{ icon('calendar', 14) }}<span>{{ t('projects.calendar') }}</span></a>
   {% if projects %}
     <ul class="projects-sidebar-list">
       {% for project in projects %}

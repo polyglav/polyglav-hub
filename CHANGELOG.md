@@ -4,6 +4,7 @@ Newest first. Each version groups code and behavior changes.
 
 ## v0.14.0
 
+- Added project calendar view
 - Fixed custom field editor state
 - Added project custom fields
 - Added managed database schemas

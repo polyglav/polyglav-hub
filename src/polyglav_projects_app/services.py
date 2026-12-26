@@ -1305,6 +1305,79 @@ def task_block_link(
     return dict(row)
 
 
+def calendar_events(
+    connection: sqlite3.Connection,
+    app_id: str,
+    user_id: str,
+    app_role: str = "",
+) -> list[dict[str, Any]]:
+    projects = list_projects(connection, app_id, user_id, app_role)
+    events: list[dict[str, Any]] = []
+    for project in projects:
+        project_id = str(project["id"])
+        for task in connection.execute(
+            """
+            SELECT id, title, due_on FROM project_tasks
+            WHERE app_id = ? AND project_id = ? AND due_on IS NOT NULL AND deleted_at IS NULL
+              AND status != 'canceled'
+            """,
+            (app_id, project_id),
+        ):
+            events.append(
+                {
+                    "kind": "task",
+                    "date": task["due_on"],
+                    "end": None,
+                    "title": task["title"],
+                    "project_id": project_id,
+                    "project_title": project["title"],
+                    "timezone": None,
+                    "id": task["id"],
+                }
+            )
+        for milestone in connection.execute(
+            """
+            SELECT id, title, due_on FROM project_milestones
+            WHERE app_id = ? AND project_id = ? AND due_on IS NOT NULL AND deleted_at IS NULL
+            """,
+            (app_id, project_id),
+        ):
+            events.append(
+                {
+                    "kind": "milestone",
+                    "date": milestone["due_on"],
+                    "end": None,
+                    "title": milestone["title"],
+                    "project_id": project_id,
+                    "project_title": project["title"],
+                    "timezone": None,
+                    "id": milestone["id"],
+                }
+            )
+        for protocol in connection.execute(
+            """
+            SELECT p.id, p.title, p.starts_at, p.ends_at, p.timezone
+            FROM project_protocols p
+            JOIN project_protocol_projects pp ON pp.protocol_id = p.id AND pp.app_id = p.app_id
+            WHERE p.app_id = ? AND pp.project_id = ? AND p.deleted_at IS NULL
+            """,
+            (app_id, project_id),
+        ):
+            events.append(
+                {
+                    "kind": "protocol",
+                    "date": str(protocol["starts_at"])[:10],
+                    "end": str(protocol["ends_at"])[:10],
+                    "title": protocol["title"],
+                    "project_id": project_id,
+                    "project_title": project["title"],
+                    "timezone": protocol["timezone"],
+                    "id": protocol["id"],
+                }
+            )
+    return sorted(events, key=lambda item: (str(item["date"]), str(item["title"])))
+
+
 def project_progress(
     connection: sqlite3.Connection,
     app_id: str,

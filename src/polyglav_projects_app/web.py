@@ -40,6 +40,23 @@ def create(slug: str):
     return redirect(f"/a/{slug}/projects/{project['id']}")
 
 
+@projects_web.get("/a/<slug>/calendar")
+@web_login_required
+def calendar(slug: str):
+    connection = get_db()
+    app_data, membership = load_web_app(connection, slug, "app.read")
+    user = current_user()
+    assert user is not None
+    return render_template(
+        "projects_app/calendar.html",
+        app=app_data,
+        membership=membership,
+        events=services.calendar_events(
+            connection, app_data["id"], user["id"], str(membership["role"])
+        ),
+    )
+
+
 @projects_web.get("/a/<slug>/projects/<project_id>")
 @web_login_required
 def detail(slug: str, project_id: str):

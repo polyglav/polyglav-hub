@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('projects.calendar') }} - {{ app['name'] }}{% endblock %}
+{% block breadcrumbs %}<a href="/a/{{ app['slug'] }}">{{ app['name'] }}</a><span class="breadcrumb-sep">/</span><span>{{ t('projects.calendar') }}</span>{% endblock %}
+{% block sidebar_extra %}{{ extension_slot('app_sidebar', {'slug': app['slug']}) }}{% endblock %}
+{% block content %}
+  <section class="kb-main stack projects-project">
+    <h1>{{ t('projects.calendar') }}</h1>
+    {% if events %}
+      <ul class="project-task-list">
+        {% for event in events %}
+          <li class="card">
+            <strong>{{ event['title'] }}</strong>
+            <div class="project-task-meta">{{ event['date'] }}{% if event['end'] and event['end'] != event['date'] %} – {{ event['end'] }}{% endif %} · {{ event['kind'] }} · {{ event['project_title'] }}{% if event['timezone'] %} · {{ event['timezone'] }}{% endif %}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">{{ t('projects.no_events') }}</p>
+    {% endif %}
+  </section>
+{% endblock %}
