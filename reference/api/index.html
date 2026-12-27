@@ -1019,6 +1019,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#projects-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1540,6 +1551,17 @@
     <span class="md-ellipsis">
       
         Databases APIs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#projects-apis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Projects APIs
       
     </span>
   </a>
@@ -2879,6 +2901,80 @@
 <p>Revision records include <code>kind</code> (<code>minor</code> for automatic snapshots or <code>major</code> for user-marked versions) and an optional <code>label</code>. Snapshot endpoints accept <code>kind</code> and <code>label</code>; major versions are never coalesced. Revision responses include semver-style <code>version_label</code> values: automatic minors progress as <code>1.1</code>, <code>1.2</code>, and marking the current version major changes it to <code>2.0</code>, with later automatic versions using <code>2.1</code>, <code>2.2</code>, and so on. Page and record history screens show version labels, major/minor badges, change summaries, current-version Mark major controls, and icon links to full-page read-only version previews with restore actions.</p>
 <p>Record values are validated by field type. Relation values require active records in the configured target database of the same app. Page references require access to both the database app and the target page's app; inaccessible references return <code>{"unavailable": true}</code> only. Archive import/export uses the scoped <code>databases.data</code> hook.</p>
 <p>View configuration accepts <code>fields</code> as the ordered visible field list, <code>field_order</code> as the ordered full attribute list, <code>filters</code>, <code>sorts</code>, <code>open_mode</code>, and board or calendar settings. A <code>fields</code> list containing only the <code>title</code> sentinel displays only the fixed title column; an empty <code>fields</code> list keeps the default of showing all attributes. <code>field_order</code> preserves ordering for fields currently hidden from the view.</p>
+<h2 id="projects-apis">Projects APIs<a class="headerlink" href="#projects-apis" title="Permanent link">&para;</a></h2>
+<p>Projects endpoints require app membership and project access. Reads require project viewer access; mutations require editor access or an app admin role.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/projects</code></td>
+<td>List accessible projects or create a private project</td>
+</tr>
+<tr>
+<td>GET/PATCH</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/projects/&lt;project_id&gt;</code></td>
+<td>Read project details or update project metadata</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/projects/&lt;project_id&gt;/tasks</code></td>
+<td>List or create project tasks</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/projects/&lt;project_id&gt;/milestones</code></td>
+<td>List or create project milestones</td>
+</tr>
+<tr>
+<td>GET/POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/projects/&lt;project_id&gt;/protocols</code></td>
+<td>List or create protocol pages and time ranges</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/tasks/lookup?project_id=...&amp;q=...</code></td>
+<td>Search accessible project tasks for a task block</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/task-blocks</code></td>
+<td>Link a task block to an existing task or create a task from it</td>
+</tr>
+<tr>
+<td>PUT</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/tasks/&lt;task_id&gt;/status</code></td>
+<td>Change task status and maintain its closed date</td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/directory</code></td>
+<td>List people, companies, and locations</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/people</code></td>
+<td>Create an internal, group, or external person</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/companies</code></td>
+<td>Create a company or organization</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/apps/&lt;app_id&gt;/projects/locations</code></td>
+<td>Create a physical or online location</td>
+</tr>
+</tbody>
+</table>
+<p>A block link has kind <code>reference</code> or <code>checklist</code>. Reference blocks may create a canonical task when no <code>task_id</code> is supplied. Repeating the same block link returns the existing link and task. Directory records belong to the app and can be reused across projects; only internal people may link to one hub user.</p>
 
 
 
